@@ -4,95 +4,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jimchat v4</title>
+<title>Jimchat v5 - WhatsApp Clone</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui}
-body{margin:0;background:#0b141a;color:#fff}
-header{background:#075e54;padding:14px;font-size:20px;font-weight:800}
-header small{display:block;font-size:12px;color:#aef}
-.tabs{display:flex;background:#202c33}
-.tabs button{flex:1;padding:13px;background:none;color:#aaa;border:0;font-size:15px;font-weight:700}
-.tabs button.active{color:#fff;border-bottom:3px solid #00a884}
-.card{max-width:480px;margin:16px auto;background:#111b21;padding:16px;border-radius:14px}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
-input{background:#202c33;color:#fff}
-.btn{background:#00a884;color:#fff;font-weight:700}
-#chat{display:none;height:62vh;flex-direction:column}
-#msgs{flex:1;overflow:auto;padding:12px}
-.msg{background:#005c4b;padding:9px 12px;border-radius:12px;margin:6px 0;max-width:80%}
-.msg.me{background:#00a884;margin-left:auto}
-.row{display:flex;gap:8px;padding:10px}
-.row input{flex:1}.row button{width:80px}
+*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#0b141a;color:#fff}
+header{background:#075e54;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:21px}header span{font-size:20px;margin-left:12px;cursor:pointer}
+.search{margin:10px;background:#202c33;padding:10px;border-radius:20px;display:flex;gap:8px;color:#aaa}
+.search input{background:none;border:0;color:#fff;outline:none;flex:1}
+.tabs{display:flex;background:#0b141a;border-bottom:1px solid #222}
+.tabs button{flex:1;padding:12px 4px;background:none;color:#aaa;border:0;font-size:14px;font-weight:700}
+.tabs button.active{color:#00a884;border-bottom:3px solid #00a884}
+.card{max-width:520px;margin:12px auto;background:#111b21;padding:14px;border-radius:14px}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;background:#202c33;color:#fff;font-size:15px}
+.btn{background:#00a884;color:#fff;font-weight:700;border:0;padding:13px;border-radius:10px;width:100%}
+.chatlist{max-width:520px;margin:auto}
+.chatitem{display:flex;gap:12px;padding:12px;border-bottom:1px solid #1f2c34;cursor:pointer;align-items:center}
+.avatar{width:48px;height:48px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.chatitem .meta{flex:1;min-width:0}.chatitem .meta b{font-size:16px}.chatitem .meta p{margin:3px 0;color:#8696a0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:#00a884;color:#111b21;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+#chatview{display:none;flex-direction:column;height:100vh;background:#0b141a}
+#chathead{background:#202c33;padding:10px;display:flex;align-items:center;gap:10px}
+#msgs{flex:1;overflow:auto;padding:12px;background-image:linear-gradient(#0b141a,#0b141a)}
+.msg{max-width:80%;background:#202c33;padding:8px 10px;border-radius:10px;margin:6px 0;position:relative;word-break:break-word}
+.msg.me{background:#005c4b;margin-left:auto}
+.msg small{display:block;text-align:right;color:#aef;font-size:10px;margin-top:4px}
+.msg .actions{font-size:12px;color:#aef;margin-top:4px;display:flex;gap:8px}
+.msg .actions span{cursor:pointer}
+.msg img,.item img{max-width:100%;border-radius:8px}
+.row{display:flex;gap:6px;padding:8px;align-items:center;background:#111b21}
+.row input{flex:1;border-radius:20px}.row button{width:42px;height:42px;border-radius:50%;background:#00a884;color:#fff;border:0;font-size:18px}
+.emoji-bar{display:flex;gap:6px;padding:6px 10px;overflow:auto;background:#111b21}
+.emoji-bar span{font-size:22px;cursor:pointer}
 .tabpage{display:none}.tabpage.show{display:block}
 .item{background:#202c33;padding:12px;border-radius:10px;margin:8px 0}
+.item img{max-width:100%}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #222}
+.opt small{color:#8696a0}
+.chip{display:inline-block;background:#202c33;padding:6px 12px;border-radius:20px;font-size:13px;margin:3px;cursor:pointer}
+.replybox{background:#333;padding:8px;border-left:3px solid #00a884;margin:6px 10px;border-radius:6px;font-size:13px;display:none}
+label{font-size:13px;color:#aaa}
+select{appearance:none}
 </style>
 </head>
 <body>
-<header>Jimchat v4 <small>● Online - Chat With The World</small></header>
 
-<div id="reg" class="card">
-<h2>Create Account</h2>
+<!-- LOGIN -->
+<div id="login" class="card" style="margin-top:30px">
+<h2 style="text-align:center">💬 Jimchat v5</h2><p style="text-align:center;color:#aaa">Full WhatsApp Clone</p>
 <input id="name" placeholder="Your Name e.g. Jimmy">
 <input id="phone" placeholder="Phone e.g. +256 700 000 000">
 <input id="pin" type="password" placeholder="Set 4-digit PIN">
-<input id="room" placeholder="Room Code e.g. jim123" value="jim123">
-<button class="btn" onclick="join()">Join Online Chat →</button>
-<p style="font-size:13px;color:#aaa">Share same Room Code with friends to chat live!</p>
+<input id="room" value="jim123" placeholder="Room Code">
+<label>Last Seen Privacy</label><select id="lastSeen"><option>Everyone</option><option>My Contacts</option><option>Nobody</option></select>
+<label>Disappearing Messages</label><select id="disappear"><option value="0">Off</option><option value="24">24 Hours</option><option value="7">7 Days</option><option value="90">90 Days</option></select>
+<button class="btn" onclick="join()">Join WhatsApp →</button>
 </div>
 
+<!-- MAIN APP -->
 <div id="app" style="display:none">
+<header><b>Jimchat</b><div><span onclick="alert('Camera - take photo in Media tab')">📷</span><span onclick="showTab('settings')">⋮</span></div></header>
+<div class="search">🔍 <input id="searchBox" placeholder="Search or start new chat" oninput="filterChats()"></div>
 <div class="tabs">
 <button id="tChats" class="active" onclick="showTab('chats')">Chats</button>
 <button id="tStatus" onclick="showTab('status')">Status</button>
+<button id="tComm" onclick="showTab('comm')">Communities</button>
 <button id="tCalls" onclick="showTab('calls')">Calls</button>
-<button id="tProfile" onclick="showTab('profile')">Profile</button>
 </div>
 
-<div id="page-chats" class="tabpage show">
-<div id="chat" style="display:flex">
-<div style="padding:12px;background:#202c33"><b id="who"></b> • Room: <b id="roomShow"></b></div>
+<div id="page-chats" class="tabpage show"><div class="chatlist" id="chatList"></div>
+<div style="max-width:520px;margin:auto;padding:10px"><button class="btn" onclick="newChat()">＋ New Chat</button><p style="color:#8696a0;font-size:12px;text-align:center">Tap a chat to open • Long-press options in chat: Reply, Forward, Delete</p></div></div>
+
+<div id="page-status" class="tabpage"><div class="card"><h3>Status</h3><div class="item" onclick="addStatus()">🟢 My Status - Tap to add<br><small id="statusName"></small></div><input id="statusText" placeholder="Write status..."><button class="btn" onclick="postStatus()">Post Status</button><label>Who can see? </label><select id="statusPrivacy"><option>Everyone</option><option>My Contacts</option><option>Nobody</option></select><div id="statusList"></div></div></div>
+
+<div id="page-comm" class="tabpage"><div class="card"><h3>Communities</h3><div class="item">👥 <b>Jimchat Community</b><br><small>Announcements • Groups</small></div><input id="commName" placeholder="Create new community name"><button class="btn" onclick="createComm()">Create Community</button><div id="commList"></div><h3 style="margin-top:16px">📢 Channels</h3><div class="item">📢 Jimchat News - Follow for updates <button class="btn" onclick="alert('Followed!')">Follow</button></div></div></div>
+
+<div id="page-calls" class="tabpage"><div class="card"><h3>Calls</h3><div class="item">📞 Jimmy - Voice Call • Today<br><small>Tap to call again</small></div><button class="btn" onclick="startCall('Voice')">📞 Voice Call</button><button class="btn" style="margin-top:8px;background:#128C7E" onclick="startCall('Video')">📹 Video Call</button><div id="callLog"></div></div></div>
+
+<div id="page-settings" class="tabpage"><div class="card"><h3>Settings</h3>
+<div class="item" onclick="showTab('profile')">👤 <b id="sName"></b><br><small id="sPhone"></small> - Tap to edit Profile</div>
+<div class="opt"><div>🔔 Notifications <br><small>Message tones</small></div><input type="checkbox" checked style="width:40px"></div>
+<div class="opt"><div>🔒 Privacy <br><small>Last Seen: <span id="sLastSeen"></span></small></div><span>›</span></div>
+<div class="opt"><div>🖼️ Wallpaper</div><select id="wallpaper" onchange="changeWall()"><option>Dark</option><option>Green</option><option>Blue</option></select></div>
+<div class="opt"><div>💾 Storage & Data</div><span>›</span></div>
+<div class="opt"><div>❓ Help</div><span>›</span></div>
+<button class="btn" style="background:#ff3b30;margin-top:10px" onclick="logout()">Log Out</button>
+</div></div>
+
+<div id="page-profile" class="tabpage"><div class="card"><h3>Profile</h3><div style="text-align:center;font-size:60px">👤</div><input id="pName" placeholder="Name"><input id="pAbout" placeholder="About - Hey there! I am using Jimchat" value="Hey there! I am using Jimchat"><input id="pPhone2" placeholder="Phone"><button class="btn" onclick="saveProfile()">Save Profile</button><button class="btn" style="margin-top:8px" onclick="showTab('settings')">Back to Settings</button></div></div>
+
+<div id="page-media" class="tabpage"><div class="card"><h3>Media, Docs & Links</h3><div class="chip" onclick="filterMedia('all')">All</div><div class="chip" onclick="filterMedia('photo')">Photos</div><div class="chip" onclick="filterMedia('doc')">Docs</div><div class="chip" onclick="filterMedia('link')">Links</div><div id="mediaList"><div class="item">No media yet</div></div></div></div>
+</div>
+
+<!-- CHAT VIEW -->
+<div id="chatview">
+<div id="chathead"><span onclick="closeChat()" style="cursor:pointer">←</span><div class="avatar">👤</div><div style="flex:1"><b id="chatWith">Jimmy</b><br><small id="chatStatus" style="color:#00a884">Online • Last seen: <span id="lastSeenTxt">Just now</span></small></div><span onclick="startCall('Voice')">📞</span><span onclick="startCall('Video')">📹</span><span onclick="showTab('media')">🖼️</span></div>
+<div id="replyPreview" class="replybox"></div>
 <div id="msgs"></div>
-<div class="row"><input id="text" placeholder="Type message..."><button class="btn" onclick="send()">Send</button></div>
-</div>
-</div>
-
-<div id="page-status" class="tabpage"><div class="card"><h3>Status</h3><div class="item">🟢 <b id="statusName"></b> - Online now</div><input id="statusText" placeholder="Write your status..."><button class="btn" onclick="postStatus()">Post Status</button><div id="statusList"></div></div></div>
-
-<div id="page-calls" class="tabpage"><div class="card"><h3>Calls</h3><div class="item">📞 No recent calls yet<br><small>Voice calls coming in v4.1</small></div><button class="btn" onclick="alert('Call feature coming soon - chat works now!')">Start Call</button></div></div>
-
-<div id="page-profile" class="tabpage"><div class="card"><h3>My Profile</h3><div class="item">Name: <b id="pName"></b><br>Phone: <b id="pPhone"></b><br>Room: <b id="pRoom"></b></div><button class="btn" onclick="logout()">Logout</button></div></div>
+<div class="emoji-bar"><span onclick="addEmoji('😀')">😀</span><span onclick="addEmoji('😂')">😂</span><span onclick="addEmoji('❤️')">❤️</span><span onclick="addEmoji('🔥')">🔥</span><span onclick="addEmoji('👍')">👍</span><span onclick="addEmoji('🙏')">🙏</span><span onclick="addEmoji('😭')">😭</span><span onclick="addEmoji('😍')">😍</span><span onclick="addEmoji('🎉')">🎉</span><span onclick="addEmoji('👋')">👋</span><span onclick="addEmoji('😡')">😡</span><span onclick="addEmoji('🤔')">🤔</span></div>
+<div style="display:flex;gap:8px;padding:0 10px;background:#111b21;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="viewOnce" style="width:18px"> 👁️ View Once</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="disappearMsg" style="width:18px"> ⏳ Disappearing</label><span onclick="alert('Sticker / GIF picker - tap emoji to send!')">🎭</span></div>
+<div class="row"><input id="text" placeholder="Message"><button onclick="document.getElementById('fileInput').click()">📎</button><input type="file" id="fileInput" accept="image/*,.pdf,.doc" style="display:none" onchange="sendPhoto(event)"><button onclick="sendVoice()">🎤</button><button onclick="send()">➤</button></div>
 </div>
 
 <script>
-let peer,conn,myName="",myRoom="jim123";
-function showTab(t){
-["chats","status","calls","profile"].forEach(x=>{
-document.getElementById("page-"+x).classList.toggle("show",x===t);
-document.getElementById("t"+x[0].toUpperCase()+x.slice(1)).classList.toggle("active",x===t);
-});
+let peer,conn,myName="",myRoom="jim123",myPhone="",replyTo="",chats=[{name:"Jimmy",last:"Hey! Welcome to Jimchat",unread:1,pinned:false,muted:false,archived:false},{name:"Queen",last:"Hi, how are you?",unread:0,pinned:false,muted:false,archived:false},{name:"Family Group",last:"Mom: Dinner at 7",unread:2,pinned:true,muted:false,archived:false}];
+function showTab(t){["chats","status","comm","calls","settings","profile","media"].forEach(x=>{let e=document.getElementById("page-"+x);if(e)e.classList.toggle("show",x===t);});["Chats","Status","Comm","Calls"].forEach(n=>{let b=document.getElementById("t"+n);if(b)b.classList.toggle("active",n.toLowerCase()===t||(t==="chats"&&n==="Chats"));});if(t==="media"){document.getElementById("app").style.display="none";document.getElementById("chatview").style.display="none";document.getElementById("page-media").style.display="block";document.getElementById("page-media").classList.add("show");} if(t==="profile"||t==="settings"){document.getElementById("app").style.display="block";}}
+function renderChats(){let l=document.getElementById("chatList");l.innerHTML="";chats.filter(c=>!c.archived).forEach(c=>{let d=document.createElement("div");d.className="chatitem";d.innerHTML=`<div class="avatar">${c.name[0]}</div><div class="meta"><b>${c.pinned?"📌 ":""}${c.name} ${c.muted?"🔇":""}</b><p>${c.last}</p></div>${c.unread?`<div class="badge">${c.unread}</div>`:""}<span onclick="event.stopPropagation();chatOptions('${c.name}')" style="cursor:pointer">⋮</span>`;d.onclick=()=>openChat(c.name);l.appendChild(d);});}
+function chatOptions(n){let a=prompt("For "+n+": type PIN, MUTE, ARCHIVE, DELETE");if(!a)return;a=a.toLowerCase();let c=chats.find(x=>x.name===n);if(a.includes("pin"))c.pinned=!c.pinned;if(a.includes("mute"))c.muted=!c.muted;if(a.includes("archive"))c.archived=true;if(a.includes("delete"))chats=chats.filter(x=>x.name!==n);renderChats();}
+function filterChats(){let q=document.getElementById("searchBox").value.toLowerCase();document.querySelectorAll(".chatitem").forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(q)?"flex":"none";});}
+function newChat(){let n=prompt("Enter name for new chat:");if(!n)return;chats.unshift({name:n,last:"Say hi!",unread:0,pinned:false,muted:false,archived:false});renderChats();openChat(n);}
+function openChat(n){document.getElementById("app").style.display="none";document.getElementById("chatview").style.display="flex";document.getElementById("chatWith").textContent=n;document.getElementById("lastSeenTxt").textContent=document.getElementById("lastSeen").value;let c=chats.find(x=>x.name===n);if(c)c.unread=0;renderChats();}
+function closeChat(){document.getElementById("chatview").style.display="none";document.getElementById("app").style.display="block";showTab('chats');}
+function join(){myName=document.getElementById("name").value||"Jimmy";myPhone=document.getElementById("phone").value;let pin=document.getElementById("pin").value;myRoom=document.getElementById("room").value||"jim123";if(!myName||!pin){alert("Enter Name + PIN");return;}document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";document.getElementById("statusName").textContent=myName;document.getElementById("sName").textContent=myName;document.getElementById("sPhone").textContent=myPhone;document.getElementById("sLastSeen").textContent=document.getElementById("lastSeen").value;document.getElementById("pName").value=myName;document.getElementById("pPhone2").value=myPhone;renderChats();peer=new Peer("jimchat-"+myRoom+"-"+myName.replace(/\s/g,""));peer.on("open",()=>{if(myName.toLowerCase()!="jimmy"){conn=peer.connect("jimchat-"+myRoom+"-Jimmy");setup();}});peer.on("connection",c=>{conn=c;setup();});}
+function setup(){if(!conn)return;conn.on("data",d=>{try{let o=JSON.parse(d);addMsg(o.text,o.me,o.vo,o.img,o.reply);}catch(e){addMsg(d,false,false,false,"");}});conn.on("open",()=>addMsg("Connected! Full WhatsApp features ready.",false,false,false,""));}
+function addEmoji(e){document.getElementById("text").value+=e;}
+function addMsg(t,me,vo,img,reply){
+let d=document.createElement("div");d.className="msg"+(me?" me":"")+(vo?" viewonce":"");
+if(reply)d.innerHTML+=`<div style="border-left:3px solid #00a884;padding-left:6px;color:#aef;font-size:12px">${reply}</div>`;
+if(vo){d.textContent="👁️ View Once - Tap to view";d.style.background="#ff9800";d.style.color="#000";d.onclick=()=>{d.textContent=t;setTimeout(()=>{d.textContent="👁️ Disappeared";d.style.opacity=".5";},3000);};}
+else if(img){let im=document.createElement("img");im.src=t;d.appendChild(im);}
+else d.textContent=t;
+let tm=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});let s=document.createElement("small");s.textContent=tm+(me?" ✓✓":"");d.appendChild(s);
+let act=document.createElement("div");act.className="actions";act.innerHTML=`<span onclick="replyMsg(this)">↩️ Reply</span><span onclick="forwardMsg(this)">➡️ Forward</span><span onclick="deleteMsg(this,'me')">🗑️ Delete for Me</span><span onclick="deleteMsg(this,'all')">🗑️ Delete for Everyone</span><span onclick="reactMsg(this)">❤️ React</span>`;d.appendChild(act);
+document.getElementById("msgs").appendChild(d);document.getElementById("msgs").scrollTop=99999;
+if(document.getElementById("disappearMsg").checked){setTimeout(()=>{d.textContent="⏳ Disappeared";d.style.opacity=".5";},5000);}
 }
-function addMsg(t,me){let d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=t;document.getElementById("msgs").appendChild(d);document.getElementById("msgs").scrollTop=99999;}
-function join(){
-myName=document.getElementById("name").value||"Jimmy";
-let phone=document.getElementById("phone").value;
-let pin=document.getElementById("pin").value;
-myRoom=document.getElementById("room").value||"jim123";
-if(!myName||!pin){alert("Enter Name + PIN");return;}
-localStorage.setItem("jim_name",myName);localStorage.setItem("jim_phone",phone);localStorage.setItem("jim_pin",pin);
-document.getElementById("reg").style.display="none";document.getElementById("app").style.display="block";
-document.getElementById("who").textContent=myName;document.getElementById("roomShow").textContent=myRoom;
-document.getElementById("statusName").textContent=myName;
-document.getElementById("pName").textContent=myName;document.getElementById("pPhone").textContent=phone;document.getElementById("pRoom").textContent=myRoom;
-peer=new Peer("jimchat-"+myRoom+"-"+myName.replace(/\s/g,""));
-peer.on("open",()=>{if(myName.toLowerCase()!="jimmy"){conn=peer.connect("jimchat-"+myRoom+"-Jimmy");setup();}});
-peer.on("connection",c=>{conn=c;setup();});
-addMsg("Welcome "+myName+"! You are online in room "+myRoom,false);
-}
-function setup(){if(!conn)return;conn.on("data",d=>addMsg(d,false));conn.on("open",()=>addMsg("Connected! You can chat now.",false));}
-function send(){let t=document.getElementById("text").value;if(!t)return;addMsg(myName+": "+t,true);if(conn&&conn.open)conn.send(myName+": "+t);document.getElementById("text").value="";}
-function postStatus(){let s=document.getElementById("statusText").value;if(!s)return;let d=document.createElement("div");d.className="item";d.innerHTML="🟢 <b>"+myName+"</b>: "+s;document.getElementById("statusList").prepend(d);document.getElementById("statusText").value="";}
-function logout(){localStorage.clear();location.reload();}
+function replyMsg(el){let txt=el.parentElement.parentElement.textContent;replyTo=txt.slice(0,40);document.getElementById("replyPreview").style.display="block";document.getElementById("replyPreview").textContent="Replying to: "+replyTo;document.getElementById("text").focus();}
+function forwardMsg(el){let n=prompt("Forward to who? Type name:");if(n)alert("Forwarded to "+n);}
+function deleteMsg(el,who){if(confirm("Delete "+(who==="all"?"for Everyone":"for Me")+"?")){let m=el.parentElement.parentElement;if(who==="all")m.innerHTML="<i>🚫 This message was deleted</i>";else m.remove();}}
+function reactMsg(el){let r=prompt("React with emoji: ❤️ 😂 🔥 👍");if(r){let d=el.parentElement.parentElement;let s=document.createElement("div");s.textContent=r;s.style.fontSize="18px";d.appendChild(s);}}
+function send(){let t=document.getElementById("text").value;if(!t)return;let vo=document.getElementById("viewOnce").checked;addMsg(myName+": "+t,true,vo,false,replyTo);if(conn&&conn.open)conn.send(JSON.stringify({text:myName+": "+t,me:false,vo:vo,img:false,reply:replyTo}));document.getElementById("text").value="";document.getElementById("viewOnce").checked=false;document.getElementById("replyPreview").style.display="none";replyTo="";}
+function sendVoice(){addMsg("🎤 Voice Note (0:05) - Tap to play ▶️",true,false,false,"");if(conn&&conn.open)conn.send(JSON.stringify({text:"🎤 Voice Note",me:false,vo:false,img:false,reply:""}));}
+function sendPhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{addMsg(r.result,true,false,true,"");let ml=document.getElementById("mediaList");if(ml.textContent.includes("No media"))ml.innerHTML="";let d=document.createElement("div");d.className="item";d.innerHTML=`<img src="${r.result}"><br><small>Photo from ${myName}</small>`;ml.prepend(d);if(conn&&conn.open)conn.send(JSON.stringify({text:r.result,me:false,vo:false,img:true,reply:""}));};r.readAsDataURL(f);}
+function postStatus(){let s=document.getElementById("statusText").value;if(!s)return;addStatus(s);}
+function addStatus(txt){let s=txt||document.getElementById("statusText").value;if(!s)return;let d=document.createElement("div");d.className="item";d.innerHTML=`🟢 <b>${myName}</b>: ${s}<br><small>👁️ Viewers: 0 • Privacy: ${document.getElementById("statusPrivacy").value} • 24h</small>`;document.getElementById("statusList").prepend(d);document.getElementById("statusText").value="";}
+function createComm(){let n=document.getElementById("commName").value;if(!n)return;let d=document.createElement("div");d.className="item";d.innerHTML=`👥 <b>${n}</b><br><small>New Community</small>`;document.getElementById("commList").prepend(d);document.getElementById("commName").value="";}
+function startCall(type){let log=document.getElementById("callLog");let d=document.createElement("div");d.className="item";d.innerHTML=`${type==="Video"?"📹":"📞"} ${type} Call with ${document.getElementById("chatWith").textContent} - ${new Date().toLocaleTimeString()}<br><small>Calling... (Demo UI - real voice in next update)</small>`;log.prepend(d);alert(type+" Call Started - Demo UI");}
+function saveProfile(){myName=document.getElementById("pName").value;myPhone=document.getElementById("pPhone2").value;document.getElementById("sName").textContent=myName;document.getElementById("sPhone").textContent=myPhone;alert("Profile Saved!");showTab('settings');}
+function filterMedia(type){alert("Showing "+type+" media");}
+function changeWall(){let w=document.getElementById("wallpaper").value;document.body.style.background=w==="Green"?"#075e54":w==="Blue"?"#0a3d62":"#0b141a";}
+function logout(){location.reload();}
 </script>
 </body>
 </html>
