@@ -1,25 +1,98 @@
 
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jimchat v4</title>
-<link rel="manifest" href="manifest.json/manifest.json">
-<meta name="theme-color" content="#075e54">
-<style>body{margin:0;font-family:sans-serif;background:#ece5dd}header{background:#075e54;color:#fff;padding:14px;font-size:20px;font-weight:bold}nav{display:flex;background:#075e54}nav button{flex:1;padding:12px;border:0;background:#075e54;color:#fff;font-weight:bold}nav button.active{background:#128c7e}.page{display:none;padding:12px}.page.active{display:block}.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px}input{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button.btn{background:#25d366;border:0;padding:10px 16px;border-radius:8px;font-weight:bold}#msgs{height:300px;overflow:auto;background:#fff;border-radius:10px;padding:10px}.msg{background:#dcf8c6;padding:8px;border-radius:8px;margin:6px 0}.avatar{width:60px;height:60px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold}</style></head>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui}
+body{margin:0;background:#0b141a;color:#fff}
+header{background:#075e54;padding:14px;font-size:20px;font-weight:800}
+header small{display:block;font-size:12px;color:#aef}
+.tabs{display:flex;background:#202c33}
+.tabs button{flex:1;padding:13px;background:none;color:#aaa;border:0;font-size:15px;font-weight:700}
+.tabs button.active{color:#fff;border-bottom:3px solid #00a884}
+.card{max-width:480px;margin:16px auto;background:#111b21;padding:16px;border-radius:14px}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
+input{background:#202c33;color:#fff}
+.btn{background:#00a884;color:#fff;font-weight:700}
+#chat{display:none;height:62vh;flex-direction:column}
+#msgs{flex:1;overflow:auto;padding:12px}
+.msg{background:#005c4b;padding:9px 12px;border-radius:12px;margin:6px 0;max-width:80%}
+.msg.me{background:#00a884;margin-left:auto}
+.row{display:flex;gap:8px;padding:10px}
+.row input{flex:1}.row button{width:80px}
+.tabpage{display:none}.tabpage.show{display:block}
+.item{background:#202c33;padding:12px;border-radius:10px;margin:8px 0}
+</style>
+</head>
 <body>
-<header>Jimchat v4</header>
-<nav><button onclick="show('chats',this)" class="active">Chats</button><button onclick="show('status',this)">Status</button><button onclick="show('calls',this)">Calls</button><button onclick="show('profile',this)">Profile</button></nav>
+<header>Jimchat v4 <small>● Online - Chat With The World</small></header>
 
-<div id="chats" class="page active">
-<div class="card"><b>👋 Welcome <span id="uname">Jimmy</span></b><p>Room: <b>jim123</b> • Online</p><div id="msgs"></div><input id="txt" placeholder="Type message..."><button class="btn" onclick="send()">Send ➤</button></div>
-<div class="card"><b>Chats</b><p>🟢 Jimmy - Hey there! • now</p><p>🟢 Jimchat Group - Welcome! • now</p></div>
+<div id="reg" class="card">
+<h2>Create Account</h2>
+<input id="name" placeholder="Your Name e.g. Jimmy">
+<input id="phone" placeholder="Phone e.g. +256 700 000 000">
+<input id="pin" type="password" placeholder="Set 4-digit PIN">
+<input id="room" placeholder="Room Code e.g. jim123" value="jim123">
+<button class="btn" onclick="join()">Join Online Chat →</button>
+<p style="font-size:13px;color:#aaa">Share same Room Code with friends to chat live!</p>
 </div>
 
-<div id="status" class="page"><div class="card"><b>My Status</b><p>Tap to add status</p><input id="st" placeholder="What's on your mind?"><button class="btn" onclick="addStatus()">Post Status</button><div id="statusList"></div></div><div class="card"><b>Recent Status</b><p>🟢 Jimmy - Online now</p><p>🟢 Ada - At work 💼</p></div></div>
+<div id="app" style="display:none">
+<div class="tabs">
+<button id="tChats" class="active" onclick="showTab('chats')">Chats</button>
+<button id="tStatus" onclick="showTab('status')">Status</button>
+<button id="tCalls" onclick="showTab('calls')">Calls</button>
+<button id="tProfile" onclick="showTab('profile')">Profile</button>
+</div>
 
-<div id="calls" class="page"><div class="card"><b>Calls</b><p>📞 Jimmy - Missed call • 12:00</p><p>📹 Group Call - Yesterday</p><button class="btn" onclick="alert('Calling...')">Start Call 📞</button></div></div>
+<div id="page-chats" class="tabpage show">
+<div id="chat" style="display:flex">
+<div style="padding:12px;background:#202c33"><b id="who"></b> • Room: <b id="roomShow"></b></div>
+<div id="msgs"></div>
+<div class="row"><input id="text" placeholder="Type message..."><button class="btn" onclick="send()">Send</button></div>
+</div>
+</div>
 
-<div id="profile" class="page"><div class="card" style="text-align:center"><div class="avatar" style="margin:auto">J</div><h3 id="pname">Jimmy</h3><p>@jimmy • Online</p></div><div class="card"><b>Settings</b><p>🔔 Notifications: ON</p><p>🌙 Dark Mode: OFF</p><p>🔒 Privacy: Everyone</p><input id="newname" placeholder="Change name"><button class="btn" onclick="saveName()">Save Profile</button></div></div>
+<div id="page-status" class="tabpage"><div class="card"><h3>Status</h3><div class="item">🟢 <b id="statusName"></b> - Online now</div><input id="statusText" placeholder="Write your status..."><button class="btn" onclick="postStatus()">Post Status</button><div id="statusList"></div></div></div>
+
+<div id="page-calls" class="tabpage"><div class="card"><h3>Calls</h3><div class="item">📞 No recent calls yet<br><small>Voice calls coming in v4.1</small></div><button class="btn" onclick="alert('Call feature coming soon - chat works now!')">Start Call</button></div></div>
+
+<div id="page-profile" class="tabpage"><div class="card"><h3>My Profile</h3><div class="item">Name: <b id="pName"></b><br>Phone: <b id="pPhone"></b><br>Room: <b id="pRoom"></b></div><button class="btn" onclick="logout()">Logout</button></div></div>
+</div>
 
 <script>
-function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-let msgs=JSON.parse(localStorage.getItem('jim_msgs')||'[]');function render(){document.getElementById('msgs').innerHTML=msgs.map(m=>'<div class="msg"><b>'+m.u+':</b> '+m.t+'</div>').join('')||'<p>No messages yet</p>'};function send(){let t=document.getElementById('txt').value;if(!t)return;msgs.push({u:'Jimmy',t:t});localStorage.setItem('jim_msgs',JSON.stringify(msgs));document.getElementById('txt').value='';render()}function addStatus(){let s=document.getElementById('st').value;if(!s)return;document.getElementById('statusList').innerHTML+='<p>✅ You: '+s+'</p>';document.getElementById('st').value=''}function saveName(){let n=document.getElementById('newname').value;if(!n)return;document.getElementById('uname').textContent=n;document.getElementById('pname').textContent=n;alert('Saved!')}render()
-</script></body></html>
+let peer,conn,myName="",myRoom="jim123";
+function showTab(t){
+["chats","status","calls","profile"].forEach(x=>{
+document.getElementById("page-"+x).classList.toggle("show",x===t);
+document.getElementById("t"+x[0].toUpperCase()+x.slice(1)).classList.toggle("active",x===t);
+});
+}
+function addMsg(t,me){let d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=t;document.getElementById("msgs").appendChild(d);document.getElementById("msgs").scrollTop=99999;}
+function join(){
+myName=document.getElementById("name").value||"Jimmy";
+let phone=document.getElementById("phone").value;
+let pin=document.getElementById("pin").value;
+myRoom=document.getElementById("room").value||"jim123";
+if(!myName||!pin){alert("Enter Name + PIN");return;}
+localStorage.setItem("jim_name",myName);localStorage.setItem("jim_phone",phone);localStorage.setItem("jim_pin",pin);
+document.getElementById("reg").style.display="none";document.getElementById("app").style.display="block";
+document.getElementById("who").textContent=myName;document.getElementById("roomShow").textContent=myRoom;
+document.getElementById("statusName").textContent=myName;
+document.getElementById("pName").textContent=myName;document.getElementById("pPhone").textContent=phone;document.getElementById("pRoom").textContent=myRoom;
+peer=new Peer("jimchat-"+myRoom+"-"+myName.replace(/\s/g,""));
+peer.on("open",()=>{if(myName.toLowerCase()!="jimmy"){conn=peer.connect("jimchat-"+myRoom+"-Jimmy");setup();}});
+peer.on("connection",c=>{conn=c;setup();});
+addMsg("Welcome "+myName+"! You are online in room "+myRoom,false);
+}
+function setup(){if(!conn)return;conn.on("data",d=>addMsg(d,false));conn.on("open",()=>addMsg("Connected! You can chat now.",false));}
+function send(){let t=document.getElementById("text").value;if(!t)return;addMsg(myName+": "+t,true);if(conn&&conn.open)conn.send(myName+": "+t);document.getElementById("text").value="";}
+function postStatus(){let s=document.getElementById("statusText").value;if(!s)return;let d=document.createElement("div");d.className="item";d.innerHTML="🟢 <b>"+myName+"</b>: "+s;document.getElementById("statusList").prepend(d);document.getElementById("statusText").value="";}
+function logout(){localStorage.clear();location.reload();}
+</script>
+</body>
+</html>
