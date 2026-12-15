@@ -3,7 +3,7 @@
   "name": "Jimchat",
   "short_name": "Jimchat",
   "description": "Your Own App - Chat with friends",
-  "start_url": "./",
+  "start_url": "../",
   "display": "standalone",
   "background_color": "#0b141a",
   "theme_color": "#075e54",
