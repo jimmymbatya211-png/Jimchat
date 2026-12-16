@@ -129,6 +129,14 @@ function saveProfile(){myName=document.getElementById("pName").value;myPhone=doc
 function filterMedia(type){alert("Showing "+type+" media");}
 function changeWall(){let w=document.getElementById("wallpaper").value;document.body.style.background=w==="Green"?"#075e54":w==="Blue"?"#0a3d62":"#0b141a";}
 function logout(){location.reload();}
+// FORCE JOIN BUTTON TO WORK
+var btns = document.querySelectorAll("button");
+btns.forEach(function(b){
+  if(b.textContent.includes("Join Jimchat")){
+    b.type = "button";
+    b.onclick = function(e){ e.preventDefault(); join(); };
+  }
+});
 </script>
   <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')
