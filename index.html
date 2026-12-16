@@ -82,10 +82,8 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .menu-btn{width:100%;padding:14px 16px;background:none;color:#fff;border:0;text-align:left;font-size:16px;display:block;cursor:pointer}
 .menu-btn:active{background:#2a3942}
 .quick-btn{flex:1;padding:11px 4px;background:#202c33;color:#fff;border:0;border-radius:10px;font-size:13px}
-.fab-contacts{position:fixed;bottom:22px;right:22px;width:62px;height:62px;border-radius:18px;background:#25d366;color:#fff;border:0;font-size:32px;box-shadow:0 8px 20px rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fab-contacts{position:fixed;bottom:22px;right:22px;width:62px;height:62px;border-radius:18px;background:#ff2d55;color:#fff;border:0;font-size:32px;box-shadow:0 8px 20px rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .fab-contacts:active{transform:scale(0.95)}
-.fab-ai{position:fixed;bottom:94px;right:22px;width:62px;height:62px;border-radius:50%;background:#0088ff;color:#fff;border:0;font-size:32px;box-shadow:0 8px 20px rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.fab-ai:active{transform:scale(0.95)}
 .set-row{display:flex;align-items:center;gap:16px;padding:18px 4px;border-bottom:1px solid #1f2c34;cursor:pointer}
 .set-row:active{background:#202c33}
 .set-icon{font-size:26px;width:36px;text-align:center;color:#8696a0;flex-shrink:0}
@@ -101,7 +99,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v31 - Meta AI Top Button 🤖📲</p>
+<p>Jimchat v32 - Red Contacts + Send Fix 🔴📲</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
 <p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
@@ -184,9 +182,9 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="wabar">
 <button onclick="toggleEmoji()">😊</button>
 <input id="txt" placeholder="Message" oninput="checkTyping()">
+<button id="micBtn" class="green" onclick="handleMicSend()">🎤</button>
 <button onclick="document.getElementById('fileInput').click()">📎</button>
 <button onclick="document.getElementById('camInput').click()">📷</button>
-<button id="micBtn" class="green" onclick="handleMicSend()">🎤</button>
 </div>
 <input type="file" id="fileInput" hidden onchange="sendFile(this)">
 <input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)">
@@ -286,11 +284,10 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="set-row" onclick="toggleSet('callsSet')"><div class="set-icon">📞</div><div><div class="set-title">Calls</div><div class="set-sub">Camera, microphone, test call</div></div></div>
 <div id="callsSet" class="set-detail"><b>📞 Calls</b><p id="camPermStatus">Camera status: Checking...</p><button onclick="allowCamera()" style="background:#00a884;color:#fff">📷 Allow Camera + Mic</button><button onclick="checkCamPerm()" style="background:#333;color:#fff">🔄 Check Camera Permission Again</button><button onclick="simulateIncoming()" style="background:#ff9800;color:#fff">📲 TEST - Simulate Incoming Call</button></div>
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat, version</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v31 - Meta AI Top Button<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v32 - Red Contacts + Send Fix<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
 </div>
 </div>
 <button class="fab-contacts" onclick="tab('contacts')" title="Contacts">💬+</button>
-<button class="fab-ai" onclick="openMetaAI()" title="Meta AI">🤖</button>
 <div id="callOverlay" class="call-overlay">
 <video id="callVideo" autoplay playsinline muted></video>
 <div class="call-top">
