@@ -23,19 +23,27 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 .avatar{width:42px;height:42px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0}
 .msg{background:#005c4b;padding:10px;border-radius:10px;margin:8px 0;max-width:85%;cursor:pointer}
 .msg small{font-size:11px;color:#ccc}
-input.msgin{width:62%;padding:11px;border-radius:20px;border:0}
-button.send{padding:11px 12px;border-radius:20px;border:0;background:#25d366;color:#fff}
-.emoji button{font-size:20px;background:#202c33;border:0;padding:6px 8px;border-radius:8px;margin:2px}
+.msg img{width:100%;border-radius:8px;margin-top:5px}
 .codebox{background:#202c33;border:2px dashed #25d366;padding:12px;border-radius:10px;margin:10px 0;font-size:18px}
 .contact{display:flex;align-items:center;gap:10px;background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
 input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 .back{padding:8px 12px;background:#333;color:#fff;border:0;border-radius:20px;margin-bottom:8px}
+/* WHATSAPP BOTTOM BAR */
+.wabar{display:flex;align-items:center;gap:6px;background:#202c33;padding:8px;border-radius:30px;margin-top:10px;position:sticky;bottom:8px}
+.wabar button{width:42px;height:42px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
+.wabar button.green{background:#00a884}
+.wabar input{flex:1;padding:12px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:15px;outline:none}
+.emoji-panel{display:none;background:#202c33;padding:10px;border-radius:15px;margin-top:8px}
+.emoji-panel button{font-size:24px;background:#2a3942;border:0;padding:8px;border-radius:10px;margin:3px}
+.chat-head{display:flex;align-items:center;gap:10px;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px}
+.chat-head button{background:none;border:0;color:#fff;font-size:20px}
+.chat-head .icons{margin-left:auto;font-size:20px}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v9 - Separate Inbox Per Person</p>
+<p>Jimchat v10 - WhatsApp Bottom Bar</p>
 <div id="createBox">
 <input id="name" placeholder="Name e.g Jimmy">
 <input id="phone" placeholder="Phone e.g 077..." inputmode="numeric">
@@ -65,18 +73,29 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 <div id="chats" class="page on">
 <div id="chatsList"></div>
 <div id="chatView" style="display:none">
-<button class="back" onclick="backToList()">← Back to Chats</button>
-<h3 style="margin:8px 0">💬 <span id="chatWithName"></span></h3>
+<div class="chat-head">
+<button onclick="backToList()">←</button>
+<div class="avatar" id="chatAvatar">J</div>
+<div style="flex:1"><b id="chatWithName"></b><br><small style="color:#25d366">Online</small></div>
+<div class="icons">📹 📞 ⋮</div>
+</div>
 <div id="chatBox"></div>
-<div class="emoji">
-<button onclick="addEmoji('😀')">😀</button><button onclick="addEmoji('❤️')">❤️</button><button onclick="addEmoji('😂')">😂</button><button onclick="addEmoji('🔥')">🔥</button><button onclick="addEmoji('👍')">👍</button><button onclick="addEmoji('🙏')">🙏</button>
+
+<!-- WHATSAPP STYLE BOTTOM BAR -->
+<div id="emojiPanel" class="emoji-panel">
+<button onclick="addEmoji('😀')">😀</button><button onclick="addEmoji('😂')">😂</button><button onclick="addEmoji('❤️')">❤️</button><button onclick="addEmoji('🔥')">🔥</button><button onclick="addEmoji('👍')">👍</button><button onclick="addEmoji('🙏')">🙏</button><button onclick="addEmoji('😭')">😭</button><button onclick="addEmoji('😍')">😍</button><button onclick="addEmoji('😎')">😎</button><button onclick="addEmoji('💔')">💔</button><button onclick="addEmoji('🎉')">🎉</button><button onclick="addEmoji('👋')">👋</button>
 </div>
-<label><input type="checkbox" id="viewOnce"> 👁️ View Once</label>
-<div style="display:flex;gap:5px;margin-top:8px">
-<input class="msgin" id="txt" placeholder="Type message...">
-<button class="send" onclick="sendMsg()">Send</button>
-<button class="send" style="background:#333" onclick="recordVoice()">🎤</button>
+
+<div class="wabar">
+<button onclick="toggleEmoji()">😊</button>
+<input id="txt" placeholder="Message" oninput="checkTyping()">
+<button onclick="document.getElementById('fileInput').click()">📎</button>
+<button onclick="document.getElementById('camInput').click()">📷</button>
+<button id="micBtn" class="green" onclick="handleMicSend()">🎤</button>
 </div>
+<input type="file" id="fileInput" hidden onchange="sendFile(this)">
+<input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)">
+<label style="display:block;margin-top:8px"><input type="checkbox" id="viewOnce"> 👁️ View Once</label>
 <p id="recStat" style="font-size:13px;color:#ff8080"></p>
 </div>
 </div>
@@ -84,10 +103,10 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 <div id="contacts" class="page">
 <b>📞 All Contacts</b><br><small id="contactCount"></small>
 <input class="cin" id="searchContact" placeholder="🔍 Search contacts..." oninput="renderContacts()">
-<button class="send" style="width:100%;margin:6px 0" onclick="importContacts()">📱 Import From My Phone</button>
+<button class="send" style="width:100%;margin:6px 0;padding:12px;border-radius:10px" onclick="importContacts()">📱 Import From My Phone</button>
 <input class="cin" id="newCName" placeholder="New contact name">
 <input class="cin" id="newCPhone" placeholder="New contact phone" inputmode="numeric">
-<button class="send" style="width:100%;background:#333" onclick="addContactManual()">+ Add Contact</button>
+<button class="send" style="width:100%;background:#333;padding:12px;border-radius:10px" onclick="addContactManual()">+ Add Contact</button>
 <div id="contactList"></div>
 <p style="font-size:12px;color:#aaa">Tap a contact to open THEIR inbox.</p>
 </div>
@@ -96,7 +115,7 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 <b>My Status</b>
 <input id="st" placeholder="Write status..." style="width:100%;padding:12px;border-radius:10px;border:0;margin:8px 0">
 <input type="file" id="stPic" accept="image/*" style="width:100%;margin:5px 0">
-<button class="send" onclick="addStatus()">Post Status</button>
+<button class="send" style="padding:12px;border-radius:10px" onclick="addStatus()">Post Status</button>
 <div id="statusList"></div>
 </div>
 
@@ -109,9 +128,9 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
 <p>Name: <span id="setName"></span><br>Phone: <span id="setPhone"></span><br>Room: <span id="setRoom"></span></p>
 <input id="newName" placeholder="Change name..." style="width:100%;padding:12px;border-radius:10px;border:0">
-<button class="send" onclick="changeName()">Save New Name</button><br><br>
-<button class="send" style="background:#333" onclick="clearChats()">Clear All Chats</button><br><br>
-<button class="send" style="background:#a00" onclick="logout()">Logout (Save your code first!)</button>
+<button class="send" style="padding:12px;border-radius:10px" onclick="changeName()">Save New Name</button><br><br>
+<button class="send" style="background:#333;padding:12px;border-radius:10px" onclick="clearChats()">Clear All Chats</button><br><br>
+<button class="send" style="background:#a00;padding:12px;border-radius:10px" onclick="logout()">Logout (Save your code first!)</button>
 </div>
 </div>
 
@@ -131,8 +150,7 @@ function createAccount(){
   var code=makeCode();
   myAccount={name:n,phone:ph,pin:pin,room:room,code:code,created:Date.now()};
   localStorage.setItem("jim_account", JSON.stringify(myAccount));
-  alert("Account Created!\n\nYour Verification Code is:\n"+code+"\n\nSCREENSHOT THIS CODE!");
-  showApp();
+  alert("Account Created!\n\nYour Verification Code is:\n"+code+"\n\nSCREENSHOT THIS CODE!"); showApp();
 }
 function restoreAccount(){
   var n=document.getElementById("rName").value.trim();
@@ -161,62 +179,67 @@ function tab(id){
   document.getElementById(map[id]).classList.add("on");
   if(id==="chats") renderChatsList();
 }
-/* SEPARATE INBOX PER PERSON */
 function getAllChats(){ try{ return JSON.parse(localStorage.getItem("jim_chats_v9")||"{}"); }catch(e){ return {}; } }
 function saveAllChats(o){ localStorage.setItem("jim_chats_v9", JSON.stringify(o)); }
 function renderChatsList(){
-  var all=getAllChats();
-  var contacts=getContacts();
-  var names=Object.keys(all);
+  var all=getAllChats(); var contacts=getContacts(); var names=Object.keys(all);
   contacts.forEach(function(c){ if(!names.includes(c.name)) names.push(c.name); });
   if(!names.length) names=["Jimmy"];
   var h="<b>💬 Chats</b><p style='font-size:12px;color:#aaa'>Tap a person to open THEIR inbox</p>";
   names.forEach(function(n){
     var msgs=all[n]||[];
-    var last=msgs.length ? (msgs[msgs.length-1].audio ? "🎤 Voice message" : msgs[msgs.length-1].text) : "Tap to start chatting";
+    var last=msgs.length ? (msgs[msgs.length-1].audio ? "🎤 Voice" : msgs[msgs.length-1].file ? "📎 File / Photo" : msgs[msgs.length-1].text) : "Tap to start chatting";
     if(last.length>40) last=last.slice(0,40)+"...";
     h+="<div class='chat' onclick='openChat(\""+n.replace(/"/g,"")+"\")'><div class='avatar'>"+n.charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+n+"</b><br><small>"+last+" • "+msgs.length+" msgs</small></div><span>›</span></div>";
   });
   document.getElementById("chatsList").innerHTML=h;
 }
 function openChat(name){
-  currentChat=name;
-  tab("chats");
+  currentChat=name; tab("chats");
   document.getElementById("chatsList").style.display="none";
   document.getElementById("chatView").style.display="block";
   document.getElementById("chatWithName").innerText=name;
-  loadChat();
+  document.getElementById("chatAvatar").innerText=name.charAt(0).toUpperCase();
+  loadChat(); checkTyping();
 }
-function backToList(){
-  currentChat=null;
-  document.getElementById("chatView").style.display="none";
-  document.getElementById("chatsList").style.display="block";
-  renderChatsList();
-}
+function backToList(){ currentChat=null; document.getElementById("chatView").style.display="none"; document.getElementById("chatsList").style.display="block"; renderChatsList(); }
 function loadChat(){
   if(!currentChat) return;
-  var all=getAllChats(); var msgs=all[currentChat]||[];
-  var h="";
+  var all=getAllChats(); var msgs=all[currentChat]||[]; var h="";
   if(!msgs.length) h="<div class='msg'>Hi "+currentChat+"! 👋<br><small>This is your private inbox with "+currentChat+". Tap a message to delete it.</small></div>";
   msgs.forEach(function(c,i){
     if(c.audio){ h+="<div class='msg' onclick='deleteMsg("+i+")'><audio controls src='"+c.audio+"' style='width:100%'></audio><br><small>🎤 Voice • Tap to delete</small></div>"; }
+    else if(c.file){ if(c.fileType && c.fileType.indexOf("image")===0){ h+="<div class='msg' onclick='deleteMsg("+i+")'>"+(c.text||"📷 Photo")+"<img src='"+c.file+"'><br><small>📎 Tap to delete</small></div>"; } else { h+="<div class='msg' onclick='deleteMsg("+i+")'>📎 "+(c.fileName||"File")+"<br><small>Tap to delete</small></div>"; } }
     else if(c.once){ h+="<div class='msg' onclick='viewOnceMsg(this,"+i+")'>👁️ View Once - Tap to view<br><small>Tap to delete</small></div>"; }
     else { h+="<div class='msg' onclick='deleteMsg("+i+")'>"+c.text+"<br><small>Tap to delete</small></div>"; }
   });
   document.getElementById("chatBox").innerHTML=h;
 }
-function addEmoji(e){ document.getElementById("txt").value+=e; }
+function toggleEmoji(){ var p=document.getElementById("emojiPanel"); p.style.display=(p.style.display==="block"?"none":"block"); }
+function addEmoji(e){ document.getElementById("txt").value+=e; checkTyping(); }
+function checkTyping(){
+  var t=document.getElementById("txt").value;
+  var btn=document.getElementById("micBtn");
+  if(t.trim()){ btn.innerText="➤"; btn.onclick=sendMsg; } else { btn.innerText="🎤"; btn.onclick=handleMicSend; }
+}
+function handleMicSend(){ recordVoice(); }
 function sendMsg(){
-  if(!currentChat){ alert("Tap a person first to open their inbox"); return; }
+  if(!currentChat){ alert("Tap a person first"); return; }
   var t=document.getElementById("txt").value; if(!t) return;
   var once=document.getElementById("viewOnce").checked;
-  addChatMsg(t, once, ""); document.getElementById("txt").value=""; document.getElementById("viewOnce").checked=false;
+  addChatMsg({text:t, once:once}); document.getElementById("txt").value=""; document.getElementById("viewOnce").checked=false; checkTyping();
 }
-function addChatMsg(text, once, audioUrl){
+function addChatMsg(obj){
   if(!currentChat) return;
   var all=getAllChats(); if(!all[currentChat]) all[currentChat]=[];
-  all[currentChat].push({text:text, once:once, audio:audioUrl, time:Date.now()});
-  saveAllChats(all); loadChat();
+  all[currentChat].push(obj); saveAllChats(all); loadChat();
+}
+function sendFile(input){
+  if(!currentChat){ alert("Tap a person first"); return; }
+  var f=input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ addChatMsg({text:"", file:r.result, fileType:f.type, fileName:f.name}); };
+  r.readAsDataURL(f); input.value="";
 }
 function viewOnceMsg(el,i){
   var all=getAllChats(); var msgs=all[currentChat]||[];
@@ -243,7 +266,7 @@ function recordVoice(){
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
     recorder=new MediaRecorder(stream); chunks=[];
     recorder.ondataavailable=function(e){ chunks.push(e.data); };
-    recorder.onstop=function(){ var blob=new Blob(chunks,{type:"audio/webm"}); var url=URL.createObjectURL(blob); addChatMsg("", false, url); };
+    recorder.onstop=function(){ var blob=new Blob(chunks,{type:"audio/webm"}); var url=URL.createObjectURL(blob); addChatMsg({text:"", audio:url}); };
     recorder.start(); document.getElementById("recStat").innerText="● Recording... tap 🎤 again to stop & send";
   }).catch(function(){ alert("Allow microphone to record voice"); });
 }
@@ -256,7 +279,6 @@ function logout(){
   if(!confirm("Logout? SAVE your code first: "+(myAccount?myAccount.code:""))){ return; }
   localStorage.removeItem("jim_account"); location.reload();
 }
-/* CONTACTS */
 function getContacts(){ try{ return JSON.parse(localStorage.getItem("jim_contacts")||"[]"); }catch(e){ return []; } }
 function saveContacts(c){ localStorage.setItem("jim_contacts", JSON.stringify(c)); }
 function renderContacts(){
@@ -277,10 +299,10 @@ function addContactManual(){
   if(!n){ alert("Enter contact name"); return; }
   var all=getContacts(); all.push({name:n, phone:p}); saveContacts(all);
   document.getElementById("newCName").value=""; document.getElementById("newCPhone").value="";
-  renderContacts(); renderChatsList(); alert("Added "+n+" - tap them to open their inbox");
+  renderContacts(); renderChatsList(); alert("Added "+n);
 }
 async function importContacts(){
-  if(!navigator.contacts || !navigator.contacts.select){ alert("Your phone browser blocks auto-import. Add contacts manually below - it works 100%."); return; }
+  if(!navigator.contacts || !navigator.contacts.select){ alert("Your phone browser blocks auto-import. Add contacts manually below."); return; }
   try{
     var picked=await navigator.contacts.select(["name","tel"],{multiple:true});
     if(!picked.length){ alert("No contacts selected"); return; }
