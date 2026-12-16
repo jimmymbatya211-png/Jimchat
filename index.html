@@ -3,21 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jimchat</title>
+<title>Jimchat v54</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#075E54">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Jimchat">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#ECE5DD;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{background:#075E54;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
-header h1{font-size:20px;flex:1}
-header button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer}
+header{background:#075E54;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;flex:1}
+header button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px 10px;border-radius:20px;cursor:pointer}
 #updateBanner{display:none;background:#FF9800;color:#fff;padding:12px;text-align:center;font-weight:bold;cursor:pointer}
-#updateBanner b{background:#fff;color:#FF9800;padding:4px 12px;border-radius:20px;margin-left:8px}
+#tabs{display:flex;background:#fff;border-bottom:1px solid #ddd}
+#tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:bold;cursor:pointer}
+#tabs button.active{color:#075E54;border-bottom:3px solid #075E54}
+#contactList{flex:1;overflow-y:auto;background:#fff;display:none}
+.contact{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer}
+.avatar{width:44px;height:44px;background:#25D366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
+.contact b{flex:1}
+.contact small{color:#888}
+#chatView{flex:1;display:flex;flex-direction:column;overflow:hidden}
 #chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:75%;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.4;word-wrap:break-word}
 .me{background:#DCF8C6;align-self:flex-end;border-bottom-right-radius:2px}
@@ -25,31 +31,37 @@ header button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px
 #inputBar{display:flex;padding:10px;background:#F0F0F0;gap:8px}
 #msgInput{flex:1;padding:12px;border:none;border-radius:25px;outline:none;font-size:15px}
 #sendBtn{background:#25D366;color:#fff;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;cursor:pointer}
+#topBtns{display:flex;gap:8px;padding:10px;background:#fff}
+#topBtns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:bold;cursor:pointer}
 #settings{display:none;position:fixed;inset:0;background:#fff;z-index:100;padding:20px;overflow-y:auto}
-#settings h2{margin-bottom:16px}
 .set-row{background:#f5f5f5;padding:14px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .set-row button{background:#075E54;color:#fff;border:none;padding:8px 16px;border-radius:20px}
-#installBtn{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#25D366;color:#fff;padding:14px 24px;border:none;border-radius:30px;font-weight:bold;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,.3);cursor:pointer}
-#openChromeBtn{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#FF9800;color:#fff;padding:14px 24px;border:none;border-radius:30px;font-weight:bold;z-index:10000;box-shadow:0 4px 15px rgba(0,0,0,.3);cursor:pointer}
+#installBtn{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#25D366;color:#fff;padding:14px 24px;border:none;border-radius:30px;font-weight:bold;z-index:9999;cursor:pointer}
+#openChromeBtn{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#FF9800;color:#fff;padding:14px 24px;border:none;border-radius:30px;font-weight:bold;z-index:10000;cursor:pointer}
+#myNumberBox{background:#E8F5E9;padding:12px;margin:10px;border-radius:12px;text-align:center;font-size:14px}
 </style>
 </head>
 <body>
+<header><h1>💬 Jimchat</h1><button onclick="checkUpdate()">🔄</button><button onclick="openSettings()">⚙️</button></header>
+<div id="updateBanner" onclick="doUpdate()">🔄 New update! <b>UPDATE NOW</b></div>
+<div id="myNumberBox">Your Number: <b id="myNum">Not set</b> — <a href="#" onclick="setMyNumber()">Set My Number</a><br><small>Others MUST use this number to message you</small></div>
 
-<header>
-<h1>💬 Jimchat</h1>
-<button onclick="checkUpdate()">🔄 CHECK</button>
-<button onclick="openSettings()">⚙️</button>
-</header>
-
-<div id="updateBanner" onclick="doUpdate()">🔄 New update available! <b>UPDATE NOW</b></div>
-
-<div id="chat">
-<div class="msg other">Welcome to Jimchat! 🎉<br>Send a message below.</div>
+<div id="topBtns">
+<button style="background:#075E54;color:#fff" onclick="pickContacts()">👥 SELECT FROM CONTACTS</button>
+<button style="background:#25D366;color:#fff" onclick="chatUnsaved()">📞 CHAT UNSAVED NUMBER</button>
 </div>
 
-<div id="inputBar">
-<input id="msgInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendMsg()">
-<button id="sendBtn" onclick="sendMsg()">➤</button>
+<div id="tabs">
+<button id="tabChats" class="active" onclick="showTab('chats')">CHATS</button>
+<button id="tabContacts" onclick="showTab('contacts')">CONTACTS</button>
+</div>
+
+<div id="contactList"></div>
+
+<div id="chatView">
+<div style="background:#075E54;color:#fff;padding:10px 16px;">Chatting with: <b id="currentChat">Everyone / Public</b></div>
+<div id="chat"><div class="msg other">Welcome to Jimchat v54! 🎉<br>1. Set your number<br>2. Pick contacts or chat unsaved number<br>3. Messages now sync via Firebase</div></div>
+<div id="inputBar"><input id="msgInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendMsg()"><button id="sendBtn" onclick="sendMsg()">➤</button></div>
 </div>
 
 <button id="installBtn" onclick="smartInstall()">📲 INSTALL JIMCHAT</button>
@@ -57,113 +69,220 @@ header button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px
 
 <div id="settings">
 <h2>⚙️ Settings</h2>
-<div class="set-row"><span>App Version</span><b id="verText">v53</b></div>
-<div class="set-row"><span>Check for Update</span><button onclick="checkUpdate()">CHECK FOR UPDATE</button></div>
+<div class="set-row"><span>App Version</span><b>v54</b></div>
+<div class="set-row"><span>My Phone Number</span><button onclick="setMyNumber()">SET</button></div>
+<div class="set-row"><span>Check Update</span><button onclick="checkUpdate()">CHECK</button></div>
 <div class="set-row"><span>Install App</span><button onclick="smartInstall()">INSTALL</button></div>
-<div class="set-row"><span>Your Name</span><input id="userName" value="Jimmy" style="padding:8px;border-radius:10px;border:1px solid #ddd"></div>
+<div class="set-row"><span>Allow Unsaved Numbers</span><b style="color:green">✅ ON - Anyone can message you</b></div>
 <button onclick="closeSettings()" style="width:100%;padding:14px;background:#075E54;color:#fff;border:none;border-radius:12px;margin-top:20px;">Close</button>
+<p style="margin-top:16px;color:#666;font-size:13px">Privacy: In v54, ANY number can send you a message - saved or NOT saved. Blocked numbers can be blocked in future update.</p>
 </div>
 
+<!-- FIREBASE - FREE REAL MESSAGING SERVER -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
-const APP_VERSION = "v53";
-document.getElementById('verText').innerText = APP_VERSION;
+const APP_VERSION = "v54";
 
-// --- CHAT (Demo Local) ---
+// ===== 1. PUT YOUR FIREBASE CONFIG HERE (see steps below) =====
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "jimchat-xxxxx.firebaseapp.com",
+  databaseURL: "https://jimchat-xxxxx-default-rtdb.firebaseio.com",
+  projectId: "jimchat-xxxxx",
+  storageBucket: "jimchat-xxxxx.appspot.com",
+  messagingSenderId: "0000000000",
+  appId: "1:0000000000:web:xxxxx"
+};
+let db = null;
+try{
+  if(firebaseConfig.apiKey !== "PASTE_YOUR_API_KEY"){
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    console.log("Firebase ON - Real delivery");
+  } else {
+    console.log("Firebase NOT SET - Using local demo mode");
+  }
+}catch(e){ console.log("Firebase error", e); }
+
+// ===== 2. MY NUMBER + CONTACTS =====
+let myNumber = localStorage.getItem('jimchat_my_number') || "";
+let contacts = JSON.parse(localStorage.getItem('jimchat_contacts') || "[]");
+let currentChat = "public"; // public = everyone, or phone number
+let currentChatName = "Everyone / Public";
+
+function updateMyNumUI(){
+  document.getElementById('myNum').innerText = myNumber || "Not set";
+}
+updateMyNumUI();
+
+function setMyNumber(){
+  let n = prompt("Enter YOUR phone number (e.g. +256700000000):", myNumber);
+  if(n){ myNumber = n.trim(); localStorage.setItem('jimchat_my_number', myNumber); updateMyNumUI(); listenForMessages(); alert("Saved! Tell friends to message this number: "+myNumber); }
+}
+
+// --- PICK CONTACTS FROM PHONE ---
+async function pickContacts(){
+  // Modern Android Chrome Contact Picker
+  if('contacts' in navigator && 'ContactsManager' in window){
+    try{
+      const props = ['name','tel'];
+      const opts = {multiple:true};
+      const picked = await navigator.contacts.select(props, opts);
+      picked.forEach(c=>{
+        let name = c.name ? c.name[0] : "Unknown";
+        let tel = c.tel && c.tel[0] ? c.tel[0] : "";
+        addContact(name, tel);
+      });
+      alert("Added "+picked.length+" contacts ✅");
+      renderContacts();
+      return;
+    }catch(e){ console.log("Picker cancelled", e); }
+  }
+  // Fallback - Manual add (iPhone / older phones)
+  let name = prompt("Contact Name:");
+  if(!name) return;
+  let tel = prompt("Phone Number (e.g. +256...):");
+  if(!tel) return;
+  addContact(name, tel);
+  renderContacts();
+}
+function addContact(name, tel){
+  // Allow duplicates check by tel
+  if(!contacts.find(c=>c.tel===tel)){
+    contacts.push({name:name, tel:tel});
+    localStorage.setItem('jimchat_contacts', JSON.stringify(contacts));
+  }
+}
+function renderContacts(){
+  let list = document.getElementById('contactList');
+  list.innerHTML = "";
+  if(contacts.length===0){
+    list.innerHTML = "<p style='padding:20px;text-align:center;color:#888'>No contacts yet.<br>Tap SELECT FROM CONTACTS</p>";
+    return;
+  }
+  contacts.forEach(c=>{
+    let d = document.createElement('div');
+    d.className='contact';
+    d.innerHTML = `<div class="avatar">${c.name[0].toUpperCase()}</div><b>${c.name}<br><small>${c.tel}</small></b><span>💬</span>`;
+    d.onclick = ()=> openChat(c.tel, c.name);
+    list.appendChild(d);
+  });
+}
+renderContacts();
+
+// --- CHAT UNSAVED NUMBER - ANY NUMBER ALLOWED ---
+function chatUnsaved(){
+  let tel = prompt("Enter ANY phone number (even if NOT saved):\nExample: +256700000000");
+  if(!tel) return;
+  tel = tel.trim();
+  // Auto-add as unsaved contact so they can message you back
+  let name = prompt("Name for this number (or leave blank):", "Unsaved "+tel) || "Unsaved "+tel;
+  addContact(name, tel);
+  renderContacts();
+  openChat(tel, name + " (Unsaved)");
+  alert("✅ You can now chat with "+tel+" even though it's NOT saved!\nThey can also message YOU - no need to save them.");
+}
+function openChat(tel, name){
+  currentChat = tel;
+  currentChatName = name;
+  document.getElementById('currentChat').innerText = name + " - " + tel;
+  document.getElementById('chat').innerHTML = "";
+  showTab('chats');
+  listenForMessages();
+}
+function showTab(t){
+  document.getElementById('contactList').style.display = t==='contacts'?'block':'none';
+  document.getElementById('chatView').style.display = t==='contacts'?'none':'flex';
+  document.getElementById('tabChats').className = t==='chats'?'active':'';
+  document.getElementById('tabContacts').className = t==='contacts'?'active':'';
+}
+
+// ===== 3. REAL MESSAGING =====
+function getRoom(){
+  // If chatting public, use public room. If chatting a person, use room between 2 numbers
+  if(currentChat==="public") return "jimchat_public";
+  if(!myNumber) return "jimchat_public";
+  // Sort numbers so both phones use SAME room
+  let a = [myNumber, currentChat].sort().join("_");
+  return "jimchat_dm_" + a.replace(/[^0-9]/g,"_");
+}
 function sendMsg(){
   let inp = document.getElementById('msgInput');
   if(!inp.value.trim()) return;
-  let d = document.createElement('div');
-  d.className = 'msg me';
-  d.innerText = inp.value;
-  document.getElementById('chat').appendChild(d);
+  if(!myNumber){
+    alert("Set YOUR number first! Tap Set My Number at top.");
+    setMyNumber();
+    return;
+  }
+  let text = inp.value;
   inp.value = '';
-  document.getElementById('chat').scrollTop = 99999;
-  // Auto reply demo
-  setTimeout(()=>{
-    let r = document.createElement('div');
-    r.className = 'msg other';
-    r.innerText = 'Got it! 👍 Jimchat is working!';
-    document.getElementById('chat').appendChild(r);
-    document.getElementById('chat').scrollTop = 99999;
-  }, 800);
+  // Show instantly on my phone
+  addMsgBubble(text, true);
+  // Send to Firebase - delivers to OTHER phone
+  if(db){
+    db.ref('rooms/'+getRoom()).push({from:myNumber, to:currentChat, text:text, time:Date.now()});
+  } else {
+    // Demo mode - no server yet
+    console.log("No Firebase - message only local. Set Firebase to deliver!");
+  }
 }
+function addMsgBubble(text, isMe){
+  let d = document.createElement('div');
+  d.className = 'msg ' + (isMe?'me':'other');
+  d.innerText = text;
+  document.getElementById('chat').appendChild(d);
+  document.getElementById('chat').scrollTop = 99999;
+}
+let currentListener = null;
+function listenForMessages(){
+  if(!db) return;
+  if(currentListener) db.ref(currentListener).off();
+  let room = getRoom();
+  currentListener = 'rooms/'+room;
+  db.ref(currentListener).limitToLast(50).on('child_added', snap=>{
+    let m = snap.val();
+    if(!m) return;
+    // Don't show my own message twice - already shown
+    if(m.from === myNumber) return;
+    // ALLOW UNSAVED NUMBERS: Accept from ANY number, not just contacts
+    addMsgBubble(m.text, false);
+  });
+}
+if(myNumber) listenForMessages();
+
 function openSettings(){ document.getElementById('settings').style.display='block'; }
 function closeSettings(){ document.getElementById('settings').style.display='none'; }
 
-// --- SERVICE WORKER ---
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').then(()=>console.log('SW OK'));
-}
-
-// --- AUTO UPDATE CHECK ---
+// --- SERVICE WORKER + UPDATE ---
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 async function checkUpdate(){
   try{
     let r = await fetch('version.json?t='+Date.now());
     let j = await r.json();
-    if(j.version !== APP_VERSION){
-      document.getElementById('updateBanner').style.display='block';
-    } else {
-      alert('You are on latest version '+APP_VERSION+' ✅');
-    }
-  }catch(e){ alert('Could not check update. Check internet.'); }
+    if(j.version !== APP_VERSION){ document.getElementById('updateBanner').style.display='block'; }
+    else alert('You are on latest version '+APP_VERSION+' ✅');
+  }catch(e){ alert('Could not check update.'); }
 }
 function doUpdate(){
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.getRegistration().then(reg=>{
-      if(reg && reg.waiting) reg.waiting.postMessage('skipWaiting');
-    });
+    navigator.serviceWorker.getRegistration().then(reg=>{ if(reg && reg.waiting) reg.waiting.postMessage('skipWaiting'); });
   }
   caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>location.reload(true));
 }
-// Auto check on load
 setTimeout(checkUpdate, 2000);
 
-// --- SMART INSTALL - WORKS FROM ANY APP ---
+// --- SMART INSTALL ---
 let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('installBtn').style.display = 'block';
-});
-window.addEventListener('appinstalled', ()=>{
-  document.getElementById('installBtn').style.display='none';
-  document.getElementById('openChromeBtn').style.display='none';
-});
-
-function isInAppBrowser(){
-  let ua = navigator.userAgent.toLowerCase();
-  return ua.includes('whatsapp') || ua.includes('fbav') || ua.includes('fban') || ua.includes('instagram') || ua.includes('wv') && ua.includes('whatsapp');
-}
-function openInChrome(){
-  window.location.href = 'intent://jimmymbatya211-png.github.io/Jimchat/#Intent;scheme=https;package=com.android.chrome;end';
-  setTimeout(()=>{
-    alert('If Chrome did not open:\n1. Copy this link\n2. Open Chrome app\n3. Paste link\nThen tap INSTALL');
-  }, 1200);
-}
-// Show Open in Chrome button if inside WhatsApp / Facebook
-if(isInAppBrowser()){
-  document.getElementById('openChromeBtn').style.display='block';
-  document.getElementById('installBtn').style.display='none';
-}
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').style.display='block'; });
+function isInAppBrowser(){ let ua=navigator.userAgent.toLowerCase(); return ua.includes('whatsapp')||ua.includes('fbav')||ua.includes('fban')||ua.includes('instagram'); }
+function openInChrome(){ window.location.href='intent://jimmymbatya211-png.github.io/Jimchat/#Intent;scheme=https;package=com.android.chrome;end'; }
+if(isInAppBrowser()){ document.getElementById('openChromeBtn').style.display='block'; }
 function smartInstall(){
-  let ua = navigator.userAgent.toLowerCase();
-  if(isInAppBrowser()){
-    openInChrome();
-    return;
-  }
-  if(deferredPrompt){
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(choice=>{
-      if(choice.outcome==='accepted') document.getElementById('installBtn').style.display='none';
-      deferredPrompt = null;
-    });
-  } else if(/iphone|ipad|ipod/.test(ua)){
-    alert('iPhone:\n1. Tap Share button ⬆️\n2. Tap Add to Home Screen\n3. Tap Add');
-  } else if(/android/.test(ua)){
-    alert('In Chrome:\nTap 3 dots ⋮ → Add to Home screen / Install app');
-  } else {
-    alert('In your browser:\nTap Menu → Install app / Add to Home screen');
-  }
+  if(isInAppBrowser()){ openInChrome(); return; }
+  if(deferredPrompt){ deferredPrompt.prompt(); }
+  else if(/iphone|ipad/.test(navigator.userAgent.toLowerCase())){ alert('iPhone:\n1. Tap Share ⬆️\n2. Add to Home Screen'); }
+  else alert('In Chrome:\nTap 3 dots ⋮ → Install app');
 }
 </script>
 </body>
