@@ -67,12 +67,14 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .call-bottom button.active{background:#fff;color:#000}
 .call-bottom button.end{background:#ff2d55 !important;color:#fff !important}
 .call-bottom button.muted{background:#fff;color:#000}
+.unblock-box{display:none;background:#ff2d55;padding:14px;border-radius:12px;margin:10px 0;text-align:left}
+.unblock-box b{font-size:17px}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v19 - Camera Fixed 📷✅</p>
+<p>Jimchat v20 - Camera Never Blocked 📷✅</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
 <div id="savedAccounts"></div>
@@ -184,9 +186,19 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 
 <div id="calls" class="page">
 <b>📞 Calls 🌍</b><p style="font-size:13px;color:#aaa">Tap a contact to call them</p>
+<div id="unblockBox" class="unblock-box">
+<b>🚫 Camera is BLOCKED by Chrome</b><br><br>
+1. Tap 🔒 lock icon in address bar<br>
+2. Tap Permissions → Camera → <b>Allow</b><br>
+3. Tap Permissions → Microphone → <b>Allow</b><br>
+4. Reload page<br><br>
+<button style="width:100%;padding:12px;background:#fff;color:#000;border:0;border-radius:10px;font-weight:bold" onclick="hideUnblock()">I Did It - Try Again</button>
+</div>
+<p id="camPermStatus" style="font-size:13px;color:#25d366">Camera status: Checking...</p>
 <button class="send" style="width:100%;padding:12px;border-radius:10px;background:#00a884" onclick="allowCamera()">📷 Allow Camera + Mic - Tap First</button>
+<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#333;margin-top:8px" onclick="checkCamPerm()">🔄 Check Camera Permission Again</button>
 <button class="send" style="width:100%;padding:12px;border-radius:10px;background:#ff9800;margin-top:8px" onclick="simulateIncoming()">📲 TEST - Simulate Incoming Call (Rings!)</button>
-<p style="font-size:12px;color:#aaa">1. Tap Allow Camera → Allow. 2. Then start video call.</p>
+<p style="font-size:12px;color:#aaa">1. Tap Allow Camera → Tap ALLOW when browser asks. 2. If it says BLOCKED, follow red box above - Chrome is blocking it, not Jimchat.</p>
 <div id="callsList"></div>
 </div>
 
@@ -287,13 +299,37 @@ function enableSound(){
   document.getElementById("soundStatus").style.color="#25d366";
   alert("Sound Enabled! ✅\nNow tap Test Ringtone - you will hear TUU-TUU");
 }
+function hideUnblock(){ document.getElementById("unblockBox").style.display="none"; checkCamPerm(); }
+function checkCamPerm(){
+  if(!navigator.permissions || !navigator.permissions.query){ document.getElementById("camPermStatus").innerText="Camera status: Browser cannot check - tap Allow Camera"; return; }
+  navigator.permissions.query({name:"camera"}).then(function(r){
+    var s=r.state;
+    if(s==="granted"){ document.getElementById("camPermStatus").innerText="Camera status: ✅ ALLOWED - Ready for video call!"; document.getElementById("camPermStatus").style.color="#25d366"; document.getElementById("unblockBox").style.display="none"; }
+    else if(s==="denied"){ document.getElementById("camPermStatus").innerText="Camera status: 🚫 BLOCKED by Chrome - Follow red box"; document.getElementById("camPermStatus").style.color="#ff2d55"; document.getElementById("unblockBox").style.display="block"; }
+    else { document.getElementById("camPermStatus").innerText="Camera status: ❓ Not asked yet - Tap Allow Camera"; document.getElementById("camPermStatus").style.color="#ff9800"; }
+  }).catch(function(){});
+}
 function allowCamera(){
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert("Camera not supported - Use Chrome"); return; }
-  navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert("Camera not supported - Open in Chrome, not WhatsApp"); return; }
+  document.getElementById("camPermStatus").innerText="Asking for camera... Tap ALLOW";
+  // Try VIDEO ONLY first - works even if mic is blocked
+  navigator.mediaDevices.getUserMedia({video:true}).then(function(s){
     s.getTracks().forEach(function(t){ t.stop(); });
-    alert("✅ Camera + Mic Allowed!\nNow start a video call - you will see yourself.");
+    // Now try audio too
+    navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s2){
+      s2.getTracks().forEach(function(t){ t.stop(); });
+      document.getElementById("camPermStatus").innerText="Camera status: ✅ ALLOWED!";
+      alert("✅ Camera + Mic Allowed!\nNow start a video call - you will see yourself.");
+      checkCamPerm();
+    }).catch(function(){
+      document.getElementById("camPermStatus").innerText="Camera status: ✅ Camera OK, Mic blocked - video will still work";
+      alert("✅ Camera Allowed! (Mic blocked - video will still work)");
+      checkCamPerm();
+    });
   }).catch(function(){
-    alert("❌ Camera Blocked!\n\n1. Tap 🔒 lock in address bar\n2. Site settings → Camera → Allow\n3. Reload page\n4. Tap Allow Camera again");
+    document.getElementById("camPermStatus").innerText="Camera status: 🚫 BLOCKED";
+    document.getElementById("unblockBox").style.display="block";
+    alert("❌ Camera Blocked by Chrome!\n\nThis is NOT Jimchat blocking you.\nChrome saved BLOCK from before.\n\nFix:\n1. Tap 🔒 lock in address bar\n2. Camera → Allow\n3. Reload page");
   });
 }
 function retryCamera(){
@@ -514,6 +550,7 @@ function showApp(){
   document.getElementById("setRoom").innerText=myAccount.room;
   updateProfileUI();
   renderChatsList(); renderContacts(); renderCallsList();
+  setTimeout(checkCamPerm, 500);
 }
 function tab(id){
   document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on");});
@@ -522,7 +559,7 @@ function tab(id){
   var map={chats:"t1",contacts:"t2",status:"t3",calls:"t4",settings:"t5"};
   document.getElementById(map[id]).classList.add("on");
   if(id==="chats") renderChatsList();
-  if(id==="calls") renderCallsList();
+  if(id==="calls"){ renderCallsList(); checkCamPerm(); }
 }
 function getAllChats(){ try{ return JSON.parse(localStorage.getItem("jim_chats_v9")||"{}"); }catch(e){ return {}; } }
 function saveAllChats(o){ localStorage.setItem("jim_chats_v9", JSON.stringify(o)); }
@@ -779,40 +816,41 @@ function openCallScreen(name, isVideo){
 function startCallStream(isVideo){
   var status=document.getElementById("callStatus");
   status.innerText="📷 Starting camera... Allow camera when asked";
-  var constraints=isVideo ? {video:{facingMode:{ideal:currentFacing}, width:{ideal:1280}, height:{ideal:720}}, audio:true} : {audio:true};
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    status.innerText="❌ Camera not supported - Use Chrome";
-    document.getElementById("retryCamBtn").style.display="inline-block";
-    return;
-  }
-  navigator.mediaDevices.getUserMedia(constraints).then(function(s){
-    callStream=s;
-    if(isVideo){
+  // 1st try: Video only - this is least likely to be blocked
+  var tryVideoOnly=function(){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:currentFacing}}}).then(function(s){
+      callStream=s;
       var v=document.getElementById("callVideo");
       v.srcObject=s; v.style.display="block"; v.muted=true;
       v.onloadedmetadata=function(){ v.play(); };
-      v.play().then(function(){
-        status.innerText="✅ CONNECTED • Camera ON";
-        status.style.color="#25d366";
-        status.classList.remove("ringing");
-      }).catch(function(){ v.play(); });
-    }
-    stopRingtone();
-  }).catch(function(){
-    navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s2){
-      callStream=s2;
-      var v=document.getElementById("callVideo");
-      v.srcObject=s2; v.style.display="block"; v.play();
-      status.innerText="✅ CONNECTED • Camera ON (Fallback)";
-      status.style.color="#25d366";
+      v.play();
+      status.innerText="✅ CONNECTED • Camera ON (Video Only)";
+      status.style.color="#25d366"; status.classList.remove("ringing");
       stopRingtone();
+      // Try to add audio after
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(a){ a.getTracks().forEach(function(t){ callStream.addTrack(t); }); }).catch(function(){});
     }).catch(function(){
-      status.innerText="❌ Camera BLOCKED - Tap button below";
-      status.style.color="#ff2d55";
-      document.getElementById("retryCamBtn").style.display="inline-block";
-      stopRingtone();
+      // 2nd try: Video + Audio together
+      navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s2){
+        callStream=s2;
+        var v=document.getElementById("callVideo");
+        v.srcObject=s2; v.style.display="block"; v.play();
+        status.innerText="✅ CONNECTED • Camera ON";
+        status.style.color="#25d366"; stopRingtone();
+      }).catch(function(){
+        status.innerText="❌ Camera BLOCKED - Tap button below";
+        status.style.color="#ff2d55";
+        document.getElementById("retryCamBtn").style.display="inline-block";
+        stopRingtone();
+      });
     });
-  });
+  };
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    status.innerText="❌ Camera not supported - Open in Chrome";
+    document.getElementById("retryCamBtn").style.display="inline-block";
+    return;
+  }
+  tryVideoOnly();
 }
 function switchCamera(){
   if(!currentIsVideo) return;
