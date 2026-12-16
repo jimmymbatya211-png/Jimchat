@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jimchat">
 <meta name="theme-color" content="#111b21">
-<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSmltY2hhdCIsInNob3J0X25hbWUiOiJKaW1jaGF0Iiwic3RhcnRfdXJsIjoiLi8_aG9tZXNob3JlPXRydWUiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMTExYjIxIiwidGhlbWVfY29sb3IiOiIjMTExYjIxIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpIiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3BuZyJ9XX0=">
+<link rel="manifest" href="data:application/json;base64,[STRIPPED]">
 <title>Jimchat</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -87,7 +87,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v25 - Full Screen App 📲⭐</p>
+<p>Jimchat v26 - Clean Chats 📲⭐</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
 <p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
@@ -149,12 +149,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="quick-btn" onclick="menuBroadcast()">📣 Broadcast</button>
 <button class="quick-btn" onclick="menuStarred()">⭐ Starred</button>
 <button class="quick-btn" onclick="menuReadAll()">✅ Read All</button>
-</div>
-<div style="background:#202c33;padding:12px;border-radius:12px;margin-bottom:10px">
-<b>👥 Create / Join Group</b><br>
-<input class="cin" id="newGroupName" placeholder="Group name e.g Family, Friends, Work, Church">
-<button style="width:100%;padding:12px;background:#0088cc;color:#fff;border:0;border-radius:10px;margin-top:6px" onclick="createGroup()">👥 Create / Join Group →</button>
-<p style="font-size:12px;color:#aaa;margin:5px 0 0">Anyone who types SAME group name joins same group. Spelling not important - FAMILY = family = Family</p>
 </div>
 <div id="chatsList"></div>
 <div id="chatView" style="display:none">
@@ -314,8 +308,9 @@ function getGroupKey(groupName){return norm(groupName);}
 function getGroups(){try{return JSON.parse(localStorage.getItem("jim_groups")||"[]");}catch(e){return[];}}
 function saveGroups(g){localStorage.setItem("jim_groups",JSON.stringify(g));}
 function toggleMainMenu(){var m=document.getElementById("mainMenu");m.style.display=(m.style.display==="block"?"none":"block");}
-function menuNewGroup(){toggleMainMenu();var n=prompt("👥 New Group - Enter group name:");if(n){document.getElementById("newGroupName").value=n;createGroup();}}
-function menuNewCommunity(){toggleMainMenu();var n=prompt("👥 New Community - Enter community name:\n\ne.g School, Church, Village");if(!n)return;var g=getGroups();g.push("Community: "+n);saveGroups(g);document.getElementById("newGroupName").value="Community: "+n;createGroup();alert("👥 Community '"+n+"' created!");}
+function menuNewGroup(){toggleMainMenu();var n=prompt("👥 New Group - Enter group name:");if(n){var groups=getGroups();if(!groups.find(function(x){return x.toLowerCase()===n.toLowerCase();}))groups.push(n);saveGroups(groups);openGroup(n);}}
+function menuNewCommunity(){toggleMainMenu();var n=prompt("👥 New Community - Enter community name:\n\ne.g School, Church, Village");if(!n)return;var g=getGroups();g.push("Community: "+n);saveGroups(g);openGroup("Community: "+n);alert("👥 Community '"+n+"' created!");}
+function createGroup(){var el=document.getElementById("newGroupName");var g=el?el.value.trim():prompt("👥 Group name:");if(!g)return;var groups=getGroups();if(!groups.find(function(x){return x.toLowerCase()===g.toLowerCase();}))groups.push(g);saveGroups(groups);if(el)el.value="";openGroup(g);}
 function menuNewContact(){toggleMainMenu();tab('contacts');document.getElementById("newCName").focus();}
 function menuBroadcast(){
 toggleMainMenu();
@@ -340,7 +335,6 @@ function menuStarred(){toggleMainMenu();var s=getStarred();if(!s.length){alert("
 function menuReadAll(){toggleMainMenu();alert("✅ All chats marked as read!");renderChatsList();}
 function menuSettings(){toggleMainMenu();tab('settings');}
 function menuSwitchAccount(){toggleMainMenu();if(confirm("Switch Account?\n\nYou will go back to login to pick another account.")){switchAccount();}}
-function createGroup(){var g=document.getElementById("newGroupName").value.trim();if(!g){alert("Enter group name");return;}var groups=getGroups();var normG=g.toLowerCase().trim();if(!groups.find(function(x){return x.toLowerCase()===normG;}))groups.push(g);saveGroups(groups);document.getElementById("newGroupName").value="";openGroup(g);}
 function openGroup(groupName){currentChat="👥 "+groupName;currentIsGroup=true;tab("chats");document.getElementById("chatsList").style.display="none";document.getElementById("chatView").style.display="block";document.getElementById("chatWithName").innerText="👥 "+groupName;document.getElementById("chatAvatar").innerText="👥";document.getElementById("chatPhoneShow").innerText="Group - Everyone with same group name can chat";document.getElementById("chatMenu").style.display="none";loadChat();checkTyping();listenGroup(groupName);}
 function listenGroup(groupName){if(!fbDB)return;if(fbListener){try{fbListener.off();}catch(e){}}var key=getGroupKey(groupName);var ref=fbDB.ref("jimchat_v22/groups/"+key+"/messages");fbListener=ref;ref.off();ref.limitToLast(100).on("child_added",function(snap){var m=snap.val();if(!m)return;if(m.fromPhone===getMyPhone())return;var chatName="👥 "+groupName;var all=getAllChats();if(!all[chatName])all[chatName]=[];if(all[chatName].find(function(x){return x.fbId===snap.key;}))return;all[chatName].push({text:m.text||"",from:m.from,fromPhone:m.fromPhone,fbId:snap.key,time:m.time||Date.now(),isOther:true});saveAllChats(all);if(currentChat===chatName){loadChat();}renderChatsList();if(navigator.vibrate)navigator.vibrate([200,100,200]);});}
 function listenFirebaseChat(otherName){if(!fbDB)return;if(fbListener){try{fbListener.off();}catch(e){}}var key=getChatKey(otherName);var ref=fbDB.ref("jimchat_v22/direct/"+key+"/messages");fbListener=ref;ref.off();ref.limitToLast(100).on("child_added",function(snap){var m=snap.val();if(!m)return;if(m.fromPhone===getMyPhone())return;var all=getAllChats();if(!all[otherName])all[otherName]=[];if(all[otherName].find(function(x){return x.fbId===snap.key;}))return;all[otherName].push({text:m.text||"",from:m.from,fromPhone:m.fromPhone,fbId:snap.key,time:m.time||Date.now(),isOther:true});saveAllChats(all);if(currentChat===otherName){loadChat();}renderChatsList();if(navigator.vibrate)navigator.vibrate([200,100,200]);});}
