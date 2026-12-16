@@ -3,28 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jimchat v65</title>
-<link rel="manifest" href="manifest.json?v=65">
+<title>Jimchat v66</title>
+<link rel="manifest" href="manifest.json?v=66">
 <meta name="theme-color" content="#0B141A">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0B141A;color:#E9EDEF;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 button{cursor:pointer}
-header{background:#202C33;padding:12px 14px;display:flex;align-items:center;gap:10px}
-header img{width:48px;height:48px;border-radius:50%;background:#333;object-fit:cover}
-header h1{font-size:20px;color:#25D366;flex:1;line-height:1.2}
+header{background:#202C33;padding:12px 14px;display:flex;align-items:center;gap:12px}
+header img{width:52px;height:52px;border-radius:50%;background:#333;object-fit:cover}
+header h1{font-size:21px;color:#25D366;flex:1;line-height:1.2}
 header h1 small{font-size:13px;color:#25D366;font-weight:normal}
-header button{background:none;border:none;color:#25D366;font-size:26px}
+header button{background:none;border:none;color:#25D366;font-size:28px}
 #tabs{display:flex;background:#202C33}
 #tabs button{flex:1;padding:14px 4px;border:none;background:none;color:#8696A0;font-weight:bold;font-size:17px}
 #tabs button.active{color:#25D366;border-bottom:3px solid #25D366}
-.page{flex:1;overflow-y:auto;display:none;padding-bottom:100px}
+.page{flex:1;overflow-y:auto;display:none;padding-bottom:110px}
 .page.active{display:block}
 .topBtns{display:flex;gap:8px;padding:12px}
-.topBtns button{flex:1;padding:13px;border:none;border-radius:12px;font-weight:bold;background:#202C33;color:#fff;font-size:15px}
+.topBtns button{flex:1;padding:14px;border:none;border-radius:12px;font-weight:bold;background:#202C33;color:#fff;font-size:15px}
 .topBtns button.blue{background:#2196F3}
 .metaCard{display:flex;align-items:center;gap:12px;margin:0 12px 10px;padding:14px;background:#202C33;border:2px solid #2196F3;border-radius:14px}
-.contact{display:flex;align-items:center;gap:12px;padding:14px 12px;background:#202C33;border-radius:14px;margin:0 12px 8px}
+.contact{display:flex;align-items:center;gap:12px;padding:15px 12px;background:#202C33;border-radius:14px;margin:0 12px 8px}
 .avatar{width:52px;height:52px;background:#25D366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;flex-shrink:0}
 .contact b{flex:1;font-size:18px;line-height:1.3}
 .contact b small{display:block;color:#E9EDEF;font-weight:normal;font-size:15px;margin-top:2px}
@@ -59,7 +59,7 @@ header button{background:none;border:none;color:#25D366;font-size:26px}
 #inputBar{display:flex;padding:10px;background:#202C33;gap:8px}
 #msgInput{flex:1;padding:12px;border:none;border-radius:25px;background:#2A3942;color:#fff;outline:none}
 #sendBtn{background:#25D366;color:#fff;border:none;width:48px;height:48px;border-radius:50%;font-size:20px}
-#fab{position:fixed;right:16px;bottom:80px;background:#FF2D55;width:68px;height:74px;border-radius:16px;border:none;color:#fff;z-index:99;box-shadow:0 4px 15px rgba(0,0,0,.4)}
+#fab{position:fixed;right:16px;bottom:80px;background:#FF2D55;width:68px;height:74px;border-radius:16px;border:none;color:#fff;z-index:99;box-shadow:0 4px 15px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #bottomNav{position:fixed;bottom:0;left:0;right:0;background:#075E54;display:flex;z-index:98}
 #bottomNav button{flex:1;background:none;border:none;color:#fff;padding:16px;font-size:24px}
 .menuBox{position:fixed;top:60px;right:12px;background:#202C33;border-radius:12px;z-index:999;padding:8px 0;width:220px;display:none;box-shadow:0 5px 20px rgba(0,0,0,.5)}
@@ -74,15 +74,14 @@ header button{background:none;border:none;color:#25D366;font-size:26px}
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" onerror="this.src='https://via.placeholder.com/48'"><h1>Jimchat - <span id="headerName">Jimmy</span> <span id="headerNum">+256</span> <small>● Online</small></h1><button onclick="toggleMenu()">⋮</button></header>
+<header><img src="icon-192.png" onerror="this.src='https://via.placeholder.com/52'"><h1>Jimchat - <span id="headerName">Jimmy</span> <span id="headerNum">+256</span> <small>● Online</small></h1><button onclick="toggleMenu()">⋮</button></header>
 <div class="menuBox" id="menuBox"><div onclick="newGroup()">New group</div><div onclick="newCommunity()">New community</div><div onclick="showPage('broadcasts')">Broadcast lists</div><div onclick="showPage('linked')">Linked devices</div><div onclick="showStarred()">Starred</div><div onclick="readAll()">Read all</div><div onclick="showPage('settings')">Settings</div><div onclick="switchAccount()">Switch account</div></div>
-
 <div id="tabs"><button class="active" onclick="showPage('home')">Chats</button><button onclick="alert('Status coming soon')">Status</button><button onclick="alert('Calls coming soon')">Calls</button><button onclick="showPage('settings')">⚙️</button></div>
 
 <div id="home" class="page active">
 <div class="topBtns"><button class="blue" onclick="openChat('metaai','Meta AI 🤖')">🤖 Meta AI</button><button onclick="showStarred()">⭐ Starred</button><button onclick="readAll()">✅ Read All</button></div>
 <div class="metaCard" onclick="openChat('metaai','Meta AI 🤖')"><div class="avatar" style="background:#2196F3">🤖</div><div style="flex:1"><b style="font-size:18px">Meta AI 🤖</b><br><small style="font-size:15px">Ask me anything!</small></div><span>›</span></div>
-<div id="myBox" class="card" style="margin:0 12px 10px;text-align:center">Your Number: <b id="myNum">Not set</b><br><input id="myNumInput" placeholder="+256700000000" style="width:60%"><button class="bigBtn" style="width:auto;padding:10px 18px;display:inline-block;margin-left:6px" onclick="saveMyNumber()">SAVE</button></div>
+<div id="myBox" class="card" style="display:none;margin:0 12px 10px;text-align:center">Your Number: <b id="myNum">Not set</b><br><input id="myNumInput" placeholder="+256700000000" style="width:60%"><button class="bigBtn" style="width:auto;padding:10px 18px;display:inline-block;margin-left:6px" onclick="saveMyNumber()">SAVE</button></div>
 <div id="importBox" class="card" style="display:none;margin:0 12px 10px"><button class="bigBtn" style="margin:0" onclick="importContacts()">📥 IMPORT CONTACTS FROM PHONE</button><button class="bigBtn" style="background:#202C33;border:1px solid #2A3942" onclick="document.getElementById('vcfFile').click()">📄 IMPORT .VCF FILE</button><input type="file" id="vcfFile" accept=".vcf" style="display:none" onchange="importVCF(this)"><button class="bigBtn" style="background:#FF9800" onclick="showAdd()">➕ ADD UNSAVED NUMBER</button><div id="importStatus" style="color:#25D366;text-align:center;font-size:13px;margin-top:8px"></div></div>
 <div id="addBox" class="card" style="display:none;margin:0 12px 10px"><input id="newName" placeholder="Name"><input id="newTel" placeholder="Phone +256..."><button class="bigBtn" onclick="saveNew()">✅ ADD CONTACT</button></div>
 <div class="secTitle">💬 Inbox<small>Direct by phone. Groups by group name.</small></div>
@@ -94,7 +93,8 @@ header button{background:none;border:none;color:#25D366;font-size:26px}
 <div id="settings" class="page">
 <div class="setHead"><button onclick="showPage('home')">←</button><b>Settings</b></div>
 <div class="row" onclick="showPage('profile')"><div class="avatar">J</div><b><span id="setName">software developer</span><small>Ending the day with a beautiful sunset and...</small></b><span>›</span></div>
-<div class="row" onclick="alert('Subscriptions - Explore benefits')"><div class="ic">💎</div><b>Subscriptions<small>Explore premium benefits</small></b><span>›</span></div>
+<div class="row" onclick="showPage('myNumberPage')"><div class="ic">📱</div><b>My Number<small>Set your number - <span id="setMyNum">Not set</span></small></b><span>›</span></div>
+<div class="row" onclick="alert('Subscriptions')"><div class="ic">💎</div><b>Subscriptions<small>Explore premium benefits</small></b><span>›</span></div>
 <div class="row" onclick="showPage('linked')"><div class="ic">💻</div><b>Linked devices<small>Use WhatsApp on other devices</small></b><span>›</span></div>
 <div class="row" onclick="showPage('account')"><div class="ic">🔑</div><b>Account<small>Security notifications, change number</small></b><span>›</span></div>
 <div class="row" onclick="showPage('privacy')"><div class="ic">🔒</div><b>Privacy<small>Blocked accounts, disappearing messages</small></b><span>›</span></div>
@@ -117,6 +117,8 @@ header button{background:none;border:none;color:#25D366;font-size:26px}
 <div class="row" onclick="alert('Threads')"><div class="ic">@</div><b>Threads</b><span>›</span></div>
 <div class="row" onclick="openChat('metaai','Meta AI 🤖')"><div class="ic">🤖</div><b>Meta AI</b><span>›</span></div>
 </div>
+
+<div id="myNumberPage" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>My Number</b></div><div class="card" style="text-align:center">Your Number: <b id="myNum2">Not set</b><input id="myNumInput2" placeholder="+256700000000"><button class="bigBtn" onclick="saveMyNumber2()">SAVE NUMBER</button><p style="color:#8696A0;margin-top:10px;font-size:14px">Import contacts one-by-one: Tap pink button → Import 1 → Chat → Back → Import next</p><button class="bigBtn blue" onclick="importContacts()">📥 IMPORT CONTACTS</button></div></div>
 
 <div id="profile" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Profile</b></div><div class="profPic">J</div><div class="card"><b>Name</b><input id="profileName" value="software developer" onchange="saveProfile()"><small style="color:#8696A0">This is not your username. This name will be visible to your Jimchat contacts.</small></div><div class="card"><b>About</b><input value="Ending the day with a beautiful sunset and..." placeholder="Set About"></div><div class="card"><b>Username</b><input placeholder="Reserve username"></div><div class="card"><b>Phone</b><input id="profilePhone" value="+256 709 689152"><button class="bigBtn" onclick="saveMyNumberFromProfile()">SAVE NUMBER</button></div><div class="card"><b>Links</b><br><small style="color:#8696A0">Add links</small><button class="bigBtn" onclick="alert('Add link')">+ Add links</button></div></div>
 
@@ -193,12 +195,12 @@ header button{background:none;border:none;color:#25D366;font-size:26px}
 <div id="parental" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Parental controls</b></div><div class="card" style="text-align:center"><div style="font-size:50px">👨‍👩‍👧</div><h3>Set up parental controls for software developer</h3><p style="color:#8696A0;margin:10px 0">Scan QR code with parent's phone.</p><button class="bigBtn" onclick="alert('Scan QR')">Continue</button><div style="margin-top:14px;background:#fff;color:#111;padding:20px;border-radius:12px">QR CODE 📷 Scan me</div></div></div>
 <div id="accessibility" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Accessibility</b></div><div class="row"><b>Increase contrast</b><div class="toggle off" onclick="this.classList.toggle('off')"></div></div><div class="row"><b>Animation</b><span>›</span></div></div>
 <div id="language" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>App language</b></div><div class="lang on" onclick="setLang(this,'English')">English <span>✓</span></div><div class="lang" onclick="setLang(this,'Kiswahili')">Kiswahili <span></span></div><div class="lang" onclick="setLang(this,'Afrikaans')">Afrikaans <span></span></div><div class="lang" onclick="setLang(this,'Shqip')">Shqip <span></span></div><div class="lang" onclick="setLang(this,'Amharic')">Amharic <span></span></div><div class="lang" onclick="setLang(this,'Arabic')">Arabic <span></span></div><div class="lang" onclick="setLang(this,'Azerbaijani')">Azerbaijani <span></span></div><div class="lang" onclick="setLang(this,'Bangla')">Bangla <span></span></div><div class="lang" onclick="setLang(this,'Bulgarian')">Bulgarian <span></span></div><div class="lang" onclick="setLang(this,'Catalan')">Catalan <span></span></div></div>
-<div id="help" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Help and feedback</b></div><div class="row"><b>Help Centre</b><span>›</span></div><div class="row"><b>Send feedback</b><span>›</span></div><div class="row"><b>Terms and Privacy Policy</b><span>›</span></div><div class="row"><b>Channel reports</b><span>›</span></div><div class="row"><b>App info<small>Jimchat v65</small></b><span>›</span></div></div>
+<div id="help" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Help and feedback</b></div><div class="row"><b>Help Centre</b><span>›</span></div><div class="row"><b>Send feedback</b><span>›</span></div><div class="row"><b>Terms and Privacy Policy</b><span>›</span></div><div class="row"><b>Channel reports</b><span>›</span></div><div class="row"><b>App info<small>Jimchat v66</small></b><span>›</span></div></div>
 <div id="invite" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Invite a friend</b></div><div class="card" style="text-align:center"><div style="font-size:60px">👥</div><h3>Invite friends to Jimchat</h3><button class="bigBtn blue" onclick="shareInvite()">Share link</button><button class="bigBtn" onclick="showPage('home')">From contacts</button></div></div>
 <div id="accountsCenter" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Accounts Centre</b></div><div class="card" style="text-align:center"><div style="font-size:50px">◎</div><h3>Accounts Centre</h3><p style="color:#8696A0;margin:10px 0">Manage connected experiences across Meta.</p><button class="bigBtn blue" onclick="alert('Continue with Facebook')">Continue with Facebook</button><button class="bigBtn" onclick="alert('Continue with Instagram')">Continue with Instagram</button></div><div class="card"><b>Unlock connected experiences</b><br><small style="color:#8696A0">Connect Facebook + Instagram to Jimchat</small></div></div>
 <div id="linked" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Linked devices</b></div><div class="card" style="text-align:center"><div style="font-size:60px">💻</div><h3>Use Jimchat on other devices</h3><p style="color:#8696A0;margin:10px 0">Windows, Mac and Web. End-to-end encrypted.</p><button class="bigBtn" onclick="alert('Link a device')">Link a device</button></div></div>
 
-<button id="fab" onclick="fabAction()"><div style="font-size:28px">💬</div><div style="font-size:26px;line-height:0.8">+</div></button>
+<button id="fab" onclick="fabAction()"><div style="font-size:22px">💬</div><div style="font-size:28px;line-height:0.7">+</div></button>
 <div id="bottomNav"><button onclick="showPage('home')">▦</button><button onclick="showPage('home')">◯</button><button onclick="back()">‹</button></div>
 
 <script>
@@ -210,14 +212,17 @@ if(contacts.length===0){
 contacts=[{name:"Kabulaza",tel:"+256700000001",last:"Hi",count:8},{name:"Mama j",tel:"+256700000002",last:"Nyabo",lastTime:"5:53 PM",count:2},{name:"Justin",tel:"+256700000003",last:"Hi",count:1,italic:true},{name:"Tisha",tel:"+256700000004",last:"Tap to chat",count:0},{name:"Barasa Luke",tel:"+256700000005",last:"Tap to chat",count:0},{name:"Auther Mukasa",tel:"+256700000006",last:"Tap to chat",count:0},{name:"Arucho",tel:"+256700000007",last:"Tap to chat",count:0}];
 localStorage.setItem('jimchat_contacts',JSON.stringify(contacts));
 }
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));let el=document.getElementById(id);if(el)el.classList.add('active');document.getElementById('chatView').style.display='none';document.getElementById('menuBox').style.display='none';document.getElementById('fab').style.display=id==='home'?'block':'none';window.scrollTo(0,0);}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));let el=document.getElementById(id);if(el)el.classList.add('active');document.getElementById('chatView').style.display='none';document.getElementById('menuBox').style.display='none';document.getElementById('fab').style.display=id==='home'?'flex':'none';window.scrollTo(0,0);}
 function toggleMenu(){let m=document.getElementById('menuBox');m.style.display=m.style.display==='block'?'none':'block';}
 function saveProfile(){myName=document.getElementById('profileName').value;localStorage.setItem('jimchat_my_name',myName);document.getElementById('setName').innerText=myName;document.getElementById('headerName').innerText=myName;alert('Profile saved: '+myName);}
-function saveMyNumber(){let n=document.getElementById('myNumInput').value.trim();if(!n){alert("Type number!");return;}myNumber=n;localStorage.setItem('jimchat_my_number',myNumber);document.getElementById('myNum').innerText=myNumber;document.getElementById('headerNum').innerText=myNumber.slice(0,4);alert("Saved: "+myNumber);}
-function saveMyNumberFromProfile(){myNumber=document.getElementById('profilePhone').value;localStorage.setItem('jimchat_my_number',myNumber);document.getElementById('myNum').innerText=myNumber;alert("Saved: "+myNumber);}
+function updateMyNumUI(){document.getElementById('myNum').innerText=myNumber||"Not set";document.getElementById('myNum2').innerText=myNumber||"Not set";document.getElementById('setMyNum').innerText=myNumber||"Not set";document.getElementById('myNumInput').value=myNumber;document.getElementById('myNumInput2').value=myNumber;document.getElementById('headerNum').innerText=myNumber?myNumber.slice(0,4):"+256";}
+updateMyNumUI();
+function saveMyNumber(){let n=document.getElementById('myNumInput').value.trim();if(!n){alert("Type number!");return;}myNumber=n;localStorage.setItem('jimchat_my_number',myNumber);updateMyNumUI();alert("Saved: "+myNumber);}
+function saveMyNumber2(){let n=document.getElementById('myNumInput2').value.trim();if(!n){alert("Type number!");return;}myNumber=n;localStorage.setItem('jimchat_my_number',myNumber);updateMyNumUI();alert("Saved: "+myNumber);}
+function saveMyNumberFromProfile(){myNumber=document.getElementById('profilePhone').value;localStorage.setItem('jimchat_my_number',myNumber);updateMyNumUI();alert("Saved: "+myNumber);}
 function setLang(el,name){document.querySelectorAll('.lang').forEach(l=>{l.classList.remove('on');l.querySelector('span').innerText='';});el.classList.add('on');el.querySelector('span').innerText='✓';alert('Language: '+name);}
 function shareInvite(){alert('Share this link:\nhttps://jimmymbatya211-png.github.io/Jimchat/');}
-function fabAction(){let b=document.getElementById('importBox');b.style.display=b.style.display==='block'?'none':'block';}
+function fabAction(){let b=document.getElementById('importBox');b.style.display=b.style.display==='block'?'none':'block';window.scrollTo(0,0);}
 function showAdd(){document.getElementById('addBox').style.display='block';}
 function saveNew(){let n=document.getElementById('newName').value.trim();let t=document.getElementById('newTel').value.trim();if(!n||!t){alert('Name + Phone!');return;}addC(n,t);document.getElementById('addBox').style.display='none';render();openChat(t,n);}
 function addC(name,tel){if(!contacts.find(c=>c.tel===tel)){contacts.push({name:name,tel:tel,last:"Tap to chat",count:0});localStorage.setItem('jimchat_contacts',JSON.stringify(contacts));return true;}return false;}
