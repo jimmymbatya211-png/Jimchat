@@ -12,6 +12,8 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 #login input,#login select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
 #login button{width:100%;padding:14px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold;margin:5px 0}
 #login button.gray{background:#333}
+#login button.red{background:#a00}
+#login button.blue{background:#0088cc}
 #app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh}
 .top{background:#202c33;padding:14px;font-size:19px;font-weight:bold;color:#25d366}
 .tabs{display:flex;background:#202c33;overflow-x:auto}
@@ -47,12 +49,14 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .country-row{display:flex;gap:8px}
 .country-row select{flex:1}
 .country-row input{flex:2}
+.acc-card{background:#202c33;padding:12px;border-radius:12px;margin:8px 0;display:flex;align-items:center;gap:10px;text-align:left}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v12 - Works In All Countries 🌍</p>
+<p>Jimchat v13 - Account Manager 🌍</p>
+<div id="savedAccounts"></div>
 <div id="createBox">
 <input id="name" placeholder="Name e.g Jimmy">
 <select id="country">
@@ -81,14 +85,19 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <p id="fullPreview" style="color:#25d366;font-size:14px"></p>
 <input id="pin" placeholder="Create PIN e.g 1234" inputmode="numeric">
 <input id="room" placeholder="Room" value="jim123">
-<button type="button" onclick="createAccount()">Create My Account →</button>
+<button type="button" onclick="createAccount()">➕ Create / Add Account →</button>
 <p id="msg" style="color:#ff8080"></p>
 </div>
 <div style="border-top:1px solid #333;margin:15px 0;padding-top:10px">
-<p>Already have a code? Restore account:</p>
+<p>🔄 Restore account:</p>
 <input id="rName" placeholder="Your Name">
 <input id="rCode" placeholder="Verification Code e.g JIM-482917">
-<button type="button" class="gray" onclick="restoreAccount()">Restore Account</button>
+<button type="button" class="gray" onclick="restoreAccount()">🔄 Restore Account</button>
+</div>
+<div style="border-top:1px solid #333;margin:15px 0;padding-top:10px">
+<p>🗑️ Delete account by code:</p>
+<input id="dCode" placeholder="Verification Code to delete e.g JIM-482917">
+<button type="button" class="red" onclick="deleteAccountByCode()">🗑️ Delete Account</button>
 </div>
 </div>
 
@@ -141,7 +150,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="country-row"><select class="cin" id="newCCountry"><option value="+256">🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+211">🇸🇸 +211</option><option value="+243">🇨🇩 +243</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option></select><input class="cin" id="newCPhone" placeholder="Phone" inputmode="numeric"></div>
 <button class="send" style="width:100%;background:#333;padding:12px;border-radius:10px" onclick="addContactManual()">+ Add Contact</button>
 <div id="contactList"></div>
-<p style="font-size:12px;color:#aaa">Tap a contact to open THEIR inbox. Numbers now save with country code.</p>
+<p style="font-size:12px;color:#aaa">Tap a contact to open THEIR inbox.</p>
 </div>
 
 <div id="status" class="page">
@@ -158,13 +167,15 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 
 <div id="settings" class="page">
-<b>⚙️ Settings - My Permanent Account 🌍</b>
+<b>⚙️ Settings - My Account 🌍</b>
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
 <p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone (International): <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
 <input id="newName" placeholder="Change name..." style="width:100%;padding:12px;border-radius:10px;border:0">
 <button class="send" style="padding:12px;border-radius:10px" onclick="changeName()">Save New Name</button><br><br>
+<button class="send" style="background:#0088cc;padding:12px;border-radius:10px" onclick="switchAccount()">🔄 Switch / Add Another Account</button><br><br>
 <button class="send" style="background:#333;padding:12px;border-radius:10px" onclick="clearChats()">Clear All Chats</button><br><br>
-<button class="send" style="background:#a00;padding:12px;border-radius:10px" onclick="logout()">Logout (Save your code first!)</button>
+<button class="send" style="background:#a00;padding:12px;border-radius:10px" onclick="deleteCurrentAccount()">🗑️ Delete This Account Permanently</button><br><br>
+<button class="send" style="background:#111;padding:12px;border-radius:10px" onclick="logout()">Logout</button>
 </div>
 </div>
 
@@ -194,7 +205,38 @@ var myAccount=null;
 try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e){}
 var currentChat=null, pendingDelete=-1;
 var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false;
-if(myAccount){ showApp(); }
+function getAllAccounts(){ try{ return JSON.parse(localStorage.getItem("jim_accounts")||"[]"); }catch(e){ return []; } }
+function saveAllAccounts(a){ localStorage.setItem("jim_accounts", JSON.stringify(a)); }
+function syncAccountToList(acc){
+  var list=getAllAccounts();
+  var i=list.findIndex(function(x){return x.code===acc.code;});
+  if(i>=0) list[i]=acc; else list.push(acc);
+  saveAllAccounts(list);
+}
+function renderSavedAccounts(){
+  var list=getAllAccounts();
+  if(!list.length){ document.getElementById("savedAccounts").innerHTML=""; return; }
+  var h="<b>👤 Your Saved Accounts - Tap to Login</b>";
+  list.forEach(function(a){
+    h+="<div class='acc-card'><div class='avatar'>"+(a.name||"?").charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+a.name+"</b><br><small>"+(a.phone||"")+" • "+a.code+"</small></div><button style='width:auto;padding:10px 14px' onclick='loginAs(\""+a.code+"\")'>Login</button><button style='width:auto;padding:10px 14px;background:#a00' onclick='deleteAccountByCodeDirect(\""+a.code+"\")'>🗑️</button></div>";
+  });
+  document.getElementById("savedAccounts").innerHTML=h;
+}
+function loginAs(code){
+  var list=getAllAccounts();
+  var acc=list.find(function(x){return x.code===code;});
+  if(!acc){ alert("Account not found"); return; }
+  myAccount=acc; localStorage.setItem("jim_account", JSON.stringify(myAccount));
+  showApp();
+}
+function deleteAccountByCodeDirect(code){
+  if(!confirm("DELETE this account permanently? Code: "+code+"\nThis cannot be undone!")) return;
+  var list=getAllAccounts().filter(function(x){return x.code!==code;});
+  saveAllAccounts(list);
+  if(myAccount && myAccount.code===code){ localStorage.removeItem("jim_account"); localStorage.removeItem("jim_chats_v9"); myAccount=null; document.getElementById("app").style.display="none"; document.getElementById("login").style.display="block"; }
+  renderSavedAccounts(); alert("Account deleted.");
+}
+if(myAccount){ syncAccountToList(myAccount); showApp(); } else { renderSavedAccounts(); }
 function formatIntl(code, phone){
   var p=(phone||"").replace(/\D/g,"");
   if(p.charAt(0)==="0") p=p.slice(1);
@@ -229,17 +271,39 @@ function createAccount(){
   var code=makeCode();
   myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now()};
   localStorage.setItem("jim_account", JSON.stringify(myAccount));
-  alert("Account Created!\n\nCountry: "+countryName+"\nInternational Number: "+full+"\nVerification Code: "+code+"\n\nSCREENSHOT THIS!");
+  syncAccountToList(myAccount);
+  alert("Account Created / Added!\n\nCountry: "+countryName+"\nInternational Number: "+full+"\nVerification Code: "+code+"\n\nSCREENSHOT THIS!");
   showApp();
 }
 function restoreAccount(){
   var n=document.getElementById("rName").value.trim();
   var c=document.getElementById("rCode").value.trim().toUpperCase();
   if(!n||!c){ alert("Enter Name + Verification Code"); return; }
-  var saved=null; try{ saved=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e){}
-  if(saved && saved.code===c){ myAccount=saved; myAccount.name=n; localStorage.setItem("jim_account", JSON.stringify(myAccount)); }
-  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now()}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); }
+  var list=getAllAccounts();
+  var found=list.find(function(x){return x.code===c;});
+  if(found){ myAccount=found; myAccount.name=n; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
+  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now()}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
   alert("Account Restored!\nWelcome back "+n); showApp();
+}
+function deleteAccountByCode(){
+  var c=document.getElementById("dCode").value.trim().toUpperCase();
+  if(!c){ alert("Enter Verification Code to delete"); return; }
+  deleteAccountByCodeDirect(c);
+  document.getElementById("dCode").value="";
+}
+function deleteCurrentAccount(){
+  if(!myAccount) return;
+  if(!confirm("DELETE THIS ACCOUNT PERMANENTLY?\n\n"+myAccount.name+" - "+myAccount.code+"\n\nAll chats will be deleted. This cannot be undone!")) return;
+  var code=myAccount.code;
+  var list=getAllAccounts().filter(function(x){return x.code!==code;});
+  saveAllAccounts(list);
+  localStorage.removeItem("jim_account"); localStorage.removeItem("jim_chats_v9");
+  myAccount=null; location.reload();
+}
+function switchAccount(){
+  document.getElementById("app").style.display="none";
+  document.getElementById("login").style.display="block";
+  renderSavedAccounts();
 }
 function showApp(){
   document.getElementById("login").style.display="none";
@@ -377,11 +441,11 @@ function recordVoice(){
 }
 function changeName(){
   var nn=document.getElementById("newName").value.trim(); if(!nn) return;
-  myAccount.name=nn; localStorage.setItem("jim_account", JSON.stringify(myAccount));
+  myAccount.name=nn; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
   document.getElementById("myNameShow").innerText=nn; document.getElementById("setName").innerText=nn; alert("Name changed to "+nn);
 }
 function logout(){
-  if(!confirm("Logout? SAVE your code first: "+(myAccount?myAccount.code:""))){ return; }
+  if(!confirm("Logout? Your code is saved: "+(myAccount?myAccount.code:""))){ return; }
   localStorage.removeItem("jim_account"); location.reload();
 }
 function getContacts(){ try{ return JSON.parse(localStorage.getItem("jim_contacts")||"[]"); }catch(e){ return []; } }
