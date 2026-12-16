@@ -54,14 +54,19 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .country-row input{flex:2}
 .acc-card{background:#202c33;padding:12px;border-radius:12px;margin:8px 0;display:flex;align-items:center;gap:10px;text-align:left}
 .profile-big{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;margin:10px auto}
+.login-pic{width:90px;height:90px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold;margin:10px auto;overflow:hidden;cursor:pointer}
+.login-pic img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v14 - Ringtone + Flip Camera + Profile Pic 🔔📷</p>
+<p>Jimchat v15 - Profile Pic on Login 🖼️</p>
 <div id="savedAccounts"></div>
 <div id="createBox">
+<div class="login-pic" id="loginPic" onclick="document.getElementById('loginPicInput').click()">📷</div>
+<p style="font-size:13px;color:#aaa;margin:0">Tap circle to add Profile Picture</p>
+<input type="file" id="loginPicInput" hidden accept="image/*" onchange="previewLoginPic(this)">
 <input id="name" placeholder="Name e.g Jimmy">
 <select id="country">
 <option value="+256">🇺🇬 Uganda +256</option>
@@ -173,7 +178,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <b>⚙️ Settings - My Account 🌍</b>
 <div style="text-align:center">
 <div class="profile-big" id="profileBig">J</div>
-<p style="font-size:13px">🖼️ My Profile Picture</p>
+<p style="font-size:13px">🖼️ My Profile Picture - you can also change it here</p>
 <input type="file" id="profileInput" accept="image/*" onchange="changeProfilePic(this)" style="width:100%">
 <button class="send" style="background:#333;padding:10px;border-radius:10px;margin-top:6px" onclick="removeProfilePic()">Remove Photo</button>
 </div>
@@ -220,6 +225,7 @@ var currentChat=null, pendingDelete=-1;
 var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false;
 var currentFacing="user", currentIsVideo=false, currentCallName="";
 var ringCtx=null, ringTimer=null, ringOsc=null;
+var pendingLoginPic="";
 function getAllAccounts(){ try{ return JSON.parse(localStorage.getItem("jim_accounts")||"[]"); }catch(e){ return []; } }
 function saveAllAccounts(a){ localStorage.setItem("jim_accounts", JSON.stringify(a)); }
 function syncAccountToList(acc){
@@ -273,6 +279,12 @@ document.getElementById("country").addEventListener("change", syncCountry);
 document.getElementById("phone").addEventListener("input", updatePreview);
 document.getElementById("country2").addEventListener("change", function(){ document.getElementById("country").value=this.value; updatePreview(); });
 function makeCode(){ return "JIM-"+Math.floor(100000+Math.random()*900000); }
+function previewLoginPic(input){
+  var f=input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ pendingLoginPic=r.result; document.getElementById("loginPic").innerHTML="<img src='"+r.result+"'>"; };
+  r.readAsDataURL(f);
+}
 function createAccount(){
   var n=document.getElementById("name").value.trim();
   var codeC=document.getElementById("country2").value;
@@ -285,10 +297,10 @@ function createAccount(){
   if(!pin){document.getElementById("msg").innerText="Enter PIN";return;}
   var full=formatIntl(codeC, ph);
   var code=makeCode();
-  myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now(), profilePic:"", ringtone:"classic", ringtoneOn:true};
+  myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now(), profilePic:pendingLoginPic||"", ringtone:"classic", ringtoneOn:true};
   localStorage.setItem("jim_account", JSON.stringify(myAccount));
   syncAccountToList(myAccount);
-  alert("Account Created / Added!\n\nCountry: "+countryName+"\nInternational Number: "+full+"\nVerification Code: "+code+"\n\nSCREENSHOT THIS!");
+  alert("Account Created / Added!\n\nCountry: "+countryName+"\nInternational Number: "+full+"\nVerification Code: "+code+"\nProfile Pic: "+(pendingLoginPic?"✅ Saved":"No pic")+"\n\nSCREENSHOT THIS!");
   showApp();
 }
 function restoreAccount(){
@@ -297,8 +309,8 @@ function restoreAccount(){
   if(!n||!c){ alert("Enter Name + Verification Code"); return; }
   var list=getAllAccounts();
   var found=list.find(function(x){return x.code===c;});
-  if(found){ myAccount=found; myAccount.name=n; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
-  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now(), profilePic:"", ringtone:"classic", ringtoneOn:true}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
+  if(found){ myAccount=found; myAccount.name=n; if(pendingLoginPic) myAccount.profilePic=pendingLoginPic; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
+  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now(), profilePic:pendingLoginPic||"", ringtone:"classic", ringtoneOn:true}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
   alert("Account Restored!\nWelcome back "+n); showApp();
 }
 function deleteAccountByCode(){
@@ -321,7 +333,6 @@ function switchAccount(){
   document.getElementById("login").style.display="block";
   renderSavedAccounts();
 }
-// PROFILE PICTURE
 function updateProfileUI(){
   if(!myAccount) return;
   var pic=myAccount.profilePic||"";
@@ -352,7 +363,6 @@ function saveRingtonePref(){
   myAccount.ringtoneOn=document.getElementById("ringtoneOn").checked;
   localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
 }
-// RINGTONE - plays with Web Audio, no file needed
 function playRingtone(){
   if(myAccount && myAccount.ringtoneOn===false) return;
   stopRingtone();
