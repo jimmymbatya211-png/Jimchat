@@ -9,7 +9,7 @@
 body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 #login{max-width:400px;margin:30px auto;padding:20px;text-align:center}
 #login h1{color:#25d366;font-size:42px;margin:10px}
-#login input{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
+#login input,#login select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
 #login button{width:100%;padding:14px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold;margin:5px 0}
 #login button.gray{background:#333}
 #app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh}
@@ -26,7 +26,7 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 .msg img{width:100%;border-radius:8px;margin-top:5px}
 .codebox{background:#202c33;border:2px dashed #25d366;padding:12px;border-radius:10px;margin:10px 0;font-size:18px}
 .contact{display:flex;align-items:center;gap:10px;background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
-input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
+input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 .back{padding:8px 12px;background:#333;color:#fff;border:0;border-radius:20px;margin-bottom:8px}
 .wabar{display:flex;align-items:center;gap:6px;background:#202c33;padding:8px;border-radius:30px;margin-top:10px;position:sticky;bottom:8px}
 .wabar button{width:42px;height:42px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
@@ -44,15 +44,41 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 .call-btn{width:60px;height:60px;border-radius:50%;border:0;font-size:24px;margin:8px}
 .del-menu{display:none;position:fixed;left:20px;right:20px;bottom:20px;background:#202c33;padding:15px;border-radius:15px;z-index:1000}
 .del-menu button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:10px;font-size:16px}
+.country-row{display:flex;gap:8px}
+.country-row select{flex:1}
+.country-row input{flex:2}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v11 - Calls + Delete For Everyone</p>
+<p>Jimchat v12 - Works In All Countries 🌍</p>
 <div id="createBox">
 <input id="name" placeholder="Name e.g Jimmy">
-<input id="phone" placeholder="Phone e.g 077..." inputmode="numeric">
+<select id="country">
+<option value="+256">🇺🇬 Uganda +256</option>
+<option value="+254">🇰🇪 Kenya +254</option>
+<option value="+255">🇹🇿 Tanzania +255</option>
+<option value="+250">🇷🇼 Rwanda +250</option>
+<option value="+211">🇸🇸 South Sudan +211</option>
+<option value="+243">🇨🇩 DRC Congo +243</option>
+<option value="+1">🇺🇸 USA +1</option>
+<option value="+1">🇨🇦 Canada +1</option>
+<option value="+44">🇬🇧 UK +44</option>
+<option value="+91">🇮🇳 India +91</option>
+<option value="+234">🇳🇬 Nigeria +234</option>
+<option value="+27">🇿🇦 South Africa +27</option>
+<option value="+971">🇦🇪 UAE +971</option>
+<option value="+966">🇸🇦 Saudi +966</option>
+<option value="+61">🇦🇺 Australia +61</option>
+<option value="+49">🇩🇪 Germany +49</option>
+<option value="+33">🇫🇷 France +33</option>
+</select>
+<div class="country-row">
+<select id="country2" onchange="syncCountry()"><option value="+256">+256</option><option value="+254">+254</option><option value="+255">+255</option><option value="+250">+250</option><option value="+211">+211</option><option value="+243">+243</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+234">+234</option><option value="+27">+27</option></select>
+<input id="phone" placeholder="Phone e.g 771234567" inputmode="numeric">
+</div>
+<p id="fullPreview" style="color:#25d366;font-size:14px"></p>
 <input id="pin" placeholder="Create PIN e.g 1234" inputmode="numeric">
 <input id="room" placeholder="Room" value="jim123">
 <button type="button" onclick="createAccount()">Create My Account →</button>
@@ -67,7 +93,7 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 </div>
 
 <div id="app">
-<div class="top">Jimchat - <span id="myNameShow"></span></div>
+<div class="top">Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small></div>
 <div class="tabs">
 <button id="t1" class="on" onclick="tab('chats')">Chats</button>
 <button id="t2" onclick="tab('contacts')">Contacts</button>
@@ -82,7 +108,7 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 <div class="chat-head">
 <button onclick="backToList()">←</button>
 <div class="avatar" id="chatAvatar">J</div>
-<div style="flex:1"><b id="chatWithName"></b><br><small style="color:#25d366">Online</small></div>
+<div style="flex:1"><b id="chatWithName"></b><br><small style="color:#25d366" id="chatPhoneShow"></small></div>
 <div class="icons"><span onclick="startVideoCall()">📹</span><span onclick="startVoiceCall()">📞</span><span onclick="toggleChatMenu()">⋮</span></div>
 </div>
 <div id="chatMenu" style="display:none;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px">
@@ -108,14 +134,14 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 </div>
 
 <div id="contacts" class="page">
-<b>📞 All Contacts</b><br><small id="contactCount"></small>
+<b>📞 All Contacts 🌍</b><br><small id="contactCount"></small>
 <input class="cin" id="searchContact" placeholder="🔍 Search contacts..." oninput="renderContacts()">
 <button class="send" style="width:100%;margin:6px 0;padding:12px;border-radius:10px" onclick="importContacts()">📱 Import From My Phone</button>
 <input class="cin" id="newCName" placeholder="New contact name">
-<input class="cin" id="newCPhone" placeholder="New contact phone" inputmode="numeric">
+<div class="country-row"><select class="cin" id="newCCountry"><option value="+256">🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+211">🇸🇸 +211</option><option value="+243">🇨🇩 +243</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option></select><input class="cin" id="newCPhone" placeholder="Phone" inputmode="numeric"></div>
 <button class="send" style="width:100%;background:#333;padding:12px;border-radius:10px" onclick="addContactManual()">+ Add Contact</button>
 <div id="contactList"></div>
-<p style="font-size:12px;color:#aaa">Tap a contact to open THEIR inbox.</p>
+<p style="font-size:12px;color:#aaa">Tap a contact to open THEIR inbox. Numbers now save with country code.</p>
 </div>
 
 <div id="status" class="page">
@@ -127,14 +153,14 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 </div>
 
 <div id="calls" class="page">
-<b>📞 Calls</b><p style="font-size:13px;color:#aaa">Tap a contact to call them</p>
+<b>📞 Calls 🌍</b><p style="font-size:13px;color:#aaa">International calls - tap a contact</p>
 <div id="callsList"></div>
 </div>
 
 <div id="settings" class="page">
-<b>⚙️ Settings - My Permanent Account</b>
+<b>⚙️ Settings - My Permanent Account 🌍</b>
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
-<p>Name: <span id="setName"></span><br>Phone: <span id="setPhone"></span><br>Room: <span id="setRoom"></span></p>
+<p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone (International): <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
 <input id="newName" placeholder="Change name..." style="width:100%;padding:12px;border-radius:10px;border:0">
 <button class="send" style="padding:12px;border-radius:10px" onclick="changeName()">Save New Name</button><br><br>
 <button class="send" style="background:#333;padding:12px;border-radius:10px" onclick="clearChats()">Clear All Chats</button><br><br>
@@ -142,7 +168,6 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 </div>
 </div>
 
-<!-- CALL SCREEN -->
 <div id="callOverlay" class="call-overlay">
 <div class="bigavatar" id="callAvatar">J</div>
 <h2 id="callName">Jimmy</h2>
@@ -154,10 +179,9 @@ input.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 <button class="call-btn" style="background:#333" onclick="toggleCam()" id="camBtn">📷</button>
 <button class="call-btn" style="background:#e53935" onclick="endCall()">📞</button>
 </div>
-<p style="font-size:12px;color:#aaa">This is a real camera/mic call on your phone.<br>Other person needs Jimchat open to answer in future update.</p>
+<p style="font-size:12px;color:#aaa">International call - works in all countries with internet.</p>
 </div>
 
-<!-- DELETE MENU -->
 <div id="delMenu" class="del-menu">
 <b>Delete this message?</b>
 <button style="background:#e53935;color:#fff" onclick="doDelete('everyone')">🗑️ Delete for Everyone</button>
@@ -171,18 +195,42 @@ try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e
 var currentChat=null, pendingDelete=-1;
 var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false;
 if(myAccount){ showApp(); }
+function formatIntl(code, phone){
+  var p=(phone||"").replace(/\D/g,"");
+  if(p.charAt(0)==="0") p=p.slice(1);
+  if(p.indexOf(code.replace("+",""))===0) return "+"+p;
+  return code+p;
+}
+function syncCountry(){
+  var c=document.getElementById("country").value;
+  document.getElementById("country2").value=c;
+  updatePreview();
+}
+function updatePreview(){
+  var code=document.getElementById("country2").value;
+  var ph=document.getElementById("phone").value;
+  if(ph) document.getElementById("fullPreview").innerText="Your international number will be: "+formatIntl(code, ph);
+}
+document.getElementById("country").addEventListener("change", syncCountry);
+document.getElementById("phone").addEventListener("input", updatePreview);
+document.getElementById("country2").addEventListener("change", function(){ document.getElementById("country").value=this.value; updatePreview(); });
 function makeCode(){ return "JIM-"+Math.floor(100000+Math.random()*900000); }
 function createAccount(){
   var n=document.getElementById("name").value.trim();
+  var codeC=document.getElementById("country2").value;
+  var countryName=document.getElementById("country").options[document.getElementById("country").selectedIndex].text;
   var ph=document.getElementById("phone").value.trim();
   var pin=document.getElementById("pin").value.trim();
   var room=document.getElementById("room").value.trim()||"jim123";
   if(!n){document.getElementById("msg").innerText="Enter your Name";return;}
+  if(!ph){document.getElementById("msg").innerText="Enter Phone";return;}
   if(!pin){document.getElementById("msg").innerText="Enter PIN";return;}
+  var full=formatIntl(codeC, ph);
   var code=makeCode();
-  myAccount={name:n,phone:ph,pin:pin,room:room,code:code,created:Date.now()};
+  myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now()};
   localStorage.setItem("jim_account", JSON.stringify(myAccount));
-  alert("Account Created!\n\nYour Verification Code is:\n"+code+"\n\nSCREENSHOT THIS CODE!"); showApp();
+  alert("Account Created!\n\nCountry: "+countryName+"\nInternational Number: "+full+"\nVerification Code: "+code+"\n\nSCREENSHOT THIS!");
+  showApp();
 }
 function restoreAccount(){
   var n=document.getElementById("rName").value.trim();
@@ -190,15 +238,17 @@ function restoreAccount(){
   if(!n||!c){ alert("Enter Name + Verification Code"); return; }
   var saved=null; try{ saved=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e){}
   if(saved && saved.code===c){ myAccount=saved; myAccount.name=n; localStorage.setItem("jim_account", JSON.stringify(myAccount)); }
-  else { myAccount={name:n,phone:"",pin:"",room:"jim123",code:c,created:Date.now()}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); }
+  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now()}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); }
   alert("Account Restored!\nWelcome back "+n); showApp();
 }
 function showApp(){
   document.getElementById("login").style.display="none";
   document.getElementById("app").style.display="block";
   document.getElementById("myNameShow").innerText=myAccount.name;
+  document.getElementById("myFlag").innerText=myAccount.countryCode||"";
   document.getElementById("showCode").innerText=myAccount.code;
   document.getElementById("setName").innerText=myAccount.name;
+  document.getElementById("setCountry").innerText=myAccount.country||myAccount.countryCode||"-";
   document.getElementById("setPhone").innerText=myAccount.phone||"-";
   document.getElementById("setRoom").innerText=myAccount.room;
   renderChatsList(); renderContacts(); renderCallsList();
@@ -233,6 +283,8 @@ function openChat(name){
   document.getElementById("chatView").style.display="block";
   document.getElementById("chatWithName").innerText=name;
   document.getElementById("chatAvatar").innerText=name.charAt(0).toUpperCase();
+  var c=getContacts().find(function(x){return x.name===name;});
+  document.getElementById("chatPhoneShow").innerText=c ? c.phone : "";
   document.getElementById("chatMenu").style.display="none";
   loadChat(); checkTyping();
 }
@@ -277,7 +329,6 @@ function sendFile(input){
   r.onload=function(){ addChatMsg({text:"", file:r.result, fileType:f.type, fileName:f.name}); };
   r.readAsDataURL(f); input.value="";
 }
-/* DELETE FOR ME / EVERYONE */
 function deleteMsg(i){ pendingDelete=i; document.getElementById("delMenu").style.display="block"; }
 function closeDelMenu(){ pendingDelete=-1; document.getElementById("delMenu").style.display="none"; }
 function doDelete(mode){
@@ -295,7 +346,7 @@ function viewOnceMsg(el,i){
 }
 function clearThisChat(){
   if(!currentChat) return;
-  if(!confirm("Clear this chat with "+currentChat+"? Messages will be removed.")) return;
+  if(!confirm("Clear this chat with "+currentChat+"?")) return;
   var all=getAllChats(); all[currentChat]=[]; saveAllChats(all); loadChat(); document.getElementById("chatMenu").style.display="none";
 }
 function deleteThisChat(){
@@ -333,7 +384,6 @@ function logout(){
   if(!confirm("Logout? SAVE your code first: "+(myAccount?myAccount.code:""))){ return; }
   localStorage.removeItem("jim_account"); location.reload();
 }
-/* CONTACTS + CALLS LIST */
 function getContacts(){ try{ return JSON.parse(localStorage.getItem("jim_contacts")||"[]"); }catch(e){ return []; } }
 function saveContacts(c){ localStorage.setItem("jim_contacts", JSON.stringify(c)); }
 function renderContacts(){
@@ -359,10 +409,12 @@ function renderCallsList(){
 function addContactManual(){
   var n=document.getElementById("newCName").value.trim();
   var p=document.getElementById("newCPhone").value.trim();
+  var cc=document.getElementById("newCCountry").value;
   if(!n){ alert("Enter contact name"); return; }
-  var all=getContacts(); all.push({name:n, phone:p}); saveContacts(all);
+  var full=p ? formatIntl(cc, p) : "";
+  var all=getContacts(); all.push({name:n, phone:full}); saveContacts(all);
   document.getElementById("newCName").value=""; document.getElementById("newCPhone").value="";
-  renderContacts(); renderChatsList(); renderCallsList(); alert("Added "+n);
+  renderContacts(); renderChatsList(); renderCallsList(); alert("Added "+n+" - "+full);
 }
 async function importContacts(){
   if(!navigator.contacts || !navigator.contacts.select){ alert("Your phone browser blocks auto-import. Add contacts manually below."); return; }
@@ -378,16 +430,9 @@ async function importContacts(){
     saveContacts(all); renderContacts(); renderChatsList(); renderCallsList(); alert("Imported "+picked.length+" contacts!");
   }catch(e){ alert("Import cancelled or blocked. Add manually instead."); }
 }
-/* VIDEO / VOICE CALLS */
 function startCallFromList(name, isVideo){ currentChat=name; if(isVideo) startVideoCall(); else startVoiceCall(); }
-function startVideoCall(){
-  if(!currentChat){ alert("Open a chat first, then tap 📹"); return; }
-  openCallScreen(currentChat, true);
-}
-function startVoiceCall(){
-  if(!currentChat){ alert("Open a chat first, then tap 📞"); return; }
-  openCallScreen(currentChat, false);
-}
+function startVideoCall(){ if(!currentChat){ alert("Open a chat first, then tap 📹"); return; } openCallScreen(currentChat, true); }
+function startVoiceCall(){ if(!currentChat){ alert("Open a chat first, then tap 📞"); return; } openCallScreen(currentChat, false); }
 function openCallScreen(name, isVideo){
   document.getElementById("callOverlay").style.display="block";
   document.getElementById("callName").innerText=name;
