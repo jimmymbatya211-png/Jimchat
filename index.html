@@ -43,7 +43,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .chat-head .icons{margin-left:auto;font-size:20px}
 .chat-head .icons span{cursor:pointer;padding:0 4px}
 .call-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;overflow:hidden}
-.call-overlay video{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0}
+.call-overlay video{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;z-index:1;background:#000}
 .call-overlay .bigavatar{width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:80px auto 10px;overflow:hidden;position:relative;z-index:2}
 .call-overlay .bigavatar img{width:100%;height:100%;object-fit:cover}
 .call-btn{width:60px;height:60px;border-radius:50%;border:0;font-size:24px;margin:8px}
@@ -59,7 +59,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .ringing{animation:blink 1s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
 .incoming{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#111b21;z-index:1001;text-align:center;padding:30px}
-/* WHATSAPP VIDEO LAYOUT */
 .call-top{position:absolute;top:10px;left:0;right:0;text-align:center;z-index:3;text-shadow:0 2px 8px #000}
 .call-side{position:absolute;top:90px;right:12px;display:flex;flex-direction:column;gap:10px;z-index:3}
 .call-side button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,0.6);color:#fff;font-size:22px}
@@ -73,7 +72,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v18 - WhatsApp Video Layout 📹</p>
+<p>Jimchat v19 - Camera Fixed 📷✅</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
 <div id="savedAccounts"></div>
@@ -185,8 +184,9 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 
 <div id="calls" class="page">
 <b>📞 Calls 🌍</b><p style="font-size:13px;color:#aaa">Tap a contact to call them</p>
-<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#ff9800" onclick="simulateIncoming()">📲 TEST - Simulate Incoming Call (Rings!)</button>
-<p style="font-size:12px;color:#aaa">Tap TEST to hear ringtone + see Incoming screen like someone calling you.</p>
+<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#00a884" onclick="allowCamera()">📷 Allow Camera + Mic - Tap First</button>
+<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#ff9800;margin-top:8px" onclick="simulateIncoming()">📲 TEST - Simulate Incoming Call (Rings!)</button>
+<p style="font-size:12px;color:#aaa">1. Tap Allow Camera → Allow. 2. Then start video call.</p>
 <div id="callsList"></div>
 </div>
 
@@ -212,6 +212,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="send" style="background:#333;padding:10px;border-radius:10px;margin-top:6px" onclick="stopRingtone()">⏹️ Stop Test</button>
 <button class="send" style="background:#a00;padding:10px;border-radius:10px;margin-top:6px" onclick="removeCustomRingtone()">Remove Gallery Ringtone</button>
 </div><br>
+<button class="send" style="background:#00a884;padding:12px;border-radius:10px" onclick="allowCamera()">📷 Test My Camera Here</button><br><br>
 <input id="newName" placeholder="Change name..." style="width:100%;padding:12px;border-radius:10px;border:0">
 <button class="send" style="padding:12px;border-radius:10px" onclick="changeName()">Save New Name</button><br><br>
 <button class="send" style="background:#0088cc;padding:12px;border-radius:10px" onclick="switchAccount()">🔄 Switch / Add Another Account</button><br><br>
@@ -221,7 +222,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 </div>
 
-<!-- WHATSAPP STYLE VIDEO CALL -->
 <div id="callOverlay" class="call-overlay">
 <video id="callVideo" autoplay playsinline muted></video>
 <div class="call-top">
@@ -230,6 +230,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <p id="callStatus" class="ringing" style="color:#fff;font-size:18px;margin:2px">Calling...</p>
 <p id="callTimer" style="font-size:18px;margin:2px">00:00</p>
 <p id="camLabel" style="font-size:13px;color:#ddd">Camera: Front</p>
+<button onclick="retryCamera()" id="retryCamBtn" style="display:none;background:#00a884;color:#fff;border:0;padding:10px 16px;border-radius:20px;margin-top:8px">📷 Tap To Start Camera</button>
 </div>
 <div class="call-side" id="callSide">
 <button onclick="addPersonToCall()" title="Add Person">👤+</button>
@@ -245,7 +246,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 </div>
 
-<!-- INCOMING CALL - RED REJECT / GREEN RECEIVE -->
 <div id="incomingOverlay" class="incoming">
 <div class="bigavatar" id="incAvatar" style="width:130px;height:130px;font-size:60px;margin:60px auto 10px">J</div>
 <h2 id="incName">Jimmy is calling...</h2>
@@ -286,6 +286,19 @@ function enableSound(){
   document.getElementById("soundStatus").innerText="Sound: ✅ ENABLED - Ringtone will now play!";
   document.getElementById("soundStatus").style.color="#25d366";
   alert("Sound Enabled! ✅\nNow tap Test Ringtone - you will hear TUU-TUU");
+}
+function allowCamera(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert("Camera not supported - Use Chrome"); return; }
+  navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s){
+    s.getTracks().forEach(function(t){ t.stop(); });
+    alert("✅ Camera + Mic Allowed!\nNow start a video call - you will see yourself.");
+  }).catch(function(){
+    alert("❌ Camera Blocked!\n\n1. Tap 🔒 lock in address bar\n2. Site settings → Camera → Allow\n3. Reload page\n4. Tap Allow Camera again");
+  });
+}
+function retryCamera(){
+  document.getElementById("retryCamBtn").style.display="none";
+  startCallStream(currentIsVideo);
 }
 function getAllAccounts(){ try{ return JSON.parse(localStorage.getItem("jim_accounts")||"[]"); }catch(e){ return []; } }
 function saveAllAccounts(a){ localStorage.setItem("jim_accounts", JSON.stringify(a)); }
@@ -705,7 +718,6 @@ function declineIncoming(){
 function startCallFromList(name, isVideo){ currentChat=name; if(isVideo) startVideoCall(); else startVoiceCall(); }
 function startVideoCall(){ if(!currentChat){ alert("Open a chat first, then tap 📹"); return; } openCallScreen(currentChat, true); }
 function startVoiceCall(){ if(!currentChat){ alert("Open a chat first, then tap 📞"); return; } openCallScreen(currentChat, false); }
-// VIDEO CALL CONTROLS - WHATSAPP STYLE
 function addPersonToCall(){
   var n=prompt("Add person to call - Enter name:");
   if(n){ alert("Added "+n+" to call (group call coming soon)"); }
@@ -740,9 +752,10 @@ function openCallScreen(name, isVideo){
   document.getElementById("callName").innerText=name;
   var pic=myAccount && myAccount.profilePic ? "<img src='"+myAccount.profilePic+"'>" : name.charAt(0).toUpperCase();
   document.getElementById("callAvatar").innerHTML=pic;
-  document.getElementById("callStatus").innerText=isVideo ? "📞 RINGING... TUU-TUU" : "📞 RINGING... TUU-TUU";
+  document.getElementById("callStatus").innerText=isVideo ? "📷 Starting camera..." : "📞 RINGING... TUU-TUU";
   document.getElementById("callStatus").style.color="#fff";
   document.getElementById("callStatus").classList.add("ringing");
+  document.getElementById("retryCamBtn").style.display="none";
   document.getElementById("callVideo").style.display="block";
   document.getElementById("callSide").style.display=isVideo ? "flex" : "none";
   document.getElementById("camLabel").innerText="Camera: Front";
@@ -764,13 +777,42 @@ function openCallScreen(name, isVideo){
   startCallStream(isVideo);
 }
 function startCallStream(isVideo){
-  var constraints=isVideo ? {video:{facingMode:currentFacing}, audio:true} : {audio:true};
-  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-    navigator.mediaDevices.getUserMedia(constraints).then(function(s){
-      callStream=s;
-      if(isVideo){ document.getElementById("callVideo").srcObject=s; }
-    }).catch(function(){ document.getElementById("callStatus").innerText="Allow camera/mic to start call"; stopRingtone(); });
-  } else { document.getElementById("callStatus").innerText="Calls not supported on this browser"; stopRingtone(); }
+  var status=document.getElementById("callStatus");
+  status.innerText="📷 Starting camera... Allow camera when asked";
+  var constraints=isVideo ? {video:{facingMode:{ideal:currentFacing}, width:{ideal:1280}, height:{ideal:720}}, audio:true} : {audio:true};
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    status.innerText="❌ Camera not supported - Use Chrome";
+    document.getElementById("retryCamBtn").style.display="inline-block";
+    return;
+  }
+  navigator.mediaDevices.getUserMedia(constraints).then(function(s){
+    callStream=s;
+    if(isVideo){
+      var v=document.getElementById("callVideo");
+      v.srcObject=s; v.style.display="block"; v.muted=true;
+      v.onloadedmetadata=function(){ v.play(); };
+      v.play().then(function(){
+        status.innerText="✅ CONNECTED • Camera ON";
+        status.style.color="#25d366";
+        status.classList.remove("ringing");
+      }).catch(function(){ v.play(); });
+    }
+    stopRingtone();
+  }).catch(function(){
+    navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s2){
+      callStream=s2;
+      var v=document.getElementById("callVideo");
+      v.srcObject=s2; v.style.display="block"; v.play();
+      status.innerText="✅ CONNECTED • Camera ON (Fallback)";
+      status.style.color="#25d366";
+      stopRingtone();
+    }).catch(function(){
+      status.innerText="❌ Camera BLOCKED - Tap button below";
+      status.style.color="#ff2d55";
+      document.getElementById("retryCamBtn").style.display="inline-block";
+      stopRingtone();
+    });
+  });
 }
 function switchCamera(){
   if(!currentIsVideo) return;
@@ -794,6 +836,8 @@ function toggleCam(){
   if(callStream){ callStream.getVideoTracks().forEach(function(t){ t.enabled=!isCamOff; }); }
   var b=document.getElementById("camBtn");
   b.innerText=isCamOff?"🚫📹":"📹"; b.classList.toggle("active", isCamOff);
+  var v=document.getElementById("callVideo");
+  if(v) v.style.display=isCamOff ? "none" : "block";
 }
 function endCall(){
   stopRingtone();
