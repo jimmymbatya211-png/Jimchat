@@ -101,7 +101,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v30 - Meta AI 🤖📲</p>
+<p>Jimchat v31 - Meta AI Top Button 🤖📲</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
 <p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
@@ -160,14 +160,9 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 <div id="chats" class="page on">
 <div style="display:flex;gap:6px;margin-bottom:10px">
-<button class="quick-btn" onclick="menuBroadcast()">📣 Broadcast</button>
+<button class="quick-btn" onclick="openMetaAI()" style="background:#0088ff;color:#fff;font-weight:bold">🤖 Meta AI</button>
 <button class="quick-btn" onclick="menuStarred()">⭐ Starred</button>
 <button class="quick-btn" onclick="menuReadAll()">✅ Read All</button>
-</div>
-<div class="chat" onclick="openMetaAI()" style="border:2px solid #0088ff">
-<div class="avatar" style="background:#0088ff">🤖</div>
-<div style="flex:1"><b>Meta AI 🤖</b><br><small>Ask me anything - I'm your AI assistant!</small></div>
-<span style="color:#0088ff">›</span>
 </div>
 <div id="chatsList"></div>
 <div id="chatView" style="display:none">
@@ -291,7 +286,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="set-row" onclick="toggleSet('callsSet')"><div class="set-icon">📞</div><div><div class="set-title">Calls</div><div class="set-sub">Camera, microphone, test call</div></div></div>
 <div id="callsSet" class="set-detail"><b>📞 Calls</b><p id="camPermStatus">Camera status: Checking...</p><button onclick="allowCamera()" style="background:#00a884;color:#fff">📷 Allow Camera + Mic</button><button onclick="checkCamPerm()" style="background:#333;color:#fff">🔄 Check Camera Permission Again</button><button onclick="simulateIncoming()" style="background:#ff9800;color:#fff">📲 TEST - Simulate Incoming Call</button></div>
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat, version</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v30 - Meta AI<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v31 - Meta AI Top Button<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
 </div>
 </div>
 <button class="fab-contacts" onclick="tab('contacts')" title="Contacts">💬+</button>
@@ -475,7 +470,7 @@ function showApp(){document.getElementById("login").style.display="none";documen
 function tab(id){document.getElementById("mainMenu").style.display="none";document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on");});document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("on");});document.getElementById(id).classList.add("on");var map={chats:"t1",contacts:"t2",status:"t3",calls:"t4",settings:"t5"};var btn=document.getElementById(map[id]);if(btn)btn.classList.add("on");if(id==="chats")renderChatsList();if(id==="calls"){renderCallsList();checkCamPerm();}}
 function getAllChats(){try{return JSON.parse(localStorage.getItem("jim_chats_v9")||"{}");}catch(e){return{};}}
 function saveAllChats(o){localStorage.setItem("jim_chats_v9",JSON.stringify(o));}
-function renderChatsList(){var all=getAllChats();var contacts=getContacts();var names=Object.keys(all);contacts.forEach(function(c){if(!names.includes(c.name))names.push(c.name);});var groups=getGroups();var starred=getStarred();var h="<b>💬 Inbox - Chats + Groups</b><p style='font-size:12px;color:#aaa'>Tap to open. Direct chats deliver by phone. Groups deliver to everyone in group.</p>";groups.forEach(function(g){var chatName="👥 "+g;var msgs=all[chatName]||[];var last=msgs.length?msgs[msgs.length-1].text:"Tap to open group";if(last.length>40)last=last.slice(0,40)+"...";h+="<div class='chat' onclick='openGroup(\""+g.replace(/"/g,"")+"\")'><div class='avatar' style='background:#0088cc'>👥</div><div style='flex:1'><b>"+g+"</b> <span class='group-badge'>GROUP</span><br><small>"+last+" • "+msgs.length+" msgs</small></div><span>›</span></div>";});if(!names.length&&!groups.length)names=["Jimmy"];names.forEach(function(n){if(n.indexOf("👥 ")===0)return;if(n==="🤖 Meta AI")return;var msgs=all[n]||[];var last=msgs.length?(msgs[msgs.length-1].deleted?"🚫 Deleted":msgs[msgs.length-1].audio?"🎤 Voice":msgs[msgs.length-1].file?"📎 File / Photo":msgs[msgs.length-1].text):"Tap to start chatting";if(last.length>40)last=last.slice(0,40)+"...";var star=starred.includes(n)?" ⭐":"";h+="<div class='chat' onclick='openChat(\""+n.replace(/"/g,"")+"\")'><div class='avatar'>"+n.charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+n+star+"</b><br><small>"+last+" • "+msgs.length+" msgs</small></div><span>›</span></div>";});document.getElementById("chatsList").innerHTML=h;}
+function renderChatsList(){var all=getAllChats();var contacts=getContacts();var names=Object.keys(all);contacts.forEach(function(c){if(!names.includes(c.name))names.push(c.name);});var groups=getGroups();var starred=getStarred();var metaCard="<div class='chat' onclick='openMetaAI()' style='border:2px solid #0088ff'><div class='avatar' style='background:#0088ff'>🤖</div><div style='flex:1'><b>Meta AI 🤖</b><br><small>Ask me anything - I'm your AI assistant!</small></div><span style='color:#0088ff'>›</span></div>";var h=metaCard+"<b>💬 Inbox - Chats + Groups</b><p style='font-size:12px;color:#aaa'>Tap to open. Direct chats deliver by phone. Groups deliver to everyone in group.</p>";groups.forEach(function(g){var chatName="👥 "+g;var msgs=all[chatName]||[];var last=msgs.length?msgs[msgs.length-1].text:"Tap to open group";if(last.length>40)last=last.slice(0,40)+"...";h+="<div class='chat' onclick='openGroup(\""+g.replace(/"/g,"")+"\")'><div class='avatar' style='background:#0088cc'>👥</div><div style='flex:1'><b>"+g+"</b> <span class='group-badge'>GROUP</span><br><small>"+last+" • "+msgs.length+" msgs</small></div><span>›</span></div>";});if(!names.length&&!groups.length)names=["Jimmy"];names.forEach(function(n){if(n.indexOf("👥 ")===0)return;if(n==="🤖 Meta AI")return;var msgs=all[n]||[];var last=msgs.length?(msgs[msgs.length-1].deleted?"🚫 Deleted":msgs[msgs.length-1].audio?"🎤 Voice":msgs[msgs.length-1].file?"📎 File / Photo":msgs[msgs.length-1].text):"Tap to start chatting";if(last.length>40)last=last.slice(0,40)+"...";var star=starred.includes(n)?" ⭐":"";h+="<div class='chat' onclick='openChat(\""+n.replace(/"/g,"")+"\")'><div class='avatar'>"+n.charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+n+star+"</b><br><small>"+last+" • "+msgs.length+" msgs</small></div><span>›</span></div>";});document.getElementById("chatsList").innerHTML=h;}
 function openChat(name){currentChat=name;currentIsGroup=false;tab("chats");document.getElementById("chatsList").style.display="none";document.getElementById("chatView").style.display="block";document.getElementById("chatWithName").innerText=name;document.getElementById("chatAvatar").innerText=name.charAt(0).toUpperCase();var c=getContacts().find(function(x){return x.name===name;});document.getElementById("chatPhoneShow").innerText=c?c.phone:"";document.getElementById("chatMenu").style.display="none";loadChat();checkTyping();listenFirebaseChat(name);}
 function backToList(){currentChat=null;document.getElementById("chatView").style.display="none";document.getElementById("chatsList").style.display="block";renderChatsList();}
 function toggleChatMenu(){var m=document.getElementById("chatMenu");m.style.display=(m.style.display==="block"?"none":"block");}
