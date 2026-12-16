@@ -47,9 +47,8 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 .fab-green{width:62px;height:62px;border-radius:18px;background:#25d366;color:#000;border:0;font-size:32px}
 .chip{padding:8px 14px;border-radius:20px;border:1px solid #374045;background:#202c33;color:#aaa;margin-right:6px}.chip.on{background:#25d366;color:#000;border-color:#25d366}
 #micBtn{background:#ff2d55 !important;font-size:18px !important;padding:14px 18px !important}
-#micBtn.rec{background:#00a884 !important}
 </style></head><body>
-<div id="login"><h1>Jimchat</h1><p>Jimchat v49 - Hold Mic</p>
+<div id="login"><h1>Jimchat</h1><p>Jimchat v50 - Native Voice</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP</button>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet</p><p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
@@ -79,10 +78,10 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div id="chatBox"></div>
 <div id="emojiPanel" class="emoji-panel"><div id="emojiGrid"></div></div>
 <div id="stickerPanel" class="emoji-panel"><b>😀 Stickers</b><br><small style="color:#8696a0">Tap a sticker to send it</small><div id="stickerGrid" style="margin-top:10px"></div></div>
-<div id="voiceBox" style="display:none;background:#ff2d55;padding:12px;border-radius:12px;margin-top:8px;text-align:center"><b id="voiceStatus">🔴 Recording... 00:00 - RELEASE to send</b><br><small>Keep holding! Release finger to send. Tap Cancel to delete.</small><br><button onclick="cancelVoice()" style="background:#111;color:#fff;width:auto;padding:10px 20px;margin-top:8px">❌ Cancel</button></div>
-<div class="wabar-top"><button onclick="toggleEmoji()">😊 Emoji</button><button onclick="toggleStickers()">😀 Sticker</button><button onclick="document.getElementById('camInput').click()">📷</button><button onclick="document.getElementById('fileInput').click()">📎</button><button id="micBtn" oncontextmenu="return false;">🎤 HOLD TO TALK</button><button onclick="testMic()">🧪 Mic Test</button><button class="green" onclick="sendMsg()">➤ Send</button></div>
+<div id="voiceBox" style="display:none;background:#ff2d55;padding:12px;border-radius:12px;margin-top:8px;text-align:center"><b id="voiceStatus">🔴 Recording... 00:00</b><br><button onclick="stopVoice()" style="background:#fff;color:#000;width:auto;padding:10px 20px;margin-top:8px">⏹️ STOP & SEND</button> <button onclick="cancelVoice()" style="background:#111;color:#fff;width:auto;padding:10px 20px">❌ Cancel</button></div>
+<div class="wabar-top"><button onclick="toggleEmoji()">😊 Emoji</button><button onclick="toggleStickers()">😀 Sticker</button><button onclick="document.getElementById('camInput').click()">📷</button><button onclick="document.getElementById('fileInput').click()">📎</button><button id="micBtn" onclick="document.getElementById('nativeVoice').click()">🎤 RECORD VOICE</button><button onclick="testMic()">🧪 Mic Test</button><button class="green" onclick="sendMsg()">➤ Send</button></div>
 <div class="wabar"><input id="txt" placeholder="Message"></div>
-<input type="file" id="fileInput" hidden onchange="sendFile(this)"><input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)">
+<input type="file" id="fileInput" hidden onchange="sendFile(this)"><input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)"><input type="file" id="nativeVoice" hidden accept="audio/*" capture onchange="sendNativeVoice(this)">
 <label style="display:block;margin-top:8px"><input type="checkbox" id="viewOnce"> 👁️ View Once</label></div></div>
 
 <div id="contacts" class="page"><b>📞 All Contacts 🌍</b><br><small id="contactCount"></small><input class="cin" id="searchContact" placeholder="🔍 Search contacts..." oninput="renderContacts()"><input class="cin" id="newCName" placeholder="New contact name"><div class="country-row"><select class="cin" id="newCCountry"><option value="+256">🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+211">🇸🇸 +211</option><option value="+243">🇨🇩 +243</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option></select><input class="cin" id="newCPhone" placeholder="Phone" inputmode="numeric"></div><button style="width:100%;padding:12px;border-radius:10px;background:#333;color:#fff;border:0" onclick="addContactManual()">+ Add Contact</button><div id="contactList"></div></div>
@@ -265,7 +264,7 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div style="text-align:right"><button class="fab-green" onclick="menuBroadcast()">+</button></div></div>
 
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v49 - Hold Mic<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v50 - Native Voice<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
 </div></div>
 <button class="fab-contacts" onclick="tab('contacts')">💬+</button>
 <div id="callOverlay" class="call-overlay"><div style="width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:0 auto" id="callAvatar">J</div><h2 id="callName">Jimmy</h2><p id="callStatus" class="ringing">Calling...</p><p id="callTimer">00:00</p><br><button class="call-btn" style="background:#25d366" onclick="acceptIncoming()">📞</button><button class="call-btn" style="background:#ff2d55" onclick="endCall()">📞</button></div>
@@ -424,30 +423,17 @@ function askLoc(){if(!navigator.geolocation)return alert("Location not supported
 function askStorage(){if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(ok){var p=getPerm();p.storage=true;savePerm(p);alert("✅ Storage Allowed!");});return;}var p2=getPerm();p2.storage=true;savePerm(p2);alert("✅ Storage Allowed!");}
 function askAllPerm(){if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.mic=true;p.cam=true;savePerm(p);alert("✅ Camera + Mic Allowed! Now allow Notifications + Location");askNotif();setTimeout(askLoc,1000);}).catch(function(){alert("❌ Blocked! Tap 🔒 in address bar → Camera + Microphone → Allow → Reload");});return;}alert("Open Jimchat in Chrome to allow permissions");}
 renderPerm();
-// ===== VOICE + STICKERS + HOLD =====
-var mediaRec=null, voiceChunks=[], voiceTimer=null, voiceSecs=0, voiceStream=null, isHoldingMic=false;
+// ===== NATIVE VOICE v50 + STICKERS =====
+var mediaRec=null, voiceChunks=[], voiceTimer=null, voiceSecs=0, voiceStream=null;
 var ALL_STICKERS=["😂","🤣","😍","🥰","😘","😎","🤩","🥳","😭","😡","🤯","😱","🥵","🥶","👍","👎","👏","🙌","🙏","🤝","💪","❤️","💔","💯","🔥","🎉","🎊","⭐","🏆","⚽","🏀","🎮","🍕","🍔","🍩","🎂","🍫","🍦","🐶","🐱","🐰","🦁","🐻","🐼","🦄","🐝","🦋","🌹","🌻","👻","💀","🤖","🎃","👽","😺","😸","😹","🙈","🙉","🙊","💋","👀","🧠","🚗","✈️","🚀","🏠","🎸","🎤","🎧","🥁","🎁","🎈"];
 function toggleStickers(){var p=document.getElementById("stickerPanel");p.style.display=(p.style.display==="block"?"none":"block");if(p.style.display==="block"&&!document.getElementById("stickerGrid").innerHTML){var h="";ALL_STICKERS.forEach(function(s){h+="<button onclick=\"sendSticker('"+s+"')\" style=\"font-size:38px;background:#2a3942;border:0;padding:10px;border-radius:12px;margin:4px\">"+s+"</button>";});document.getElementById("stickerGrid").innerHTML=h;}}
 function sendSticker(s){if(!currentChat)return alert("Open a chat first");addChatMsg({text:s,from:getMyName(),time:Date.now()});document.getElementById("stickerPanel").style.display="none";}
-function handleMicSend(){startVoice();}
-function testMic(){var msg="🧪 Mic Test\n\nSecure (HTTPS): "+(window.isSecureContext?"YES ✅":"NO ❌ - Needs HTTPS!")+"\nmediaDevices: "+(!!navigator.mediaDevices?"YES ✅":"NO ❌")+"\nMediaRecorder: "+(!!window.MediaRecorder?"YES ✅":"NO ❌");alert(msg);if(!window.isSecureContext){alert("❌ FIX: Open Jimchat with https:// link in Chrome");return;}if(!navigator.mediaDevices){alert("❌ FIX: Open in Chrome, not WhatsApp browser");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop();});alert("✅ Mic WORKS! Now HOLD 🎤 to record");}).catch(function(e){alert("❌ Mic Error: "+e.name+"\nFIX: Tap 🔒 → Microphone → Allow → Reload");});}
-function startVoice(){if(!currentChat){alert("Open a chat first");return;}if(!navigator.mediaDevices){alert("Open in Chrome - Mic needs HTTPS");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){voiceStream=stream;voiceChunks=[];mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=function(e){if(e.data.size>0)voiceChunks.push(e.data);};mediaRec.onstop=function(){if(voiceChunks.length===0)return;var blob=new Blob(voiceChunks,{type:"audio/webm"});var r=new FileReader();r.onload=function(){addChatMsg({text:"🎤 Voice message",file:r.result,fileType:"audio/webm",from:getMyName(),time:Date.now()});};r.readAsDataURL(blob);if(voiceStream)voiceStream.getTracks().forEach(function(t){t.stop();});};mediaRec.start();voiceSecs=0;document.getElementById("voiceBox").style.display="block";document.getElementById("voiceStatus").innerText="🔴 Recording... 00:00 - RELEASE to send";if(voiceTimer)clearInterval(voiceTimer);voiceTimer=setInterval(function(){voiceSecs++;var m=Math.floor(voiceSecs/60),s2=voiceSecs%60;document.getElementById("voiceStatus").innerText="🔴 Recording... "+(m<10?"0"+m:m)+":"+(s2<10?"0"+s2:s2)+" - RELEASE to send";},1000);}).catch(function(e){alert("❌ Mic Blocked! Go to Settings → Permissions → Microphone → Allow, or tap 🔒 in Chrome → Microphone → Allow\nError: "+e.name);});}
-function stopVoice(){if(!mediaRec)return;clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";try{mediaRec.stop();}catch(e){}var b=document.getElementById("micBtn");if(b){b.classList.remove("rec");b.innerText="🎤 HOLD TO TALK";}}
-function cancelVoice(){if(!mediaRec)return;clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";voiceChunks=[];try{mediaRec.stop();}catch(e){}if(voiceStream)voiceStream.getTracks().forEach(function(t){t.stop();});var b=document.getElementById("micBtn");if(b){b.classList.remove("rec");b.innerText="🎤 HOLD TO TALK";}}
-// HOLD TO RECORD wiring - prevents Select popup
-(function(){
-  var btn=document.getElementById("micBtn");if(!btn)return;
-  function sH(e){e.preventDefault();if(isHoldingMic)return;isHoldingMic=true;btn.classList.add("rec");btn.innerText="🔴 REC... RELEASE TO SEND";startVoice();}
-  function eH(e){e.preventDefault();if(!isHoldingMic)return;isHoldingMic=false;stopVoice();}
-  btn.addEventListener("touchstart",sH,{passive:false});
-  btn.addEventListener("touchend",eH,{passive:false});
-  btn.addEventListener("touchcancel",eH,{passive:false});
-  btn.addEventListener("mousedown",sH);
-  btn.addEventListener("mouseup",eH);
-  btn.addEventListener("mouseleave",function(e){if(isHoldingMic)eH(e);});
-  btn.addEventListener("click",function(e){e.preventDefault();});
-  btn.addEventListener("contextmenu",function(e){e.preventDefault();return false;});
-})();
+function testMic(){alert("🧪 Mic Test - v50 Native Mode\n\nJimchat now uses your PHONE recorder, not Chrome Mic.\n\nTap 🎤 RECORD VOICE → Phone recorder opens → Record → Done → It sends!\n\nThis works even if Chrome Mic is blocked!");}
+function sendNativeVoice(input){var f=input.files[0];if(!f)return;if(!currentChat){alert("Open a chat first");return;}var r=new FileReader();r.onload=function(){addChatMsg({text:"🎤 Voice message",file:r.result,fileType:"audio/webm",from:getMyName(),time:Date.now()});alert("✅ Voice sent!");};r.readAsDataURL(f);input.value="";}
+function handleMicSend(){document.getElementById('nativeVoice').click();}
+function startVoice(){document.getElementById('nativeVoice').click();}
+function stopVoice(){document.getElementById("voiceBox").style.display="none";}
+function cancelVoice(){document.getElementById("voiceBox").style.display="none";}
 syncLabels();renderStatus();renderBroadcasts();renderEvents();renderLists();
 </script>
 </body>
