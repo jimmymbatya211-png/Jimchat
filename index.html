@@ -8,7 +8,11 @@
 <meta name="theme-color" content="#075e54">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script
+ <scripat
+src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+ <script
+src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#0b141a;color:#fff}
 header{background:#075e54;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
@@ -82,6 +86,18 @@ label{font-size:13px;color:#aaa}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block';});
 function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;document.getElementById('installBtn').style.display='none';});}else{alert('Tap Chrome 3 dots → Add to Home screen / Install app');}}
+// Firebase v6 - Persistent messages
+const firebaseConfig = {
+  apiKey: "AIzaSyBKur9vptvqhvOA1IXVnxcjRbRRxUHAE5w",
+  authDomain: "jimmyapp-9a029.firebaseapp.com",
+  databaseURL: "https://jimmyapp-9a029-default-rtdb.firebaseio.com",
+  projectId: "jimmyapp-9a029",
+  storageBucket: "jimmyapp-9a029.firebasestorage.app",
+  messagingSenderId: "452126237057",
+  appId: "1:452126237057:web:6d88e96c64d9212cd84880"
+};
+firebase.initializeApp(firebaseConfig);
+let db = firebase.database();
 let peer,conn,myName="",myRoom="jim123",myPhone="",replyTo="",myPicData=localStorage.getItem('jim_pic')||"",chats=[{name:"Jimmy",last:"Hey! Welcome to Jimchat",unread:1,pinned:false,muted:false,archived:false},{name:"Queen",last:"Hi, how are you?",unread:0,pinned:false,muted:false,archived:false},{name:"Family Group",last:"Mom: Dinner at 7",unread:2,pinned:true,muted:false,archived:false}];
 window.onload=()=>{if(myPicData){showPic(myPicData);}};
 function showPic(data){["myPic","settingsPic","loginPic"].forEach(id=>{let el=document.getElementById(id);if(el){el.src=data;el.style.display="block";}});["noPic","settingsNoPic","loginNoPic"].forEach(id=>{let el=document.getElementById(id);if(el)el.style.display="none";});}
