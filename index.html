@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jimchat</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#111b21;color:#fff}
@@ -28,6 +30,7 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 .msg{background:#005c4b;padding:10px;border-radius:10px;margin:8px 0;max-width:85%;cursor:pointer}
 .msg small{font-size:11px;color:#ccc}
 .msg img{width:100%;border-radius:8px;margin-top:5px}
+.msg.other{background:#202c33;margin-left:auto}
 .codebox{background:#202c33;border:2px dashed #25d366;padding:12px;border-radius:10px;margin:10px 0;font-size:18px}
 .contact{display:flex;align-items:center;gap:10px;background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
 input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
@@ -68,15 +71,15 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .call-bottom button.end{background:#ff2d55 !important;color:#fff !important}
 .call-bottom button.muted{background:#fff;color:#000}
 .unblock-box{display:none;background:#ff2d55;padding:14px;border-radius:12px;margin:10px 0;text-align:left}
-.unblock-box b{font-size:17px}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v20 - Camera Never Blocked 📷✅</p>
+<p>Jimchat v21 - Real Delivery 📲✅</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
+<p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
 <div id="savedAccounts"></div>
 <div id="createBox">
 <div class="login-pic" id="loginPic" onclick="document.getElementById('loginPicInput').click()">📷</div>
@@ -108,7 +111,8 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 <p id="fullPreview" style="color:#25d366;font-size:14px"></p>
 <input id="pin" placeholder="Create PIN e.g 1234" inputmode="numeric">
-<input id="room" placeholder="Room" value="jim123">
+<input id="room" placeholder="Room - MUST BE SAME for both phones!" value="jim123">
+<p style="font-size:12px;color:#ff9800">⚠️ IMPORTANT: Both phones MUST use SAME Room to chat! e.g jim123</p>
 <button type="button" onclick="createAccount()">➕ Create / Add Account →</button>
 <p id="msg" style="color:#ff8080"></p>
 </div>
@@ -124,9 +128,8 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button type="button" class="red" onclick="deleteAccountByCode()">🗑️ Delete Account</button>
 </div>
 </div>
-
 <div id="app">
-<div class="top"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small></div>
+<div class="top"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small> <span style="font-size:12px" id="onlineStatus">● Online</span></div>
 <div class="tabs">
 <button id="t1" class="on" onclick="tab('chats')">Chats</button>
 <button id="t2" onclick="tab('contacts')">Contacts</button>
@@ -134,14 +137,13 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button id="t4" onclick="tab('calls')">Calls</button>
 <button id="t5" onclick="tab('settings')">⚙️</button>
 </div>
-
 <div id="chats" class="page on">
 <div id="chatsList"></div>
 <div id="chatView" style="display:none">
 <div class="chat-head">
 <button onclick="backToList()">←</button>
 <div class="avatar" id="chatAvatar">J</div>
-<div style="flex:1"><b id="chatWithName"></b><br><small style="color:#25d366" id="chatPhoneShow"></small></div>
+<div style="flex:1"><b id="chatWithName"></b><br><small style="color:#25d366" id="chatPhoneShow"></small><br><small id="chatOnline">● Online - messages deliver instantly</small></div>
 <div class="icons"><span onclick="startVideoCall()">📹</span><span onclick="startVoiceCall()">📞</span><span onclick="toggleChatMenu()">⋮</span></div>
 </div>
 <div id="chatMenu" style="display:none;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px">
@@ -165,7 +167,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <p id="recStat" style="font-size:13px;color:#ff8080"></p>
 </div>
 </div>
-
 <div id="contacts" class="page">
 <b>📞 All Contacts 🌍</b><br><small id="contactCount"></small>
 <input class="cin" id="searchContact" placeholder="🔍 Search contacts..." oninput="renderContacts()">
@@ -175,7 +176,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="send" style="width:100%;background:#333;padding:12px;border-radius:10px" onclick="addContactManual()">+ Add Contact</button>
 <div id="contactList"></div>
 </div>
-
 <div id="status" class="page">
 <b>My Status</b>
 <input id="st" placeholder="Write status..." style="width:100%;padding:12px;border-radius:10px;border:0;margin:8px 0">
@@ -183,7 +183,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="send" style="padding:12px;border-radius:10px" onclick="addStatus()">Post Status</button>
 <div id="statusList"></div>
 </div>
-
 <div id="calls" class="page">
 <b>📞 Calls 🌍</b><p style="font-size:13px;color:#aaa">Tap a contact to call them</p>
 <div id="unblockBox" class="unblock-box">
@@ -198,10 +197,8 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="send" style="width:100%;padding:12px;border-radius:10px;background:#00a884" onclick="allowCamera()">📷 Allow Camera + Mic - Tap First</button>
 <button class="send" style="width:100%;padding:12px;border-radius:10px;background:#333;margin-top:8px" onclick="checkCamPerm()">🔄 Check Camera Permission Again</button>
 <button class="send" style="width:100%;padding:12px;border-radius:10px;background:#ff9800;margin-top:8px" onclick="simulateIncoming()">📲 TEST - Simulate Incoming Call (Rings!)</button>
-<p style="font-size:12px;color:#aaa">1. Tap Allow Camera → Tap ALLOW when browser asks. 2. If it says BLOCKED, follow red box above - Chrome is blocking it, not Jimchat.</p>
 <div id="callsList"></div>
 </div>
-
 <div id="settings" class="page">
 <b>⚙️ Settings - My Account 🌍</b>
 <div style="text-align:center">
@@ -233,7 +230,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="send" style="background:#111;padding:12px;border-radius:10px" onclick="logout()">Logout</button>
 </div>
 </div>
-
 <div id="callOverlay" class="call-overlay">
 <video id="callVideo" autoplay playsinline muted></video>
 <div class="call-top">
@@ -257,7 +253,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="end" onclick="endCall()" title="End">📞</button>
 </div>
 </div>
-
 <div id="incomingOverlay" class="incoming">
 <div class="bigavatar" id="incAvatar" style="width:130px;height:130px;font-size:60px;margin:60px auto 10px">J</div>
 <h2 id="incName">Jimmy is calling...</h2>
@@ -269,15 +264,33 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 <p style="font-size:13px;color:#aaa;margin-top:20px">🔴 Red = Reject &nbsp; 🟢 Green = Receive</p>
 </div>
-
 <div id="delMenu" class="del-menu">
 <b>Delete this message?</b>
 <button style="background:#e53935;color:#fff" onclick="doDelete('everyone')">🗑️ Delete for Everyone</button>
 <button style="background:#333;color:#fff" onclick="doDelete('me')">Delete for Me</button>
 <button style="background:#111;color:#fff" onclick="closeDelMenu()">Cancel</button>
 </div>
-
 <script>
+var firebaseConfig = {
+  apiKey: "AIzaSyBKur9vptvqhvOA1IXVnxcjRbRRxUHAE5w",
+  authDomain: "jimmyapp-9a029.firebaseapp.com",
+  databaseURL: "https://jimmyapp-9a029-default-rtdb.firebaseio.com",
+  projectId: "jimmyapp-9a029",
+  storageBucket: "jimmyapp-9a029.firebasestorage.app",
+  messagingSenderId: "452126237057",
+  appId: "1:452126237057:web:395b21847487e33cd84880",
+  measurementId: "G-GWDV94WGE0"
+};
+var fbDB=null, fbConnected=false, fbListener=null;
+try{
+  firebase.initializeApp(firebaseConfig);
+  fbDB=firebase.database();
+  fbDB.ref(".info/connected").on("value", function(s){
+    fbConnected=s.val()===true;
+    var el=document.getElementById("fbStatus");
+    if(el){ el.innerText=fbConnected ? "Firebase: ✅ Connected - Messages deliver to other phone!" : "Firebase: Connecting..."; el.style.color=fbConnected ? "#25d366" : "#ff9800"; }
+  });
+}catch(e){ console.log("Firebase error", e); }
 var myAccount=null;
 try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e){}
 var currentChat=null, pendingDelete=-1;
@@ -285,6 +298,41 @@ var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=fals
 var currentFacing="user", currentIsVideo=false, currentCallName="";
 var ringCtx=null, ringTimer=null, soundEnabled=false, connectTimer=null;
 var pendingLoginPic="";
+function getRoom(){ return myAccount ? (myAccount.room||"jim123") : "jim123"; }
+function getChatKey(otherName){
+  var a=(myAccount?myAccount.name:"Me").toLowerCase().trim();
+  var b=(otherName||"").toLowerCase().trim();
+  var arr=[a,b].sort();
+  return arr.join("_").replace(/[^a-z0-9_]/g,"_");
+}
+function listenFirebaseChat(otherName){
+  if(!fbDB) return;
+  if(fbListener){ try{ fbListener.off(); }catch(e){} }
+  var room=getRoom();
+  var key=getChatKey(otherName);
+  var ref=fbDB.ref("jimchat/"+room+"/chats/"+key);
+  fbListener=ref;
+  ref.off();
+  ref.limitToLast(100).on("child_added", function(snap){
+    var m=snap.val(); if(!m) return;
+    if(m.from===(myAccount?myAccount.name:"")) return;
+    var all=getAllChats(); if(!all[otherName]) all[otherName]=[];
+    if(all[otherName].find(function(x){ return x.fbId===snap.key; })) return;
+    all[otherName].push({text:m.text||"", from:m.from, fbId:snap.key, time:m.time||Date.now(), isOther:true});
+    saveAllChats(all);
+    if(currentChat===otherName){ loadChat(); }
+    renderChatsList();
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  });
+}
+function sendToFirebase(otherName, obj){
+  if(!fbDB) return null;
+  var room=getRoom();
+  var key=getChatKey(otherName);
+  var ref=fbDB.ref("jimchat/"+room+"/chats/"+key).push();
+  ref.set({text:obj.text||"", from:myAccount?myAccount.name:"Me", time:Date.now()});
+  return ref.key;
+}
 function enableSound(){
   soundEnabled=true;
   try{
@@ -311,31 +359,18 @@ function checkCamPerm(){
 }
 function allowCamera(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert("Camera not supported - Open in Chrome, not WhatsApp"); return; }
-  document.getElementById("camPermStatus").innerText="Asking for camera... Tap ALLOW";
-  // Try VIDEO ONLY first - works even if mic is blocked
   navigator.mediaDevices.getUserMedia({video:true}).then(function(s){
     s.getTracks().forEach(function(t){ t.stop(); });
-    // Now try audio too
     navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s2){
       s2.getTracks().forEach(function(t){ t.stop(); });
-      document.getElementById("camPermStatus").innerText="Camera status: ✅ ALLOWED!";
-      alert("✅ Camera + Mic Allowed!\nNow start a video call - you will see yourself.");
-      checkCamPerm();
-    }).catch(function(){
-      document.getElementById("camPermStatus").innerText="Camera status: ✅ Camera OK, Mic blocked - video will still work";
-      alert("✅ Camera Allowed! (Mic blocked - video will still work)");
-      checkCamPerm();
-    });
+      alert("✅ Camera + Mic Allowed!\nNow start a video call - you will see yourself."); checkCamPerm();
+    }).catch(function(){ alert("✅ Camera Allowed! (Mic blocked - video will still work)"); checkCamPerm(); });
   }).catch(function(){
-    document.getElementById("camPermStatus").innerText="Camera status: 🚫 BLOCKED";
     document.getElementById("unblockBox").style.display="block";
-    alert("❌ Camera Blocked by Chrome!\n\nThis is NOT Jimchat blocking you.\nChrome saved BLOCK from before.\n\nFix:\n1. Tap 🔒 lock in address bar\n2. Camera → Allow\n3. Reload page");
+    alert("❌ Camera Blocked by Chrome!\n\n1. Tap 🔒 lock in address bar\n2. Camera → Allow\n3. Reload page");
   });
 }
-function retryCamera(){
-  document.getElementById("retryCamBtn").style.display="none";
-  startCallStream(currentIsVideo);
-}
+function retryCamera(){ document.getElementById("retryCamBtn").style.display="none"; startCallStream(currentIsVideo); }
 function getAllAccounts(){ try{ return JSON.parse(localStorage.getItem("jim_accounts")||"[]"); }catch(e){ return []; } }
 function saveAllAccounts(a){ localStorage.setItem("jim_accounts", JSON.stringify(a)); }
 function syncAccountToList(acc){
@@ -567,7 +602,7 @@ function renderChatsList(){
   var all=getAllChats(); var contacts=getContacts(); var names=Object.keys(all);
   contacts.forEach(function(c){ if(!names.includes(c.name)) names.push(c.name); });
   if(!names.length) names=["Jimmy"];
-  var h="<b>💬 Chats</b><p style='font-size:12px;color:#aaa'>Tap a person to open THEIR inbox</p>";
+  var h="<b>💬 Chats</b><p style='font-size:12px;color:#aaa'>Tap a person to open THEIR inbox - Messages deliver to other phone via Firebase</p>";
   names.forEach(function(n){
     var msgs=all[n]||[];
     var last=msgs.length ? (msgs[msgs.length-1].deleted ? "🚫 This message was deleted" : msgs[msgs.length-1].audio ? "🎤 Voice" : msgs[msgs.length-1].file ? "📎 File / Photo" : msgs[msgs.length-1].text) : "Tap to start chatting";
@@ -586,19 +621,20 @@ function openChat(name){
   document.getElementById("chatPhoneShow").innerText=c ? c.phone : "";
   document.getElementById("chatMenu").style.display="none";
   loadChat(); checkTyping();
+  listenFirebaseChat(name);
 }
 function backToList(){ currentChat=null; document.getElementById("chatView").style.display="none"; document.getElementById("chatsList").style.display="block"; renderChatsList(); }
 function toggleChatMenu(){ var m=document.getElementById("chatMenu"); m.style.display=(m.style.display==="block"?"none":"block"); }
 function loadChat(){
   if(!currentChat) return;
   var all=getAllChats(); var msgs=all[currentChat]||[]; var h="";
-  if(!msgs.length) h="<div class='msg'>Hi "+currentChat+"! 👋<br><small>This is your private inbox with "+currentChat+". Tap a message to choose delete.</small></div>";
+  if(!msgs.length) h="<div class='msg'>Hi "+currentChat+"! 👋<br><small>Send a message - it will deliver to "+currentChat+"'s phone instantly if they use SAME Room: "+getRoom()+"</small></div>";
   msgs.forEach(function(c,i){
     if(c.deleted){ h+="<div class='msg' style='background:#333;font-style:italic'>🚫 This message was deleted<br><small>Deleted for everyone</small></div>"; }
-    else if(c.audio){ h+="<div class='msg' onclick='deleteMsg("+i+")'><audio controls src='"+c.audio+"' style='width:100%'></audio><br><small>🎤 Voice • Tap to delete</small></div>"; }
-    else if(c.file){ if(c.fileType && c.fileType.indexOf("image")===0){ h+="<div class='msg' onclick='deleteMsg("+i+")'>"+(c.text||"📷 Photo")+"<img src='"+c.file+"'><br><small>📎 Tap to delete</small></div>"; } else { h+="<div class='msg' onclick='deleteMsg("+i+")'>📎 "+(c.fileName||"File")+"<br><small>Tap to delete</small></div>"; } }
+    else if(c.audio){ h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'><audio controls src='"+c.audio+"' style='width:100%'></audio><br><small>🎤 Voice • "+(c.from||"")+"</small></div>"; }
+    else if(c.file){ if(c.fileType && c.fileType.indexOf("image")===0){ h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.text||"📷 Photo")+"<img src='"+c.file+"'><br><small>📎 "+(c.from||"")+"</small></div>"; } else { h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>📎 "+(c.fileName||"File")+"<br><small>"+(c.from||"")+"</small></div>"; } }
     else if(c.once){ h+="<div class='msg' onclick='viewOnceMsg(this,"+i+")'>👁️ View Once - Tap to view<br><small>Tap to delete</small></div>"; }
-    else { h+="<div class='msg' onclick='deleteMsg("+i+")'>"+c.text+"<br><small>Tap to delete</small></div>"; }
+    else { h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.from?("<b>"+c.from+":</b> "):"")+c.text+"<br><small>"+(c.isOther?"Received":"Sent")+" • Tap to delete</small></div>"; }
   });
   document.getElementById("chatBox").innerHTML=h;
 }
@@ -614,7 +650,9 @@ function sendMsg(){
   if(!currentChat){ alert("Tap a person first"); return; }
   var t=document.getElementById("txt").value; if(!t) return;
   var once=document.getElementById("viewOnce").checked;
-  addChatMsg({text:t, once:once}); document.getElementById("txt").value=""; document.getElementById("viewOnce").checked=false; checkTyping();
+  var fbId=sendToFirebase(currentChat, {text:t, once:once});
+  addChatMsg({text:t, once:once, from:myAccount?myAccount.name:"Me", fbId:fbId});
+  document.getElementById("txt").value=""; document.getElementById("viewOnce").checked=false; checkTyping();
 }
 function addChatMsg(obj){
   if(!currentChat) return;
@@ -625,7 +663,7 @@ function sendFile(input){
   if(!currentChat){ alert("Tap a person first"); return; }
   var f=input.files[0]; if(!f) return;
   var r=new FileReader();
-  r.onload=function(){ addChatMsg({text:"", file:r.result, fileType:f.type, fileName:f.name}); };
+  r.onload=function(){ addChatMsg({text:"📷 Photo", file:r.result, fileType:f.type, fileName:f.name, from:myAccount?myAccount.name:"Me"}); };
   r.readAsDataURL(f); input.value="";
 }
 function deleteMsg(i){ pendingDelete=i; document.getElementById("delMenu").style.display="block"; }
@@ -633,7 +671,11 @@ function closeDelMenu(){ pendingDelete=-1; document.getElementById("delMenu").st
 function doDelete(mode){
   if(pendingDelete<0) return;
   var all=getAllChats();
-  if(mode==="everyone"){ all[currentChat][pendingDelete]={deleted:true, time:Date.now()}; }
+  if(mode==="everyone"){
+    var msg=all[currentChat][pendingDelete];
+    if(msg && msg.fbId && fbDB){ fbDB.ref("jimchat/"+getRoom()+"/chats/"+getChatKey(currentChat)+"/"+msg.fbId).remove(); }
+    all[currentChat][pendingDelete]={deleted:true, time:Date.now()};
+  }
   else { all[currentChat].splice(pendingDelete,1); }
   saveAllChats(all); closeDelMenu(); loadChat();
 }
@@ -816,7 +858,6 @@ function openCallScreen(name, isVideo){
 function startCallStream(isVideo){
   var status=document.getElementById("callStatus");
   status.innerText="📷 Starting camera... Allow camera when asked";
-  // 1st try: Video only - this is least likely to be blocked
   var tryVideoOnly=function(){
     navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:currentFacing}}}).then(function(s){
       callStream=s;
@@ -827,10 +868,8 @@ function startCallStream(isVideo){
       status.innerText="✅ CONNECTED • Camera ON (Video Only)";
       status.style.color="#25d366"; status.classList.remove("ringing");
       stopRingtone();
-      // Try to add audio after
       navigator.mediaDevices.getUserMedia({audio:true}).then(function(a){ a.getTracks().forEach(function(t){ callStream.addTrack(t); }); }).catch(function(){});
     }).catch(function(){
-      // 2nd try: Video + Audio together
       navigator.mediaDevices.getUserMedia({video:true, audio:true}).then(function(s2){
         callStream=s2;
         var v=document.getElementById("callVideo");
