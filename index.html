@@ -5,7 +5,8 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Arial;background:#111b21;color:#fff;padding-top:env(safe-area-inset-top)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Arial;background:#111b21;color:#fff;padding-top:env(safe-area-inset-top);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #login{max-width:400px;margin:30px auto;padding:20px;text-align:center}#login h1{color:#25d366;font-size:42px;margin:10px}
 #login input,#login select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
 #login button{width:100%;padding:14px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold;margin:5px 0}
@@ -22,7 +23,7 @@
 .contact{display:flex;align-items:center;gap:10px;background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
 input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
 .wabar{display:flex;align-items:center;gap:6px;background:#202c33;padding:8px;border-radius:30px;margin-top:10px;position:sticky;bottom:8px}.wabar button{width:42px;height:42px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}.wabar button.green{background:#00a884}.wabar input{flex:1;padding:12px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:15px;outline:none}
-.wabar-top{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}.wabar-top button{padding:10px 12px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:16px}.wabar-top button.green{background:#00a884}
+.wabar-top{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}.wabar-top button{padding:12px 14px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:16px}.wabar-top button.green{background:#00a884}
 .emoji-panel{display:none;background:#202c33;padding:10px;border-radius:15px;margin-top:8px;max-height:320px;overflow-y:auto}.emoji-panel button{font-size:26px;background:#2a3942;border:0;padding:8px;border-radius:10px;margin:3px}
 .chat-head{display:flex;align-items:center;gap:10px;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px}.chat-head button{background:none;border:0;color:#fff;font-size:20px}.chat-head .icons{margin-left:auto;font-size:20px}.chat-head .icons span{cursor:pointer;padding:0 4px}
 .call-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;text-align:center;padding-top:80px}
@@ -45,8 +46,10 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 .bar{height:8px;background:#374045;border-radius:10px;overflow:hidden;margin:10px 0}.bar div{height:100%;background:#25d366;width:0%}
 .fab-green{width:62px;height:62px;border-radius:18px;background:#25d366;color:#000;border:0;font-size:32px}
 .chip{padding:8px 14px;border-radius:20px;border:1px solid #374045;background:#202c33;color:#aaa;margin-right:6px}.chip.on{background:#25d366;color:#000;border-color:#25d366}
+#micBtn{background:#ff2d55 !important;font-size:18px !important;padding:14px 18px !important}
+#micBtn.rec{background:#00a884 !important}
 </style></head><body>
-<div id="login"><h1>Jimchat</h1><p>Jimchat v48 - Voice + Stickers</p>
+<div id="login"><h1>Jimchat</h1><p>Jimchat v49 - Hold Mic</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP</button>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet</p><p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
@@ -76,8 +79,8 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div id="chatBox"></div>
 <div id="emojiPanel" class="emoji-panel"><div id="emojiGrid"></div></div>
 <div id="stickerPanel" class="emoji-panel"><b>😀 Stickers</b><br><small style="color:#8696a0">Tap a sticker to send it</small><div id="stickerGrid" style="margin-top:10px"></div></div>
-<div id="voiceBox" style="display:none;background:#ff2d55;padding:12px;border-radius:12px;margin-top:8px;text-align:center"><b id="voiceStatus">🔴 Recording... 00:00</b><br><button onclick="stopVoice()" style="background:#fff;color:#000;width:auto;padding:10px 20px;margin-top:8px">⏹️ STOP & SEND</button> <button onclick="cancelVoice()" style="background:#111;color:#fff;width:auto;padding:10px 20px">❌ Cancel</button></div>
-<div class="wabar-top"><button onclick="toggleEmoji()">😊 Emoji</button><button onclick="toggleStickers()">😀 Sticker</button><button onclick="document.getElementById('camInput').click()">📷</button><button onclick="document.getElementById('fileInput').click()">📎</button><button onclick="handleMicSend()">🎤 Voice</button><button class="green" onclick="sendMsg()">➤ Send</button></div>
+<div id="voiceBox" style="display:none;background:#ff2d55;padding:12px;border-radius:12px;margin-top:8px;text-align:center"><b id="voiceStatus">🔴 Recording... 00:00 - RELEASE to send</b><br><small>Keep holding! Release finger to send. Tap Cancel to delete.</small><br><button onclick="cancelVoice()" style="background:#111;color:#fff;width:auto;padding:10px 20px;margin-top:8px">❌ Cancel</button></div>
+<div class="wabar-top"><button onclick="toggleEmoji()">😊 Emoji</button><button onclick="toggleStickers()">😀 Sticker</button><button onclick="document.getElementById('camInput').click()">📷</button><button onclick="document.getElementById('fileInput').click()">📎</button><button id="micBtn" oncontextmenu="return false;">🎤 HOLD TO TALK</button><button onclick="testMic()">🧪 Mic Test</button><button class="green" onclick="sendMsg()">➤ Send</button></div>
 <div class="wabar"><input id="txt" placeholder="Message"></div>
 <input type="file" id="fileInput" hidden onchange="sendFile(this)"><input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)">
 <label style="display:block;margin-top:8px"><input type="checkbox" id="viewOnce"> 👁️ View Once</label></div></div>
@@ -262,7 +265,7 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div style="text-align:right"><button class="fab-green" onclick="menuBroadcast()">+</button></div></div>
 
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v48 - Voice + Stickers<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v49 - Hold Mic<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
 </div></div>
 <button class="fab-contacts" onclick="tab('contacts')">💬+</button>
 <div id="callOverlay" class="call-overlay"><div style="width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:0 auto" id="callAvatar">J</div><h2 id="callName">Jimmy</h2><p id="callStatus" class="ringing">Calling...</p><p id="callTimer">00:00</p><br><button class="call-btn" style="background:#25d366" onclick="acceptIncoming()">📞</button><button class="call-btn" style="background:#ff2d55" onclick="endCall()">📞</button></div>
@@ -421,15 +424,30 @@ function askLoc(){if(!navigator.geolocation)return alert("Location not supported
 function askStorage(){if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(ok){var p=getPerm();p.storage=true;savePerm(p);alert("✅ Storage Allowed!");});return;}var p2=getPerm();p2.storage=true;savePerm(p2);alert("✅ Storage Allowed!");}
 function askAllPerm(){if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.mic=true;p.cam=true;savePerm(p);alert("✅ Camera + Mic Allowed! Now allow Notifications + Location");askNotif();setTimeout(askLoc,1000);}).catch(function(){alert("❌ Blocked! Tap 🔒 in address bar → Camera + Microphone → Allow → Reload");});return;}alert("Open Jimchat in Chrome to allow permissions");}
 renderPerm();
-// ===== VOICE + STICKERS =====
-var mediaRec=null, voiceChunks=[], voiceTimer=null, voiceSecs=0, voiceStream=null;
+// ===== VOICE + STICKERS + HOLD =====
+var mediaRec=null, voiceChunks=[], voiceTimer=null, voiceSecs=0, voiceStream=null, isHoldingMic=false;
 var ALL_STICKERS=["😂","🤣","😍","🥰","😘","😎","🤩","🥳","😭","😡","🤯","😱","🥵","🥶","👍","👎","👏","🙌","🙏","🤝","💪","❤️","💔","💯","🔥","🎉","🎊","⭐","🏆","⚽","🏀","🎮","🍕","🍔","🍩","🎂","🍫","🍦","🐶","🐱","🐰","🦁","🐻","🐼","🦄","🐝","🦋","🌹","🌻","👻","💀","🤖","🎃","👽","😺","😸","😹","🙈","🙉","🙊","💋","👀","🧠","🚗","✈️","🚀","🏠","🎸","🎤","🎧","🥁","🎁","🎈"];
 function toggleStickers(){var p=document.getElementById("stickerPanel");p.style.display=(p.style.display==="block"?"none":"block");if(p.style.display==="block"&&!document.getElementById("stickerGrid").innerHTML){var h="";ALL_STICKERS.forEach(function(s){h+="<button onclick=\"sendSticker('"+s+"')\" style=\"font-size:38px;background:#2a3942;border:0;padding:10px;border-radius:12px;margin:4px\">"+s+"</button>";});document.getElementById("stickerGrid").innerHTML=h;}}
 function sendSticker(s){if(!currentChat)return alert("Open a chat first");addChatMsg({text:s,from:getMyName(),time:Date.now()});document.getElementById("stickerPanel").style.display="none";}
 function handleMicSend(){startVoice();}
-function startVoice(){if(!currentChat)return alert("Open a chat first");if(!navigator.mediaDevices)return alert("Open in Chrome");navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){voiceStream=stream;voiceChunks=[];mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=function(e){if(e.data.size>0)voiceChunks.push(e.data);};mediaRec.onstop=function(){var blob=new Blob(voiceChunks,{type:"audio/webm"});var r=new FileReader();r.onload=function(){addChatMsg({text:"🎤 Voice message",file:r.result,fileType:"audio/webm",from:getMyName(),time:Date.now()});};r.readAsDataURL(blob);if(voiceStream)voiceStream.getTracks().forEach(function(t){t.stop();});};mediaRec.start();voiceSecs=0;document.getElementById("voiceBox").style.display="block";document.getElementById("voiceStatus").innerText="🔴 Recording... 00:00";if(voiceTimer)clearInterval(voiceTimer);voiceTimer=setInterval(function(){voiceSecs++;var m=Math.floor(voiceSecs/60),s2=voiceSecs%60;document.getElementById("voiceStatus").innerText="🔴 Recording... "+(m<10?"0"+m:m)+":"+(s2<10?"0"+s2:s2);},1000);}).catch(function(){alert("❌ Mic Blocked! Go to Settings → Permissions → Microphone → Allow, or tap 🔒 in Chrome → Microphone → Allow");});}
-function stopVoice(){if(!mediaRec)return;clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";try{mediaRec.stop();}catch(e){}alert("✅ Voice sent!");}
-function cancelVoice(){if(!mediaRec)return;clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";voiceChunks=[];try{mediaRec.stop();}catch(e){}if(voiceStream)voiceStream.getTracks().forEach(function(t){t.stop();});}
+function testMic(){var msg="🧪 Mic Test\n\nSecure (HTTPS): "+(window.isSecureContext?"YES ✅":"NO ❌ - Needs HTTPS!")+"\nmediaDevices: "+(!!navigator.mediaDevices?"YES ✅":"NO ❌")+"\nMediaRecorder: "+(!!window.MediaRecorder?"YES ✅":"NO ❌");alert(msg);if(!window.isSecureContext){alert("❌ FIX: Open Jimchat with https:// link in Chrome");return;}if(!navigator.mediaDevices){alert("❌ FIX: Open in Chrome, not WhatsApp browser");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop();});alert("✅ Mic WORKS! Now HOLD 🎤 to record");}).catch(function(e){alert("❌ Mic Error: "+e.name+"\nFIX: Tap 🔒 → Microphone → Allow → Reload");});}
+function startVoice(){if(!currentChat){alert("Open a chat first");return;}if(!navigator.mediaDevices){alert("Open in Chrome - Mic needs HTTPS");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){voiceStream=stream;voiceChunks=[];mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=function(e){if(e.data.size>0)voiceChunks.push(e.data);};mediaRec.onstop=function(){if(voiceChunks.length===0)return;var blob=new Blob(voiceChunks,{type:"audio/webm"});var r=new FileReader();r.onload=function(){addChatMsg({text:"🎤 Voice message",file:r.result,fileType:"audio/webm",from:getMyName(),time:Date.now()});};r.readAsDataURL(blob);if(voiceStream)voiceStream.getTracks().forEach(function(t){t.stop();});};mediaRec.start();voiceSecs=0;document.getElementById("voiceBox").style.display="block";document.getElementById("voiceStatus").innerText="🔴 Recording... 00:00 - RELEASE to send";if(voiceTimer)clearInterval(voiceTimer);voiceTimer=setInterval(function(){voiceSecs++;var m=Math.floor(voiceSecs/60),s2=voiceSecs%60;document.getElementById("voiceStatus").innerText="🔴 Recording... "+(m<10?"0"+m:m)+":"+(s2<10?"0"+s2:s2)+" - RELEASE to send";},1000);}).catch(function(e){alert("❌ Mic Blocked! Go to Settings → Permissions → Microphone → Allow, or tap 🔒 in Chrome → Microphone → Allow\nError: "+e.name);});}
+function stopVoice(){if(!mediaRec)return;clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";try{mediaRec.stop();}catch(e){}var b=document.getElementById("micBtn");if(b){b.classList.remove("rec");b.innerText="🎤 HOLD TO TALK";}}
+function cancelVoice(){if(!mediaRec)return;clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";voiceChunks=[];try{mediaRec.stop();}catch(e){}if(voiceStream)voiceStream.getTracks().forEach(function(t){t.stop();});var b=document.getElementById("micBtn");if(b){b.classList.remove("rec");b.innerText="🎤 HOLD TO TALK";}}
+// HOLD TO RECORD wiring - prevents Select popup
+(function(){
+  var btn=document.getElementById("micBtn");if(!btn)return;
+  function sH(e){e.preventDefault();if(isHoldingMic)return;isHoldingMic=true;btn.classList.add("rec");btn.innerText="🔴 REC... RELEASE TO SEND";startVoice();}
+  function eH(e){e.preventDefault();if(!isHoldingMic)return;isHoldingMic=false;stopVoice();}
+  btn.addEventListener("touchstart",sH,{passive:false});
+  btn.addEventListener("touchend",eH,{passive:false});
+  btn.addEventListener("touchcancel",eH,{passive:false});
+  btn.addEventListener("mousedown",sH);
+  btn.addEventListener("mouseup",eH);
+  btn.addEventListener("mouseleave",function(e){if(isHoldingMic)eH(e);});
+  btn.addEventListener("click",function(e){e.preventDefault();});
+  btn.addEventListener("contextmenu",function(e){e.preventDefault();return false;});
+})();
 syncLabels();renderStatus();renderBroadcasts();renderEvents();renderLists();
 </script>
 </body>
