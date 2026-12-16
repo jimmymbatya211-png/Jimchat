@@ -15,14 +15,16 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 #login button.red{background:#a00}
 #login button.blue{background:#0088cc}
 #app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh}
-.top{background:#202c33;padding:14px;font-size:19px;font-weight:bold;color:#25d366}
+.top{background:#202c33;padding:14px;font-size:19px;font-weight:bold;color:#25d366;display:flex;align-items:center;gap:10px}
+.top img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .tabs{display:flex;background:#202c33;overflow-x:auto}
 .tabs button{flex:1;padding:12px;background:none;border:0;color:#aaa;font-size:14px;white-space:nowrap}
 .tabs button.on{color:#25d366;border-bottom:3px solid #25d366}
 .page{padding:14px;display:none}
 .page.on{display:block}
 .chat{background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer;display:flex;gap:10px;align-items:center}
-.avatar{width:42px;height:42px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0}
+.avatar{width:42px;height:42px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .msg{background:#005c4b;padding:10px;border-radius:10px;margin:8px 0;max-width:85%;cursor:pointer}
 .msg small{font-size:11px;color:#ccc}
 .msg img{width:100%;border-radius:8px;margin-top:5px}
@@ -42,7 +44,8 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .chat-head .icons span{cursor:pointer;padding:0 4px}
 .call-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;text-align:center;padding:20px}
 .call-overlay video{width:100%;max-width:400px;border-radius:15px;background:#222;max-height:55vh;object-fit:cover}
-.call-overlay .bigavatar{width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:40px auto 10px}
+.call-overlay .bigavatar{width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:40px auto 10px;overflow:hidden}
+.call-overlay .bigavatar img{width:100%;height:100%;object-fit:cover}
 .call-btn{width:60px;height:60px;border-radius:50%;border:0;font-size:24px;margin:8px}
 .del-menu{display:none;position:fixed;left:20px;right:20px;bottom:20px;background:#202c33;padding:15px;border-radius:15px;z-index:1000}
 .del-menu button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:10px;font-size:16px}
@@ -50,12 +53,13 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .country-row select{flex:1}
 .country-row input{flex:2}
 .acc-card{background:#202c33;padding:12px;border-radius:12px;margin:8px 0;display:flex;align-items:center;gap:10px;text-align:left}
+.profile-big{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;margin:10px auto}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v13 - Account Manager 🌍</p>
+<p>Jimchat v14 - Ringtone + Flip Camera + Profile Pic 🔔📷</p>
 <div id="savedAccounts"></div>
 <div id="createBox">
 <input id="name" placeholder="Name e.g Jimmy">
@@ -102,7 +106,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 
 <div id="app">
-<div class="top">Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small></div>
+<div class="top"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small></div>
 <div class="tabs">
 <button id="t1" class="on" onclick="tab('chats')">Chats</button>
 <button id="t2" onclick="tab('contacts')">Contacts</button>
@@ -150,7 +154,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="country-row"><select class="cin" id="newCCountry"><option value="+256">🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+211">🇸🇸 +211</option><option value="+243">🇨🇩 +243</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option></select><input class="cin" id="newCPhone" placeholder="Phone" inputmode="numeric"></div>
 <button class="send" style="width:100%;background:#333;padding:12px;border-radius:10px" onclick="addContactManual()">+ Add Contact</button>
 <div id="contactList"></div>
-<p style="font-size:12px;color:#aaa">Tap a contact to open THEIR inbox.</p>
 </div>
 
 <div id="status" class="page">
@@ -168,8 +171,16 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 
 <div id="settings" class="page">
 <b>⚙️ Settings - My Account 🌍</b>
+<div style="text-align:center">
+<div class="profile-big" id="profileBig">J</div>
+<p style="font-size:13px">🖼️ My Profile Picture</p>
+<input type="file" id="profileInput" accept="image/*" onchange="changeProfilePic(this)" style="width:100%">
+<button class="send" style="background:#333;padding:10px;border-radius:10px;margin-top:6px" onclick="removeProfilePic()">Remove Photo</button>
+</div>
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
 <p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone (International): <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
+<label><input type="checkbox" id="ringtoneOn" checked onchange="saveRingtonePref()"> 🔔 Ringtone ON for calls</label><br>
+<label>Ringtone: <select id="ringtoneSelect" onchange="saveRingtonePref()" style="padding:8px;border-radius:8px;margin:6px 0"><option value="classic">Classic - Ring Ring</option><option value="beep">Beep Beep</option><option value="melody">Melody</option></select></label><br><br>
 <input id="newName" placeholder="Change name..." style="width:100%;padding:12px;border-radius:10px;border:0">
 <button class="send" style="padding:12px;border-radius:10px" onclick="changeName()">Save New Name</button><br><br>
 <button class="send" style="background:#0088cc;padding:12px;border-radius:10px" onclick="switchAccount()">🔄 Switch / Add Another Account</button><br><br>
@@ -185,12 +196,14 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <p id="callStatus" style="color:#25d366">Calling...</p>
 <p id="callTimer" style="font-size:22px">00:00</p>
 <video id="callVideo" autoplay playsinline muted></video>
+<p id="camLabel" style="font-size:13px;color:#aaa">Camera: Front</p>
 <div style="margin-top:20px">
 <button class="call-btn" style="background:#333" onclick="toggleMute()" id="muteBtn">🔇</button>
 <button class="call-btn" style="background:#333" onclick="toggleCam()" id="camBtn">📷</button>
+<button class="call-btn" style="background:#0088cc" onclick="switchCamera()" id="flipBtn" title="Switch Camera">🔄</button>
 <button class="call-btn" style="background:#e53935" onclick="endCall()">📞</button>
 </div>
-<p style="font-size:12px;color:#aaa">International call - works in all countries with internet.</p>
+<p style="font-size:12px;color:#aaa">🔔 Ringtone playing • 🔄 Tap to switch Front / Back camera</p>
 </div>
 
 <div id="delMenu" class="del-menu">
@@ -205,6 +218,8 @@ var myAccount=null;
 try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e){}
 var currentChat=null, pendingDelete=-1;
 var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false;
+var currentFacing="user", currentIsVideo=false, currentCallName="";
+var ringCtx=null, ringTimer=null, ringOsc=null;
 function getAllAccounts(){ try{ return JSON.parse(localStorage.getItem("jim_accounts")||"[]"); }catch(e){ return []; } }
 function saveAllAccounts(a){ localStorage.setItem("jim_accounts", JSON.stringify(a)); }
 function syncAccountToList(acc){
@@ -218,7 +233,8 @@ function renderSavedAccounts(){
   if(!list.length){ document.getElementById("savedAccounts").innerHTML=""; return; }
   var h="<b>👤 Your Saved Accounts - Tap to Login</b>";
   list.forEach(function(a){
-    h+="<div class='acc-card'><div class='avatar'>"+(a.name||"?").charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+a.name+"</b><br><small>"+(a.phone||"")+" • "+a.code+"</small></div><button style='width:auto;padding:10px 14px' onclick='loginAs(\""+a.code+"\")'>Login</button><button style='width:auto;padding:10px 14px;background:#a00' onclick='deleteAccountByCodeDirect(\""+a.code+"\")'>🗑️</button></div>";
+    var pic=a.profilePic ? "<img src='"+a.profilePic+"'>" : a.name.charAt(0).toUpperCase();
+    h+="<div class='acc-card'><div class='avatar'>"+pic+"</div><div style='flex:1'><b>"+a.name+"</b><br><small>"+(a.phone||"")+" • "+a.code+"</small></div><button style='width:auto;padding:10px 14px' onclick='loginAs(\""+a.code+"\")'>Login</button><button style='width:auto;padding:10px 14px;background:#a00' onclick='deleteAccountByCodeDirect(\""+a.code+"\")'>🗑️</button></div>";
   });
   document.getElementById("savedAccounts").innerHTML=h;
 }
@@ -269,7 +285,7 @@ function createAccount(){
   if(!pin){document.getElementById("msg").innerText="Enter PIN";return;}
   var full=formatIntl(codeC, ph);
   var code=makeCode();
-  myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now()};
+  myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now(), profilePic:"", ringtone:"classic", ringtoneOn:true};
   localStorage.setItem("jim_account", JSON.stringify(myAccount));
   syncAccountToList(myAccount);
   alert("Account Created / Added!\n\nCountry: "+countryName+"\nInternational Number: "+full+"\nVerification Code: "+code+"\n\nSCREENSHOT THIS!");
@@ -282,7 +298,7 @@ function restoreAccount(){
   var list=getAllAccounts();
   var found=list.find(function(x){return x.code===c;});
   if(found){ myAccount=found; myAccount.name=n; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
-  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now()}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
+  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now(), profilePic:"", ringtone:"classic", ringtoneOn:true}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
   alert("Account Restored!\nWelcome back "+n); showApp();
 }
 function deleteAccountByCode(){
@@ -305,6 +321,64 @@ function switchAccount(){
   document.getElementById("login").style.display="block";
   renderSavedAccounts();
 }
+// PROFILE PICTURE
+function updateProfileUI(){
+  if(!myAccount) return;
+  var pic=myAccount.profilePic||"";
+  document.getElementById("topPicWrap").innerHTML=pic ? "<img src='"+pic+"'>" : "";
+  var big=document.getElementById("profileBig");
+  if(pic){ big.innerHTML="<img src='"+pic+"' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>"; }
+  else { big.innerText=myAccount.name.charAt(0).toUpperCase(); }
+  if(document.getElementById("ringtoneSelect")) document.getElementById("ringtoneSelect").value=myAccount.ringtone||"classic";
+  if(document.getElementById("ringtoneOn")) document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;
+}
+function changeProfilePic(input){
+  var f=input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    myAccount.profilePic=r.result;
+    localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
+    updateProfileUI(); alert("Profile picture updated! 🖼️");
+  };
+  r.readAsDataURL(f); input.value="";
+}
+function removeProfilePic(){
+  myAccount.profilePic=""; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
+  updateProfileUI(); alert("Profile picture removed");
+}
+function saveRingtonePref(){
+  if(!myAccount) return;
+  myAccount.ringtone=document.getElementById("ringtoneSelect").value;
+  myAccount.ringtoneOn=document.getElementById("ringtoneOn").checked;
+  localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
+}
+// RINGTONE - plays with Web Audio, no file needed
+function playRingtone(){
+  if(myAccount && myAccount.ringtoneOn===false) return;
+  stopRingtone();
+  try{
+    ringCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var type=myAccount ? (myAccount.ringtone||"classic") : "classic";
+    var freq = type==="beep" ? 880 : type==="melody" ? 660 : 440;
+    var playOne=function(){
+      if(!ringCtx) return;
+      var o=ringCtx.createOscillator(); var g=ringCtx.createGain();
+      o.type="sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001, ringCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.3, ringCtx.currentTime+0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, ringCtx.currentTime+0.8);
+      o.connect(g); g.connect(ringCtx.destination); o.start(); o.stop(ringCtx.currentTime+0.9);
+      if(type==="melody"){
+        setTimeout(function(){ if(!ringCtx) return; var o2=ringCtx.createOscillator(); var g2=ringCtx.createGain(); o2.type="sine"; o2.frequency.value=880; g2.gain.setValueAtTime(0.0001, ringCtx.currentTime); g2.gain.exponentialRampToValueAtTime(0.3, ringCtx.currentTime+0.05); g2.gain.exponentialRampToValueAtTime(0.0001, ringCtx.currentTime+0.7); o2.connect(g2); g2.connect(ringCtx.destination); o2.start(); o2.stop(ringCtx.currentTime+0.8); },400);
+      }
+    };
+    playOne(); ringTimer=setInterval(playOne, 1500);
+  }catch(e){}
+}
+function stopRingtone(){
+  if(ringTimer) clearInterval(ringTimer); ringTimer=null;
+  if(ringCtx){ try{ ringCtx.close(); }catch(e){} ringCtx=null; }
+}
 function showApp(){
   document.getElementById("login").style.display="none";
   document.getElementById("app").style.display="block";
@@ -315,6 +389,7 @@ function showApp(){
   document.getElementById("setCountry").innerText=myAccount.country||myAccount.countryCode||"-";
   document.getElementById("setPhone").innerText=myAccount.phone||"-";
   document.getElementById("setRoom").innerText=myAccount.room;
+  updateProfileUI();
   renderChatsList(); renderContacts(); renderCallsList();
 }
 function tab(id){
@@ -498,22 +573,39 @@ function startCallFromList(name, isVideo){ currentChat=name; if(isVideo) startVi
 function startVideoCall(){ if(!currentChat){ alert("Open a chat first, then tap 📹"); return; } openCallScreen(currentChat, true); }
 function startVoiceCall(){ if(!currentChat){ alert("Open a chat first, then tap 📞"); return; } openCallScreen(currentChat, false); }
 function openCallScreen(name, isVideo){
+  currentIsVideo=isVideo; currentCallName=name; currentFacing="user";
   document.getElementById("callOverlay").style.display="block";
   document.getElementById("callName").innerText=name;
-  document.getElementById("callAvatar").innerText=name.charAt(0).toUpperCase();
-  document.getElementById("callStatus").innerText=isVideo ? "Video calling..." : "Voice calling...";
+  var pic=myAccount && myAccount.profilePic ? "<img src='"+myAccount.profilePic+"'>" : name.charAt(0).toUpperCase();
+  document.getElementById("callAvatar").innerHTML=pic;
+  document.getElementById("callStatus").innerText=isVideo ? "Video calling... 🔔" : "Voice calling... 🔔";
   document.getElementById("callVideo").style.display=isVideo ? "block" : "none";
   document.getElementById("camBtn").style.display=isVideo ? "inline-block" : "none";
+  document.getElementById("flipBtn").style.display=isVideo ? "inline-block" : "none";
+  document.getElementById("camLabel").innerText="Camera: Front";
   callSecs=0; updateCallTimer();
+  playRingtone();
   callTimerInt=setInterval(function(){ callSecs++; updateCallTimer(); },1000);
-  var constraints=isVideo ? {video:true, audio:true} : {audio:true};
+  startCallStream(isVideo);
+}
+function startCallStream(isVideo){
+  var constraints=isVideo ? {video:{facingMode:currentFacing}, audio:true} : {audio:true};
   if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
     navigator.mediaDevices.getUserMedia(constraints).then(function(s){
       callStream=s;
       if(isVideo){ document.getElementById("callVideo").srcObject=s; }
       document.getElementById("callStatus").innerText="Connected • "+(isVideo?"Video":"Voice");
-    }).catch(function(){ document.getElementById("callStatus").innerText="Allow camera/mic to start call"; });
-  } else { document.getElementById("callStatus").innerText="Calls not supported on this browser"; }
+      setTimeout(stopRingtone, 1500);
+    }).catch(function(){ document.getElementById("callStatus").innerText="Allow camera/mic to start call"; stopRingtone(); });
+  } else { document.getElementById("callStatus").innerText="Calls not supported on this browser"; stopRingtone(); }
+}
+function switchCamera(){
+  if(!currentIsVideo) return;
+  currentFacing = currentFacing==="user" ? "environment" : "user";
+  document.getElementById("camLabel").innerText="Camera: "+(currentFacing==="user" ? "Front" : "Back");
+  if(callStream){ callStream.getTracks().forEach(function(t){ t.stop(); }); callStream=null; }
+  startCallStream(true);
+  alert("Camera switched to "+(currentFacing==="user" ? "Front 🤳" : "Back 📷"));
 }
 function updateCallTimer(){
   var m=Math.floor(callSecs/60), s=callSecs%60;
@@ -530,6 +622,7 @@ function toggleCam(){
   document.getElementById("camBtn").innerText=isCamOff?"📷":"🚫📷";
 }
 function endCall(){
+  stopRingtone();
   if(callTimerInt) clearInterval(callTimerInt);
   if(callStream){ callStream.getTracks().forEach(function(t){ t.stop(); }); callStream=null; }
   document.getElementById("callVideo").srcObject=null;
