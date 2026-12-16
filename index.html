@@ -84,12 +84,22 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .quick-btn{flex:1;padding:11px 4px;background:#202c33;color:#fff;border:0;border-radius:10px;font-size:13px}
 .fab-contacts{position:fixed;bottom:22px;right:22px;width:62px;height:62px;border-radius:18px;background:#25d366;color:#fff;border:0;font-size:32px;box-shadow:0 8px 20px rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .fab-contacts:active{transform:scale(0.95)}
+.set-row{display:flex;align-items:center;gap:16px;padding:18px 4px;border-bottom:1px solid #1f2c34;cursor:pointer}
+.set-row:active{background:#202c33}
+.set-icon{font-size:26px;width:36px;text-align:center;color:#8696a0;flex-shrink:0}
+.set-title{font-size:19px;color:#e9edef}
+.set-sub{font-size:14px;color:#8696a0;margin-top:3px;line-height:1.4}
+.set-detail{display:none;background:#202c33;padding:16px;border-radius:12px;margin:10px 0 16px}
+.set-detail button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:10px;font-size:16px}
+.set-detail input{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
+.set-detail select{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
+.profile-card{display:flex;align-items:center;gap:14px;padding:8px 4px 18px;border-bottom:1px solid #1f2c34;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v28 - Editable Profile 📲⭐</p>
+<p>Jimchat v29 - Organised Settings 📲⭐</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
 <p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
@@ -214,45 +224,66 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div id="callsList"></div>
 </div>
 <div id="settings" class="page">
-<b>⚙️ Settings - My Account 🌍</b>
-<div style="background:#202c33;padding:14px;border-radius:12px;margin:10px 0;text-align:left">
-<b>✏️ Edit My Profile - Tap to Change</b><br><br>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><button onclick="tab('chats')" style="background:none;border:0;color:#fff;font-size:24px">←</button><b style="font-size:22px">Settings</b><span style="margin-left:auto;font-size:22px">🔍</span><span style="font-size:22px">▦</span><span style="font-size:22px">✏️</span></div>
+<div class="profile-card" onclick="toggleSet('editProfile')">
+<div class="avatar" id="profileBig" style="width:56px;height:56px;font-size:24px">J</div>
+<div style="flex:1"><div style="font-size:20px" id="setName2">Jimmy</div><div style="font-size:14px;color:#8696a0;margin-top:2px">Tap to change name, phone, picture</div></div>
+<span style="font-size:22px;color:#8696a0">›</span>
+</div>
+<div id="editProfile" class="set-detail">
+<b>✏️ Edit My Profile</b><br><br>
 <label style="font-size:13px;color:#aaa">Your Name</label>
-<input id="editName" placeholder="Your Name" style="width:100%;padding:12px;border-radius:10px;border:0;margin:4px 0 8px">
+<input id="editName" placeholder="Your Name">
 <label style="font-size:13px;color:#aaa">Your Phone Number</label>
-<input id="editPhone" placeholder="e.g 771234567" inputmode="numeric" style="width:100%;padding:12px;border-radius:10px;border:0;margin:4px 0 8px">
+<input id="editPhone" placeholder="e.g 771234567" inputmode="numeric">
 <label style="font-size:13px;color:#aaa">Your Profile Picture</label>
-<input type="file" id="editPic" accept="image/*" onchange="changeProfilePic(this)" style="width:100%;margin:4px 0 8px">
-<button onclick="saveProfile()" style="width:100%;padding:13px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:bold">💾 SAVE PROFILE</button>
-<p style="font-size:12px;color:#aaa;margin:6px 0 0">Name + Phone + Pic will change everywhere in Jimchat</p>
+<input type="file" id="editPic" accept="image/*" onchange="changeProfilePic(this)">
+<button onclick="saveProfile()" style="background:#25d366;color:#fff;font-weight:bold">💾 SAVE PROFILE</button>
+<p style="font-size:12px;color:#aaa">Name + Phone + Pic will change everywhere</p>
+<div style="text-align:center;margin-top:10px"><input type="file" id="profileInput" accept="image/*" onchange="changeProfilePic(this)"><button onclick="removeProfilePic()" style="background:#333;color:#fff">Remove Photo</button></div>
 </div>
-<div style="text-align:center">
-<div class="profile-big" id="profileBig">J</div>
-<p style="font-size:13px">🖼️ My Profile Picture</p>
-<input type="file" id="profileInput" accept="image/*" onchange="changeProfilePic(this)" style="width:100%">
-<button class="send" style="background:#333;padding:10px;border-radius:10px;margin-top:6px" onclick="removeProfilePic()">Remove Photo</button>
-</div>
+<div class="set-row" onclick="toggleSet('sub')"><div class="set-icon">⭐</div><div><div class="set-title">Subscriptions</div><div class="set-sub">Explore premium benefits</div></div></div>
+<div id="sub" class="set-detail"><b>⭐ Subscriptions</b><p>Jimchat is FREE! No premium needed. All features unlocked.</p></div>
+<div class="set-row" onclick="toggleSet('linked')"><div class="set-icon">🔗</div><div><div class="set-title">Linked devices</div><div class="set-sub">Use Jimchat on other devices</div></div></div>
+<div id="linked" class="set-detail"><b>🔗 Linked devices</b><p>Your Jimchat is linked to:<br>• This Phone - <span id="linkedPhone"></span><br>• Code: <span id="linkedCode"></span></p><p>To link another phone, login with same Verification Code on that phone.</p></div>
+<div class="set-row" onclick="toggleSet('account')"><div class="set-icon">🔑</div><div><div class="set-title">Account</div><div class="set-sub">Security notifications, change number</div></div></div>
+<div id="account" class="set-detail">
+<b>🔑 Account</b><br><br>
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
-<p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone (International): <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
-<div style="background:#202c33;padding:12px;border-radius:12px">
-<b>🔔 Ringtone</b><br>
-<label><input type="checkbox" id="ringtoneOn" checked onchange="saveRingtonePref()"> Ringtone ON</label><br>
-<label>Ringtone: <select id="ringtoneSelect" onchange="saveRingtonePref()" style="padding:8px;border-radius:8px;margin:6px 0"><option value="tuutuu">TUU-TUU - Classic Phone</option><option value="beep">Beep Beep</option><option value="melody">Melody</option><option value="custom">🎵 My Gallery Ringtone</option></select></label><br>
+<p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone: <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
+<input id="newName" placeholder="Change name...">
+<button onclick="changeName()" style="background:#25d366;color:#fff">Save New Name</button>
+<button onclick="switchAccount()" style="background:#0088cc;color:#fff">🔄 Switch / Add Another Account</button>
+<button onclick="logout()" style="background:#111;color:#fff">Logout</button>
+<button onclick="deleteCurrentAccount()" style="background:#a00;color:#fff">🗑️ Delete This Account Permanently</button>
+</div>
+<div class="set-row" onclick="toggleSet('privacy')"><div class="set-icon">🔒</div><div><div class="set-title">Privacy</div><div class="set-sub">Blocked accounts, disappearing messages</div></div></div>
+<div id="privacy" class="set-detail"><b>🔒 Privacy</b><p>• View Once messages disappear after viewing<br>• Delete for Everyone removes a message<br>• Blocked: Use Delete Chat to block a person</p><button onclick="clearChats()" style="background:#333;color:#fff">Clear All Chats</button></div>
+<div class="set-row" onclick="toggleSet('lists')"><div class="set-icon">👥</div><div><div class="set-title">Lists</div><div class="set-sub">Manage people and groups</div></div></div>
+<div id="lists" class="set-detail"><b>👥 Lists</b><p>Manage your contacts and groups.</p><button onclick="tab('contacts')" style="background:#25d366;color:#fff">📞 Open Contacts</button><button onclick="menuNewGroup()" style="background:#0088cc;color:#fff">👥 New Group</button><button onclick="menuNewCommunity()" style="background:#333;color:#fff">👥 New Community</button></div>
+<div class="set-row" onclick="toggleSet('chatsSet')"><div class="set-icon">💬</div><div><div class="set-title">Chats</div><div class="set-sub">Chat history, backup</div></div></div>
+<div id="chatsSet" class="set-detail"><b>💬 Chats</b><p>Your chats are saved on this phone + Firebase.</p><button onclick="clearChats()" style="background:#333;color:#fff">🧹 Clear All Chats</button><button onclick="menuStarred()" style="background:#25d366;color:#fff">⭐ Starred Messages</button><button onclick="menuReadAll()" style="background:#0088cc;color:#fff">✅ Read All</button></div>
+<div class="set-row" onclick="toggleSet('appearance')"><div class="set-icon">🎨</div><div><div class="set-title">Appearance</div><div class="set-sub">Chat theme, app icon, app theme</div></div></div>
+<div id="appearance" class="set-detail"><b>🎨 Appearance</b><p>Theme: Dark Green - WhatsApp style<br>App Icon: Jimchat Green</p><button onclick="installApp()" style="background:#00a884;color:#fff">📲 INSTALL AS APP - Hide URL Bar</button></div>
+<div class="set-row" onclick="toggleSet('broadcasts')"><div class="set-icon">📣</div><div><div class="set-title">Broadcasts</div><div class="set-sub">Manage lists and send broadcasts</div></div></div>
+<div id="broadcasts" class="set-detail"><b>📣 Broadcasts</b><p>Send one message to ALL contacts at once.</p><button onclick="menuBroadcast()" style="background:#25d366;color:#fff">📣 Send Broadcast</button></div>
+<div class="set-row" onclick="toggleSet('notif')"><div class="set-icon">🔔</div><div><div class="set-title">Notifications</div><div class="set-sub">Ringtone, sound, vibration</div></div></div>
+<div id="notif" class="set-detail">
+<b>🔔 Ringtone</b><br><br>
+<label><input type="checkbox" id="ringtoneOn" checked onchange="saveRingtonePref()" style="width:auto"> Ringtone ON</label><br>
+<label>Ringtone: <select id="ringtoneSelect" onchange="saveRingtonePref()"><option value="tuutuu">TUU-TUU - Classic Phone</option><option value="beep">Beep Beep</option><option value="melody">Melody</option><option value="custom">🎵 My Gallery Ringtone</option></select></label><br>
 <p style="font-size:13px;color:#aaa">🎵 Pick from Gallery / Music:</p>
-<input type="file" id="ringtoneInput" accept="audio/*" onchange="uploadRingtone(this)" style="width:100%">
+<input type="file" id="ringtoneInput" accept="audio/*" onchange="uploadRingtone(this)">
 <p id="ringtoneName" style="font-size:13px;color:#25d366"></p>
 <audio id="ringAudio" loop></audio>
-<button class="send" style="background:#00a884;padding:10px;border-radius:10px" onclick="testRingtone()">▶️ Test Ringtone - Hear TUU-TUU</button>
-<button class="send" style="background:#333;padding:10px;border-radius:10px;margin-top:6px" onclick="stopRingtone()">⏹️ Stop Test</button>
-<button class="send" style="background:#a00;padding:10px;border-radius:10px;margin-top:6px" onclick="removeCustomRingtone()">Remove Gallery Ringtone</button>
-</div><br>
-<button class="send" style="background:#00a884;padding:12px;border-radius:10px" onclick="allowCamera()">📷 Test My Camera Here</button><br><br>
-<input id="newName" placeholder="Change name..." style="width:100%;padding:12px;border-radius:10px;border:0">
-<button class="send" style="padding:12px;border-radius:10px" onclick="changeName()">Save New Name</button><br><br>
-<button class="send" style="background:#0088cc;padding:12px;border-radius:10px" onclick="switchAccount()">🔄 Switch / Add Another Account</button><br><br>
-<button class="send" style="background:#333;padding:12px;border-radius:10px" onclick="clearChats()">Clear All Chats</button><br><br>
-<button class="send" style="background:#a00;padding:12px;border-radius:10px" onclick="deleteCurrentAccount()">🗑️ Delete This Account Permanently</button><br><br>
-<button class="send" style="background:#111;padding:12px;border-radius:10px" onclick="logout()">Logout</button>
+<button onclick="testRingtone()" style="background:#00a884;color:#fff">▶️ Test Ringtone - Hear TUU-TUU</button>
+<button onclick="stopRingtone()" style="background:#333;color:#fff">⏹️ Stop Test</button>
+<button onclick="removeCustomRingtone()" style="background:#a00;color:#fff">Remove Gallery Ringtone</button>
+</div>
+<div class="set-row" onclick="toggleSet('callsSet')"><div class="set-icon">📞</div><div><div class="set-title">Calls</div><div class="set-sub">Camera, microphone, test call</div></div></div>
+<div id="callsSet" class="set-detail"><b>📞 Calls</b><p id="camPermStatus">Camera status: Checking...</p><button onclick="allowCamera()" style="background:#00a884;color:#fff">📷 Allow Camera + Mic</button><button onclick="checkCamPerm()" style="background:#333;color:#fff">🔄 Check Camera Permission Again</button><button onclick="simulateIncoming()" style="background:#ff9800;color:#fff">📲 TEST - Simulate Incoming Call</button></div>
+<div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat, version</div></div></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v29 - Organised Settings<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
 </div>
 </div>
 <button class="fab-contacts" onclick="tab('contacts')" title="Contacts">💬+</button>
@@ -312,6 +343,7 @@ var callStream=null,callTimerInt=null,callSecs=0,isMuted=false,isCamOff=false,is
 var currentFacing="user",currentIsVideo=false,currentCallName="";
 var ringCtx=null,ringTimer=null,soundEnabled=false,connectTimer=null;
 var pendingLoginPic="";
+function toggleSet(id){var el=document.getElementById(id);if(!el)return;var isOpen=el.style.display==="block";document.querySelectorAll(".set-detail").forEach(function(d){d.style.display="none";});el.style.display=isOpen?"none":"block";}
 function norm(s){return (s||"").toLowerCase().trim().replace(/\s+/g,"");}
 function normPhone(p){return (p||"").replace(/\D/g,"");}
 function getMyPhone(){return normPhone(myAccount?myAccount.phone:"");}
@@ -354,7 +386,7 @@ function listenFirebaseChat(otherName){if(!fbDB)return;if(fbListener){try{fbList
 function sendToFirebase(otherName,obj){if(!fbDB)return null;var ref;if(currentIsGroup){var gName=otherName.replace("👥 ","");ref=fbDB.ref("jimchat_v22/groups/"+getGroupKey(gName)+"/messages").push();}else{ref=fbDB.ref("jimchat_v22/direct/"+getChatKey(otherName)+"/messages").push();}ref.set({text:obj.text||"",from:getMyName(),fromPhone:getMyPhone(),time:Date.now()});return ref.key;}
 function enableSound(){soundEnabled=true;try{ringCtx=new (window.AudioContext||window.webkitAudioContext)();if(ringCtx.state==="suspended")ringCtx.resume();var o=ringCtx.createOscillator();var g=ringCtx.createGain();o.type="sine";o.frequency.value=440;g.gain.value=0.2;o.connect(g);g.connect(ringCtx.destination);o.start();o.stop(ringCtx.currentTime+0.3);ringCtx.close();ringCtx=null;}catch(e){}document.getElementById("soundStatus").innerText="Sound: ✅ ENABLED!";document.getElementById("soundStatus").style.color="#25d366";alert("Sound Enabled! ✅");}
 function hideUnblock(){document.getElementById("unblockBox").style.display="none";checkCamPerm();}
-function checkCamPerm(){if(!navigator.permissions||!navigator.permissions.query)return;navigator.permissions.query({name:"camera"}).then(function(r){var s=r.state;var el=document.getElementById("camPermStatus");if(s==="granted"){el.innerText="Camera status: ✅ ALLOWED!";el.style.color="#25d366";document.getElementById("unblockBox").style.display="none";}else if(s==="denied"){el.innerText="Camera status: 🚫 BLOCKED by Chrome";el.style.color="#ff2d55";document.getElementById("unblockBox").style.display="block";}else{el.innerText="Camera status: ❓ Not asked yet - Tap Allow Camera";el.style.color="#ff9800";}}).catch(function(){});}
+function checkCamPerm(){if(!navigator.permissions||!navigator.permissions.query)return;navigator.permissions.query({name:"camera"}).then(function(r){var s=r.state;var el=document.getElementById("camPermStatus");if(!el)return;if(s==="granted"){el.innerText="Camera status: ✅ ALLOWED!";el.style.color="#25d366";document.getElementById("unblockBox").style.display="none";}else if(s==="denied"){el.innerText="Camera status: 🚫 BLOCKED by Chrome";el.style.color="#ff2d55";document.getElementById("unblockBox").style.display="block";}else{el.innerText="Camera status: ❓ Not asked yet - Tap Allow Camera";el.style.color="#ff9800";}}).catch(function(){});}
 function allowCamera(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Camera not supported - Open in Chrome");return;}navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop();});alert("✅ Camera + Mic Allowed!");checkCamPerm();}).catch(function(){document.getElementById("unblockBox").style.display="block";alert("❌ Camera Blocked! Tap 🔒 lock → Camera → Allow");});}
 function retryCamera(){document.getElementById("retryCamBtn").style.display="none";startCallStream(currentIsVideo);}
 function getAllAccounts(){try{return JSON.parse(localStorage.getItem("jim_accounts")||"[]");}catch(e){return[];}}
@@ -377,7 +409,7 @@ function restoreAccount(){var n=document.getElementById("rName").value.trim();va
 function deleteAccountByCode(){var c=document.getElementById("dCode").value.trim().toUpperCase();if(!c){alert("Enter Verification Code to delete");return;}deleteAccountByCodeDirect(c);document.getElementById("dCode").value="";}
 function deleteCurrentAccount(){if(!myAccount)return;if(!confirm("DELETE THIS ACCOUNT PERMANENTLY?\n\n"+myAccount.name+" - "+myAccount.code))return;var code=myAccount.code;var list=getAllAccounts().filter(function(x){return x.code!==code;});saveAllAccounts(list);localStorage.removeItem("jim_account");localStorage.removeItem("jim_chats_v9");myAccount=null;location.reload();}
 function switchAccount(){document.getElementById("app").style.display="none";document.getElementById("login").style.display="block";renderSavedAccounts();}
-function updateProfileUI(){if(!myAccount)return;var pic=myAccount.profilePic||"";document.getElementById("topPicWrap").innerHTML=pic?"<img src='"+pic+"'>":"";var big=document.getElementById("profileBig");if(pic){big.innerHTML="<img src='"+pic+"' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";}else{big.innerText=myAccount.name.charAt(0).toUpperCase();}if(document.getElementById("ringtoneSelect"))document.getElementById("ringtoneSelect").value=myAccount.ringtone||"tuutuu";if(document.getElementById("ringtoneOn"))document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;if(document.getElementById("ringtoneName"))document.getElementById("ringtoneName").innerText=myAccount.customRingtoneName?"🎵 Gallery: "+myAccount.customRingtoneName:"";if(document.getElementById("editName"))document.getElementById("editName").value=myAccount.name||"";if(document.getElementById("editPhone"))document.getElementById("editPhone").value=myAccount.rawPhone||(myAccount.phone||"").replace(/^\+256/,"").replace(/^\+/,"");}
+function updateProfileUI(){if(!myAccount)return;var pic=myAccount.profilePic||"";document.getElementById("topPicWrap").innerHTML=pic?"<img src='"+pic+"'>":"";var big=document.getElementById("profileBig");if(pic){big.innerHTML="<img src='"+pic+"' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";}else{big.innerText=myAccount.name.charAt(0).toUpperCase();}if(document.getElementById("ringtoneSelect"))document.getElementById("ringtoneSelect").value=myAccount.ringtone||"tuutuu";if(document.getElementById("ringtoneOn"))document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;if(document.getElementById("ringtoneName"))document.getElementById("ringtoneName").innerText=myAccount.customRingtoneName?"🎵 Gallery: "+myAccount.customRingtoneName:"";if(document.getElementById("editName"))document.getElementById("editName").value=myAccount.name||"";if(document.getElementById("editPhone"))document.getElementById("editPhone").value=myAccount.rawPhone||(myAccount.phone||"").replace(/^\+256/,"").replace(/^\+/,"");if(document.getElementById("setName2"))document.getElementById("setName2").innerText=myAccount.name;if(document.getElementById("linkedPhone"))document.getElementById("linkedPhone").innerText=myAccount.phone;if(document.getElementById("linkedCode"))document.getElementById("linkedCode").innerText=myAccount.code;}
 function saveProfile(){
 var nn=document.getElementById("editName").value.trim();
 var ph=document.getElementById("editPhone").value.trim();
