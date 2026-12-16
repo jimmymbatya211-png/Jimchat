@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 #login{max-width:400px;margin:40px auto;padding:20px;text-align:center}
-#login h1{color:#25d366;font-size:42px;margin:10px}
+#login h1{color:#25d366;font-size:42px}
 #login input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px}
 #login button{width:100%;padding:15px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:18px;font-weight:bold}
 #app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh}
@@ -18,14 +18,13 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 .tabs button.on{color:#25d366;border-bottom:3px solid #25d366}
 .page{padding:15px;display:none}
 .page.on{display:block}
-.chat{background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
+.chat{background:#202c33;padding:12px;border-radius:10px;margin:8px 0}
 .msg{background:#005c4b;padding:10px;border-radius:10px;margin:8px 0;max-width:80%}
 input.msgin{width:75%;padding:12px;border-radius:20px;border:0}
 button.send{padding:12px 16px;border-radius:20px;border:0;background:#25d366;color:#fff}
 </style>
 </head>
 <body>
-
 <div id="login">
 <h1>Jimchat</h1>
 <p>Jimchat v6 - Clean</p>
@@ -36,7 +35,6 @@ button.send{padding:12px 16px;border-radius:20px;border:0;background:#25d366;col
 <button type="button" onclick="join()">Join Jimchat →</button>
 <p id="msg" style="color:#ff8080"></p>
 </div>
-
 <div id="app">
 <div class="top">Jimchat - <span id="myNameShow"></span></div>
 <div class="tabs">
@@ -44,7 +42,6 @@ button.send{padding:12px 16px;border-radius:20px;border:0;background:#25d366;col
 <button id="t2" onclick="tab('status')">Status</button>
 <button id="t3" onclick="tab('calls')">Calls</button>
 </div>
-
 <div id="chats" class="page on">
 <div class="chat" onclick="openChat()"><b>Jimmy</b><br><small>Tap to chat</small></div>
 <div id="chatBox"></div>
@@ -53,57 +50,40 @@ button.send{padding:12px 16px;border-radius:20px;border:0;background:#25d366;col
 <button class="send" onclick="sendMsg()">Send</button>
 </div>
 </div>
-
 <div id="status" class="page">
 <div class="chat"><b>My Status</b><br><small>Tap to add status</small></div>
 <input id="st" placeholder="Write status...">
 <button class="send" onclick="addStatus()">Post</button>
 <div id="statusList"></div>
 </div>
-
 <div id="calls" class="page">
 <div class="chat"><b>Jimmy</b><br><small>Voice / Video coming soon</small></div>
 </div>
-
 <p style="text-align:center"><button onclick="logout()" style="padding:10px;background:#333;color:#fff;border:0;border-radius:8px">Logout</button></p>
 </div>
-
 <script>
 function join(){
-  var n = document.getElementById("name").value.trim();
-  var pin = document.getElementById("pin").value.trim();
-  if(!n){ document.getElementById("msg").innerText = "Enter your Name"; return; }
-  if(!pin){ document.getElementById("msg").innerText = "Enter PIN"; return; }
-  localStorage.setItem("jim_name", n);
-  document.getElementById("login").style.display = "none";
-  document.getElementById("app").style.display = "block";
-  document.getElementById("myNameShow").innerText = n;
-  alert("Welcome " + n + "!");
+var n=document.getElementById("name").value.trim();
+var pin=document.getElementById("pin").value.trim();
+if(!n){document.getElementById("msg").innerText="Enter your Name";return;}
+if(!pin){document.getElementById("msg").innerText="Enter PIN";return;}
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("myNameShow").innerText=n;
+alert("Welcome "+n+"!");
 }
 function tab(id){
-  document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("on"); });
-  document.querySelectorAll(".tabs button").forEach(function(b){ b.classList.remove("on"); });
-  document.getElementById(id).classList.add("on");
-  if(id=="chats") document.getElementById("t1").classList.add("on");
-  if(id=="status") document.getElementById("t2").classList.add("on");
-  if(id=="calls") document.getElementById("t3").classList.add("on");
+document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on");});
+document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("on");});
+document.getElementById(id).classList.add("on");
+if(id=="chats")document.getElementById("t1").classList.add("on");
+if(id=="status")document.getElementById("t2").classList.add("on");
+if(id=="calls")document.getElementById("t3").classList.add("on");
 }
-function openChat(){
-  document.getElementById("chatBox").innerHTML = "<div class='msg'>Hi! Welcome to Jimchat 👋</div>";
-}
-function sendMsg(){
-  var t = document.getElementById("txt").value;
-  if(!t) return;
-  document.getElementById("chatBox").innerHTML += "<div class='msg'>"+t+"</div>";
-  document.getElementById("txt").value = "";
-}
-function addStatus(){
-  var s = document.getElementById("st").value;
-  if(!s) return;
-  document.getElementById("statusList").innerHTML += "<div class='chat'>"+s+"</div>";
-  document.getElementById("st").value = "";
-}
-function logout(){ localStorage.removeItem("jim_name"); location.reload(); }
+function openChat(){document.getElementById("chatBox").innerHTML="<div class='msg'>Hi! Welcome to Jimchat</div>";}
+function sendMsg(){var t=document.getElementById("txt").value;if(!t)return;document.getElementById("chatBox").innerHTML+="<div class='msg'>"+t+"</div>";document.getElementById("txt").value="";}
+function addStatus(){var s=document.getElementById("st").value;if(!s)return;document.getElementById("statusList").innerHTML+="<div class='chat'>"+s+"</div>";document.getElementById("st").value="";}
+function logout(){location.reload();}
 </script>
 </body>
 </html>
