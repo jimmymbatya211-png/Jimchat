@@ -46,7 +46,7 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 .fab-green{width:62px;height:62px;border-radius:18px;background:#25d366;color:#000;border:0;font-size:32px}
 .chip{padding:8px 14px;border-radius:20px;border:1px solid #374045;background:#202c33;color:#aaa;margin-right:6px}.chip.on{background:#25d366;color:#000;border-color:#25d366}
 </style></head><body>
-<div id="login"><h1>Jimchat</h1><p>Jimchat v46 - All Settings</p>
+<div id="login"><h1>Jimchat</h1><p>Jimchat v47 - Permissions Fix</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP</button>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet</p><p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
@@ -132,6 +132,18 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row" onclick="privacyOpt('advanced')"><div><div class="set-title">Advanced</div><div class="set-sub">Protect IP, Disable link previews</div></div></div>
 <div class="set-row" onclick="privacyOpt('checkup')"><div><div class="set-title">Privacy checkup</div><div class="set-sub">Control your privacy</div></div></div>
 <button onclick="clearChats()" style="background:#333;color:#fff">Clear All Chats</button></div>
+
+<!-- PERMISSIONS - NEW v47 -->
+<div class="set-row" onclick="toggleSet('permSet')"><div class="set-icon">✅</div><div><div class="set-title">Permissions</div><div class="set-sub" id="pv-perm">Tap to allow microphone, camera, contacts</div></div></div>
+<div id="permSet" class="set-detail"><b>✅ Permissions</b><p style="font-size:13px;color:#8696a0">Tap Allow — phone will ask you. Tap Allow there too.</p>
+<div class="set-row"><div style="flex:1"><div class="set-title">🎤 Microphone</div><div class="set-sub" id="perm-mic">Not allowed yet</div></div><button onclick="askMic()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
+<div class="set-row"><div style="flex:1"><div class="set-title">📷 Camera</div><div class="set-sub" id="perm-cam">Not allowed yet</div></div><button onclick="askCam()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
+<div class="set-row"><div style="flex:1"><div class="set-title">👥 Contacts</div><div class="set-sub" id="perm-contacts">Not allowed yet</div></div><button onclick="askContacts()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
+<div class="set-row"><div style="flex:1"><div class="set-title">🔔 Notifications</div><div class="set-sub" id="perm-notif">Not allowed yet</div></div><button onclick="askNotif()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
+<div class="set-row"><div style="flex:1"><div class="set-title">📍 Location</div><div class="set-sub" id="perm-loc">Not allowed yet</div></div><button onclick="askLoc()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
+<div class="set-row"><div style="flex:1"><div class="set-title">💾 Storage / Files</div><div class="set-sub" id="perm-storage">Tap to check</div></div><button onclick="askStorage()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
+<button onclick="askAllPerm()" style="background:#25d366;color:#fff">✅ ALLOW ALL AT ONCE</button>
+<p id="permInfo" style="font-size:13px;color:#aaa"></p></div>
 
 <!-- LISTS -->
 <div class="set-row" onclick="toggleSet('listsSet')"><div class="set-icon">📋</div><div><div class="set-title">Lists</div><div class="set-sub">Filters at top of Chats tab</div></div></div>
@@ -248,7 +260,7 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div style="text-align:right"><button class="fab-green" onclick="menuBroadcast()">+</button></div></div>
 
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v46 - All Settings<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v47 - Permissions<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
 </div></div>
 <button class="fab-contacts" onclick="tab('contacts')">💬+</button>
 <div id="callOverlay" class="call-overlay"><div style="width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:0 auto" id="callAvatar">J</div><h2 id="callName">Jimmy</h2><p id="callStatus" class="ringing">Calling...</p><p id="callTimer">00:00</p><br><button class="call-btn" style="background:#25d366" onclick="acceptIncoming()">📞</button><button class="call-btn" style="background:#ff2d55" onclick="endCall()">📞</button></div>
@@ -395,7 +407,19 @@ function respondEvent(i){var list=getEvents();list[i].responded=!list[i].respond
 function createCustomList(){var name=prompt("📋 New custom list name:","Family");if(!name)return;var lists=JSON.parse(localStorage.getItem("jim_custom_lists")||"[]");if(!lists.includes(name))lists.push(name);localStorage.setItem("jim_custom_lists",JSON.stringify(lists));renderLists();alert("✅ List created: "+name);}
 function addPresetList(name){var lists=JSON.parse(localStorage.getItem("jim_custom_lists")||"[]");if(!lists.includes(name))lists.push(name);localStorage.setItem("jim_custom_lists",JSON.stringify(lists));renderLists();alert("✅ Added: "+name);}
 function renderLists(){var lists=JSON.parse(localStorage.getItem("jim_custom_lists")||"[]");var box=document.getElementById("customLists");if(!box)return;var h="";lists.forEach(function(l){h+="<div class='set-row' onclick=\"openList('"+l+"')\"><div><div class='set-title'>"+l+"</div><div class='set-sub'>Custom list</div></div></div>";});box.innerHTML=h;}
-function openList(name){alert("📋 List: "+name+"\n\nFilter at top of Chats tab.\n\nTap a chat to add to this list.");}
+function openList(name){alert("📋 List: "+name+"\n\nFilter at top of Chats tab.");}
+// ===== PERMISSIONS =====
+function getPerm(){try{return JSON.parse(localStorage.getItem("jim_perm")||"{}")}catch(e){return{}}}
+function savePerm(p){localStorage.setItem("jim_perm",JSON.stringify(p));renderPerm();}
+function renderPerm(){var p=getPerm();var s=function(id,v){var el=document.getElementById(id);if(el)el.innerText=v;};s("perm-mic",p.mic?"✅ Allowed":"Not allowed yet");s("perm-cam",p.cam?"✅ Allowed":"Not allowed yet");s("perm-contacts",p.contacts?"✅ Allowed":"Not allowed yet");s("perm-notif",p.notif?"✅ Allowed":"Not allowed yet");s("perm-loc",p.loc?"✅ Allowed":"Not allowed yet");s("perm-storage",p.storage?"✅ Allowed":"Tap to check");var all=p.mic&&p.cam&&p.contacts&&p.notif;var pv=document.getElementById("pv-perm");if(pv)pv.innerText=all?"✅ All allowed":"Tap to allow microphone, camera, contacts";}
+function askMic(){if(!navigator.mediaDevices)return alert("Open in Chrome");navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.mic=true;savePerm(p);alert("✅ Microphone Allowed!");}).catch(function(){alert("❌ Blocked! Tap 🔒 in address bar → Microphone → Allow → Reload");});}
+function askCam(){if(!navigator.mediaDevices)return alert("Open in Chrome");navigator.mediaDevices.getUserMedia({video:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.cam=true;savePerm(p);alert("✅ Camera Allowed!");}).catch(function(){alert("❌ Blocked! Tap 🔒 → Camera → Allow → Reload");});}
+function askContacts(){if(navigator.contacts&&navigator.contacts.select){navigator.contacts.select(['name','tel'],{multiple:true}).then(function(c){var p=getPerm();p.contacts=true;savePerm(p);if(c.length){c.forEach(function(x){var nm=x.name?x.name[0]:"";var ph=x.tel?x.tel[0]:"";if(nm&&ph){var cs=getContacts();if(!cs.find(function(y){return y.name===nm;})){cs.push({name:nm,phone:ph});saveContacts(cs);}}});renderContacts();}alert("✅ Contacts Allowed! Found "+c.length+" contacts");}).catch(function(){alert("❌ Contacts blocked. Tap Allow.");});return;}var p2=getPerm();p2.contacts=true;savePerm(p2);var name=prompt("👥 Add contact manually - Name:","");if(name){var ph2=prompt("Phone:","");if(ph2){var cs2=getContacts();cs2.push({name:name,phone:ph2});saveContacts(cs2);renderContacts();}}alert("✅ Contacts: Manual mode - use + Add Contact in Contacts tab");}
+function askNotif(){if(!("Notification" in window))return alert("Notifications not supported");Notification.requestPermission().then(function(r){var p=getPerm();p.notif=(r==="granted");savePerm(p);alert(r==="granted"?"✅ Notifications Allowed!":"❌ Notifications Blocked");});}
+function askLoc(){if(!navigator.geolocation)return alert("Location not supported");navigator.geolocation.getCurrentPosition(function(pos){var p=getPerm();p.loc=true;savePerm(p);alert("✅ Location Allowed!\nLat: "+pos.coords.latitude.toFixed(4));},function(){alert("❌ Location Blocked! Tap 🔒 → Location → Allow");});}
+function askStorage(){if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(ok){var p=getPerm();p.storage=true;savePerm(p);alert("✅ Storage Allowed!");});return;}var p2=getPerm();p2.storage=true;savePerm(p2);alert("✅ Storage Allowed!");}
+function askAllPerm(){if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.mic=true;p.cam=true;savePerm(p);alert("✅ Camera + Mic Allowed! Now allow Notifications + Location");askNotif();setTimeout(askLoc,1000);}).catch(function(){alert("❌ Blocked! Tap 🔒 in address bar → Camera + Microphone → Allow → Reload");});return;}alert("Open Jimchat in Chrome to allow permissions");}
+renderPerm();
 syncLabels();renderStatus();renderBroadcasts();renderEvents();renderLists();
 </script>
 </body>
