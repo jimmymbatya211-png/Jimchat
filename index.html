@@ -42,9 +42,9 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .chat-head button{background:none;border:0;color:#fff;font-size:20px}
 .chat-head .icons{margin-left:auto;font-size:20px}
 .chat-head .icons span{cursor:pointer;padding:0 4px}
-.call-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;text-align:center;padding:20px}
-.call-overlay video{width:100%;max-width:400px;border-radius:15px;background:#222;max-height:55vh;object-fit:cover}
-.call-overlay .bigavatar{width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:40px auto 10px;overflow:hidden}
+.call-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;overflow:hidden}
+.call-overlay video{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0}
+.call-overlay .bigavatar{width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:80px auto 10px;overflow:hidden;position:relative;z-index:2}
 .call-overlay .bigavatar img{width:100%;height:100%;object-fit:cover}
 .call-btn{width:60px;height:60px;border-radius:50%;border:0;font-size:24px;margin:8px}
 .del-menu{display:none;position:fixed;left:20px;right:20px;bottom:20px;background:#202c33;padding:15px;border-radius:15px;z-index:1000}
@@ -59,12 +59,21 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .ringing{animation:blink 1s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
 .incoming{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#111b21;z-index:1001;text-align:center;padding:30px}
+/* WHATSAPP VIDEO LAYOUT */
+.call-top{position:absolute;top:10px;left:0;right:0;text-align:center;z-index:3;text-shadow:0 2px 8px #000}
+.call-side{position:absolute;top:90px;right:12px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.call-side button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,0.6);color:#fff;font-size:22px}
+.call-bottom{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);border-radius:40px;padding:8px 10px;display:flex;gap:8px;align-items:center;z-index:3}
+.call-bottom button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,0.15);color:#fff;font-size:22px}
+.call-bottom button.active{background:#fff;color:#000}
+.call-bottom button.end{background:#ff2d55 !important;color:#fff !important}
+.call-bottom button.muted{background:#fff;color:#000}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v17 - Ringing → Connected 🔔✅</p>
+<p>Jimchat v18 - WhatsApp Video Layout 📹</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
 <div id="savedAccounts"></div>
@@ -212,34 +221,41 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 </div>
 
-<!-- OUTGOING CALL -->
+<!-- WHATSAPP STYLE VIDEO CALL -->
 <div id="callOverlay" class="call-overlay">
-<div class="bigavatar" id="callAvatar">J</div>
-<h2 id="callName">Jimmy</h2>
-<p id="callStatus" class="ringing" style="color:#ff9800;font-size:20px;font-weight:bold">📞 RINGING...</p>
-<p id="callTimer" style="font-size:22px">00:00</p>
 <video id="callVideo" autoplay playsinline muted></video>
-<p id="camLabel" style="font-size:13px;color:#aaa">Camera: Front</p>
-<div style="margin-top:20px">
-<button class="call-btn" style="background:#333" onclick="toggleMute()" id="muteBtn">🔇</button>
-<button class="call-btn" style="background:#333" onclick="toggleCam()" id="camBtn">📷</button>
-<button class="call-btn" style="background:#0088cc" onclick="switchCamera()" id="flipBtn">🔄</button>
-<button class="call-btn" style="background:#e53935" onclick="endCall()">📞</button>
+<div class="call-top">
+<div class="bigavatar" id="callAvatar" style="margin:20px auto 5px">J</div>
+<h2 id="callName" style="margin:5px">Jimmy</h2>
+<p id="callStatus" class="ringing" style="color:#fff;font-size:18px;margin:2px">Calling...</p>
+<p id="callTimer" style="font-size:18px;margin:2px">00:00</p>
+<p id="camLabel" style="font-size:13px;color:#ddd">Camera: Front</p>
 </div>
-<p style="font-size:12px;color:#aaa">🔔 TUU-TUU Ringing... then CONNECTED</p>
+<div class="call-side" id="callSide">
+<button onclick="addPersonToCall()" title="Add Person">👤+</button>
+<button onclick="switchCamera()" id="flipBtn" title="Flip Camera">🔄</button>
+<button onclick="toggleFlash()" id="flashBtn" title="Flash">🔦</button>
+</div>
+<div class="call-bottom">
+<button onclick="showCallMore()" title="More">⋯</button>
+<button onclick="toggleSpeaker()" id="speakerBtn" title="Speaker">🔊</button>
+<button onclick="toggleCam()" id="camBtn" title="Video">📹</button>
+<button onclick="toggleMute()" id="muteBtn" title="Mute">🎤</button>
+<button class="end" onclick="endCall()" title="End">📞</button>
+</div>
 </div>
 
-<!-- INCOMING CALL -->
+<!-- INCOMING CALL - RED REJECT / GREEN RECEIVE -->
 <div id="incomingOverlay" class="incoming">
-<div class="bigavatar" id="incAvatar" style="width:130px;height:130px;font-size:60px">J</div>
+<div class="bigavatar" id="incAvatar" style="width:130px;height:130px;font-size:60px;margin:60px auto 10px">J</div>
 <h2 id="incName">Jimmy is calling...</h2>
 <p class="ringing" style="color:#ff9800;font-size:22px;font-weight:bold">🔔 INCOMING CALL - TUU-TUU...</p>
 <p style="color:#aaa">Video Call</p>
-<div style="margin-top:40px">
-<button class="call-btn" style="background:#e53935;width:70px;height:70px" onclick="declineIncoming()">📞</button>
-<button class="call-btn" style="background:#25d366;width:70px;height:70px" onclick="acceptIncoming()">📞</button>
+<div style="margin-top:50px;display:flex;justify-content:center;gap:60px">
+<div style="text-align:center"><button class="call-btn" style="background:#ff2d55;width:72px;height:72px;font-size:28px" onclick="declineIncoming()">📞</button><br><small style="color:#ff2d55">Reject</small></div>
+<div style="text-align:center"><button class="call-btn" style="background:#25d366;width:72px;height:72px;font-size:28px" onclick="acceptIncoming()">📞</button><br><small style="color:#25d366">Receive</small></div>
 </div>
-<p style="font-size:13px;color:#aaa">Red = Decline &nbsp; Green = Accept</p>
+<p style="font-size:13px;color:#aaa;margin-top:20px">🔴 Red = Reject &nbsp; 🟢 Green = Receive</p>
 </div>
 
 <div id="delMenu" class="del-menu">
@@ -253,7 +269,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 var myAccount=null;
 try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e){}
 var currentChat=null, pendingDelete=-1;
-var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false;
+var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false, isSpeakerOn=true, isFlashOn=false;
 var currentFacing="user", currentIsVideo=false, currentCallName="";
 var ringCtx=null, ringTimer=null, soundEnabled=false, connectTimer=null;
 var pendingLoginPic="";
@@ -663,7 +679,6 @@ async function importContacts(){
     saveContacts(all); renderContacts(); renderChatsList(); renderCallsList(); alert("Imported "+picked.length+" contacts!");
   }catch(e){ alert("Import cancelled or blocked. Add manually instead."); }
 }
-// INCOMING CALL SIMULATION
 function simulateIncoming(){
   var name=currentChat || (getContacts()[0] ? getContacts()[0].name : "Jimmy");
   document.getElementById("incName").innerText=name+" is calling...";
@@ -677,7 +692,6 @@ function acceptIncoming(){
   var name=document.getElementById("incName").innerText.replace(" is calling...","");
   currentChat=name;
   openCallScreen(name, true);
-  // Force connected immediately
   setTimeout(function(){
     document.getElementById("callStatus").innerText="✅ CONNECTED • Video";
     document.getElementById("callStatus").style.color="#25d366";
@@ -691,19 +705,50 @@ function declineIncoming(){
 function startCallFromList(name, isVideo){ currentChat=name; if(isVideo) startVideoCall(); else startVoiceCall(); }
 function startVideoCall(){ if(!currentChat){ alert("Open a chat first, then tap 📹"); return; } openCallScreen(currentChat, true); }
 function startVoiceCall(){ if(!currentChat){ alert("Open a chat first, then tap 📞"); return; } openCallScreen(currentChat, false); }
+// VIDEO CALL CONTROLS - WHATSAPP STYLE
+function addPersonToCall(){
+  var n=prompt("Add person to call - Enter name:");
+  if(n){ alert("Added "+n+" to call (group call coming soon)"); }
+}
+function toggleFlash(){
+  isFlashOn=!isFlashOn;
+  var b=document.getElementById("flashBtn");
+  b.style.background=isFlashOn ? "#fff" : "rgba(0,0,0,0.6)";
+  b.style.color=isFlashOn ? "#000" : "#fff";
+  if(callStream){
+    try{
+      var track=callStream.getVideoTracks()[0];
+      if(track && track.applyConstraints){ track.applyConstraints({advanced:[{torch:isFlashOn}]}).catch(function(){}); }
+    }catch(e){}
+  }
+  if(isFlashOn) alert("Flash ON 🔦"); else alert("Flash OFF");
+}
+function toggleSpeaker(){
+  isSpeakerOn=!isSpeakerOn;
+  var b=document.getElementById("speakerBtn");
+  b.classList.toggle("active", isSpeakerOn);
+  var v=document.getElementById("callVideo");
+  if(v){ v.muted=!isSpeakerOn; }
+  alert(isSpeakerOn ? "Speaker ON 🔊" : "Speaker OFF - Earpiece");
+}
+function showCallMore(){
+  alert("More Options:\n\n• Add Person - top right 👤+\n• Flip Camera - top right 🔄\n• Flash - top right 🔦\n• Speaker / Video / Mute - bottom bar");
+}
 function openCallScreen(name, isVideo){
-  currentIsVideo=isVideo; currentCallName=name; currentFacing="user";
+  currentIsVideo=isVideo; currentCallName=name; currentFacing="user"; isMuted=false; isCamOff=false; isSpeakerOn=true; isFlashOn=false;
   document.getElementById("callOverlay").style.display="block";
   document.getElementById("callName").innerText=name;
   var pic=myAccount && myAccount.profilePic ? "<img src='"+myAccount.profilePic+"'>" : name.charAt(0).toUpperCase();
   document.getElementById("callAvatar").innerHTML=pic;
-  document.getElementById("callStatus").innerText="📞 RINGING... TUU-TUU";
-  document.getElementById("callStatus").style.color="#ff9800";
+  document.getElementById("callStatus").innerText=isVideo ? "📞 RINGING... TUU-TUU" : "📞 RINGING... TUU-TUU";
+  document.getElementById("callStatus").style.color="#fff";
   document.getElementById("callStatus").classList.add("ringing");
-  document.getElementById("callVideo").style.display=isVideo ? "block" : "none";
-  document.getElementById("camBtn").style.display=isVideo ? "inline-block" : "none";
-  document.getElementById("flipBtn").style.display=isVideo ? "inline-block" : "none";
+  document.getElementById("callVideo").style.display="block";
+  document.getElementById("callSide").style.display=isVideo ? "flex" : "none";
   document.getElementById("camLabel").innerText="Camera: Front";
+  document.getElementById("muteBtn").innerText="🎤"; document.getElementById("muteBtn").classList.remove("muted");
+  document.getElementById("camBtn").innerText="📹"; document.getElementById("camBtn").classList.remove("active");
+  document.getElementById("speakerBtn").classList.add("active");
   callSecs=0; updateCallTimer();
   playRingtone();
   if(connectTimer) clearTimeout(connectTimer);
@@ -733,7 +778,6 @@ function switchCamera(){
   document.getElementById("camLabel").innerText="Camera: "+(currentFacing==="user" ? "Front" : "Back");
   if(callStream){ callStream.getTracks().forEach(function(t){ t.stop(); }); callStream=null; }
   startCallStream(true);
-  alert("Camera switched to "+(currentFacing==="user" ? "Front 🤳" : "Back 📷"));
 }
 function updateCallTimer(){
   var m=Math.floor(callSecs/60), s=callSecs%60;
@@ -742,12 +786,14 @@ function updateCallTimer(){
 function toggleMute(){
   isMuted=!isMuted;
   if(callStream){ callStream.getAudioTracks().forEach(function(t){ t.enabled=!isMuted; }); }
-  document.getElementById("muteBtn").innerText=isMuted?"🔊":"🔇";
+  var b=document.getElementById("muteBtn");
+  b.innerText=isMuted?"🔇":"🎤"; b.classList.toggle("muted", isMuted);
 }
 function toggleCam(){
   isCamOff=!isCamOff;
   if(callStream){ callStream.getVideoTracks().forEach(function(t){ t.enabled=!isCamOff; }); }
-  document.getElementById("camBtn").innerText=isCamOff?"📷":"🚫📷";
+  var b=document.getElementById("camBtn");
+  b.innerText=isCamOff?"🚫📹":"📹"; b.classList.toggle("active", isCamOff);
 }
 function endCall(){
   stopRingtone();
