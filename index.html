@@ -45,7 +45,10 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .wabar{display:flex;align-items:center;gap:6px;background:#202c33;padding:8px;border-radius:30px;margin-top:10px;position:sticky;bottom:8px}
 .wabar button{width:42px;height:42px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
 .wabar button.green{background:#00a884}
-.wabar input{flex:1;padding:12px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:15px;outline:none}
+.wabar input{flex:1;min-width:0;padding:12px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:15px;outline:none}
+.wabar-top{display:flex;gap:6px;justify-content:flex-start;margin-bottom:6px}
+.wabar-top button{width:46px;height:42px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
+.wabar-top button.green{background:#00a884}
 .emoji-panel{display:none;background:#202c33;padding:10px;border-radius:15px;margin-top:8px;max-height:320px;overflow-y:auto}
 .emoji-panel button{font-size:26px;background:#2a3942;border:0;padding:8px;border-radius:10px;margin:3px}
 .emoji-tabs{display:flex;gap:6px;margin-bottom:8px;position:sticky;top:0;background:#202c33;padding-bottom:6px}
@@ -104,7 +107,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v34 - SEND + MIC Separate 📲</p>
+<p>Jimchat v38 - Arrow Send ➤</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
 <p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
@@ -191,13 +194,15 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div id="gifGrid" style="display:none"></div>
 <div id="stickerGrid" style="display:none"></div>
 </div>
-<div class="wabar">
-<input id="txt" placeholder="Message">
-<button onclick="document.getElementById('fileInput').click()">📎</button>
+<div class="wabar-top" style="justify-content:flex-start">
 <button onclick="toggleEmoji()">😊</button>
 <button onclick="document.getElementById('camInput').click()">📷</button>
-<button id="sendBtn" class="green" onclick="sendMsg()" style="width:52px;font-size:12px">SEND</button>
-<button id="micBtn" onclick="handleMicSend()" style="width:52px;font-size:12px">MIC</button>
+<button onclick="document.getElementById('fileInput').click()">📎</button>
+<button id="micBtn" onclick="handleMicSend()" style="width:46px;font-size:22px">🎤</button>
+<button id="sendBtn" class="green" onclick="sendMsg()" style="width:46px;font-size:24px">➤</button>
+</div>
+<div class="wabar">
+<input id="txt" placeholder="Message">
 </div>
 <input type="file" id="fileInput" hidden onchange="sendFile(this)">
 <input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)">
@@ -298,7 +303,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="set-row" onclick="toggleSet('callsSet')"><div class="set-icon">📞</div><div><div class="set-title">Calls</div><div class="set-sub">Camera, microphone, test call</div></div></div>
 <div id="callsSet" class="set-detail"><b>📞 Calls</b><p id="camPermStatus">Camera status: Checking...</p><button onclick="allowCamera()" style="background:#00a884;color:#fff">📷 Allow Camera + Mic</button><button onclick="checkCamPerm()" style="background:#333;color:#fff">🔄 Check Camera Permission Again</button><button onclick="simulateIncoming()" style="background:#ff9800;color:#fff">📲 TEST - Simulate Incoming Call</button></div>
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat, version</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v34 - SEND + MIC Separate<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v38 - Arrow Send ➤<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
 </div>
 </div>
 <button class="fab-contacts" onclick="tab('contacts')" title="Contacts">💬+</button>
@@ -551,7 +556,7 @@ function deleteThisChat(){if(!currentChat)return;if(!confirm("Delete this chat c
 function clearChats(){if(confirm("Clear ALL chats?")){localStorage.removeItem("jim_chats_v9");renderChatsList();backToList();}}
 function addStatus(){var s=document.getElementById("st").value;var f=document.getElementById("stPic").files[0];if(!s&&!f)return;if(f){var r=new FileReader();r.onload=function(){document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"<br><img src='"+r.result+"' style='width:100%;border-radius:10px;margin-top:5px'></div>";};r.readAsDataURL(f);}else{document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"</div>";}document.getElementById("st").value="";}
 var recorder=null,chunks=[];
-function recordVoice(){if(!currentChat){alert("Tap a person first");return;}if(recorder&&recorder.state=="recording"){recorder.stop();document.getElementById("recStat").innerText="";return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice not supported");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=function(e){chunks.push(e.data);};recorder.onstop=function(){var blob=new Blob(chunks,{type:"audio/webm"});var url=URL.createObjectURL(blob);addChatMsg({text:"",audio:url});};recorder.start();document.getElementById("recStat").innerText="● Recording... tap MIC again to stop & send";}).catch(function(){alert("Allow microphone to record voice");});}
+function recordVoice(){if(!currentChat){alert("Tap a person first");return;}if(recorder&&recorder.state=="recording"){recorder.stop();document.getElementById("recStat").innerText="";return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice not supported");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=function(e){chunks.push(e.data);};recorder.onstop=function(){var blob=new Blob(chunks,{type:"audio/webm"});var url=URL.createObjectURL(blob);addChatMsg({text:"",audio:url});};recorder.start();document.getElementById("recStat").innerText="● Recording... tap 🎤 again to stop & send";}).catch(function(){alert("Allow microphone to record voice");});}
 function changeName(){var nn=document.getElementById("newName").value.trim();if(!nn)return;myAccount.name=nn;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);document.getElementById("myNameShow").innerText=nn;document.getElementById("setName").innerText=nn;updateProfileUI();alert("Name changed to "+nn);}
 function logout(){if(!confirm("Logout? Your code is saved: "+(myAccount?myAccount.code:""))){return;}localStorage.removeItem("jim_account");location.reload();}
 function getContacts(){try{return JSON.parse(localStorage.getItem("jim_contacts")||"[]");}catch(e){return[];}}
