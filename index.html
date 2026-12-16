@@ -15,7 +15,6 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 #login button{width:100%;padding:14px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold;margin:5px 0}
 #login button.gray{background:#333}
 #login button.red{background:#a00}
-#login button.blue{background:#0088cc}
 #app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh}
 .top{background:#202c33;padding:14px;font-size:19px;font-weight:bold;color:#25d366;display:flex;align-items:center;gap:10px}
 .top img{width:40px;height:40px;border-radius:50%;object-fit:cover}
@@ -34,7 +33,6 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 .codebox{background:#202c33;border:2px dashed #25d366;padding:12px;border-radius:10px;margin:10px 0;font-size:18px}
 .contact{display:flex;align-items:center;gap:10px;background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
 input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
-.back{padding:8px 12px;background:#333;color:#fff;border:0;border-radius:20px;margin-bottom:8px}
 .wabar{display:flex;align-items:center;gap:6px;background:#202c33;padding:8px;border-radius:30px;margin-top:10px;position:sticky;bottom:8px}
 .wabar button{width:42px;height:42px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
 .wabar button.green{background:#00a884}
@@ -72,12 +70,14 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .call-bottom button.muted{background:#fff;color:#000}
 .unblock-box{display:none;background:#ff2d55;padding:14px;border-radius:12px;margin:10px 0;text-align:left}
 .group-badge{background:#0088cc;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
+.menu-btn{width:100%;padding:12px;margin:5px 0;background:#202c33;color:#fff;border:0;border-radius:10px;text-align:left;font-size:16px}
+.star-btn{background:#ff9800 !important}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v22 - Groups + Any Name 📲👥</p>
+<p>Jimchat v23 - WhatsApp Menu 📲⭐</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
 <p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
@@ -86,7 +86,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="login-pic" id="loginPic" onclick="document.getElementById('loginPicInput').click()">📷</div>
 <p style="font-size:13px;color:#aaa;margin:0">Tap circle to add Profile Picture</p>
 <input type="file" id="loginPicInput" hidden accept="image/*" onchange="previewLoginPic(this)">
-<input id="name" placeholder="Your Name - Any spelling, e.g Jimmy / jimmy / JIMMY">
+<input id="name" placeholder="Your Name">
 <select id="country">
 <option value="+256">🇺🇬 Uganda +256</option>
 <option value="+254">🇰🇪 Kenya +254</option>
@@ -108,11 +108,11 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </select>
 <div class="country-row">
 <select id="country2" onchange="syncCountry()"><option value="+256">+256</option><option value="+254">+254</option><option value="+255">+255</option><option value="+250">+250</option><option value="+211">+211</option><option value="+243">+243</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+234">+234</option><option value="+27">+27</option></select>
-<input id="phone" placeholder="Phone e.g 771234567 - This is your ID, not your name!" inputmode="numeric">
+<input id="phone" placeholder="Phone e.g 771234567" inputmode="numeric">
 </div>
 <p id="fullPreview" style="color:#25d366;font-size:14px"></p>
 <input id="pin" placeholder="Create PIN e.g 1234" inputmode="numeric">
-<p style="font-size:12px;color:#25d366">✅ No Room needed! Chats deliver by phone number. Groups by group name.</p>
+<p style="font-size:12px;color:#25d366">✅ No Room! Chats by phone. Groups by group name.</p>
 <button type="button" onclick="createAccount()">➕ Create / Add Account →</button>
 <p id="msg" style="color:#ff8080"></p>
 </div>
@@ -129,7 +129,16 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 </div>
 <div id="app">
-<div class="top"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small> <span style="font-size:12px">● Online</span></div>
+<div class="top"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small> <span style="font-size:12px">● Online</span> <span style="margin-left:auto;cursor:pointer" onclick="toggleMainMenu()">⋮</span></div>
+<div id="mainMenu" style="display:none;background:#202c33;padding:10px;margin:0 10px;border-radius:12px">
+<button class="menu-btn" onclick="menuNewGroup()">👥 New Group</button>
+<button class="menu-btn" onclick="menuNewContact()">📞 New Contact</button>
+<button class="menu-btn" onclick="menuBroadcast()">📣 New Broadcast</button>
+<button class="menu-btn" onclick="menuLinked()">🔗 Linked Devices</button>
+<button class="menu-btn" onclick="menuStarred()">⭐ Starred Messages</button>
+<button class="menu-btn" onclick="menuReadAll()">✅ Mark All As Read</button>
+<button class="menu-btn" onclick="menuSettings()">⚙️ Settings</button>
+</div>
 <div class="tabs">
 <button id="t1" class="on" onclick="tab('chats')">Chats</button>
 <button id="t2" onclick="tab('contacts')">Contacts</button>
@@ -140,9 +149,13 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div id="chats" class="page on">
 <div style="background:#202c33;padding:12px;border-radius:12px;margin-bottom:10px">
 <b>👥 Create / Join Group</b><br>
-<input class="cin" id="newGroupName" placeholder="Group name e.g Family, Friends, Work, Church">
+<input class="cin" id="newGroupName" placeholder="Group name e.g Family, Friends, Work">
 <button style="width:100%;padding:12px;background:#0088cc;color:#fff;border:0;border-radius:10px;margin-top:6px" onclick="createGroup()">👥 Create / Join Group →</button>
-<p style="font-size:12px;color:#aaa;margin:5px 0 0">Anyone who types SAME group name joins same group. Spelling not important - FAMILY = family = Family</p>
+</div>
+<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:8px">
+<button style="flex:1;padding:10px;background:#0088cc;color:#fff;border:0;border-radius:20px;white-space:nowrap" onclick="menuBroadcast()">📣 Broadcast</button>
+<button style="flex:1;padding:10px;background:#333;color:#fff;border:0;border-radius:20px;white-space:nowrap" onclick="menuStarred()">⭐ Starred</button>
+<button style="flex:1;padding:10px;background:#333;color:#fff;border:0;border-radius:20px;white-space:nowrap" onclick="menuReadAll()">✅ Read All</button>
 </div>
 <div id="chatsList"></div>
 <div id="chatView" style="display:none">
@@ -153,6 +166,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="icons"><span onclick="startVideoCall()">📹</span><span onclick="startVoiceCall()">📞</span><span onclick="toggleChatMenu()">⋮</span></div>
 </div>
 <div id="chatMenu" style="display:none;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px">
+<button onclick="starCurrentChat()" style="width:100%;padding:10px;margin:3px 0;background:#ff9800;color:#fff;border:0;border-radius:8px">⭐ Star This Chat</button>
 <button onclick="clearThisChat()" style="width:100%;padding:10px;margin:3px 0;background:#333;color:#fff;border:0;border-radius:8px">🧹 Clear This Chat</button>
 <button onclick="deleteThisChat()" style="width:100%;padding:10px;margin:3px 0;background:#a00;color:#fff;border:0;border-radius:8px">🗑️ Delete This Chat</button>
 </div>
@@ -177,8 +191,8 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <b>📞 All Contacts 🌍</b><br><small id="contactCount"></small>
 <input class="cin" id="searchContact" placeholder="🔍 Search contacts..." oninput="renderContacts()">
 <button class="send" style="width:100%;margin:6px 0;padding:12px;border-radius:10px" onclick="importContacts()">📱 Import From My Phone</button>
-<input class="cin" id="newCName" placeholder="New contact name - any spelling">
-<div class="country-row"><select class="cin" id="newCCountry"><option value="+256">🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+211">🇸🇸 +211</option><option value="+243">🇨🇩 +243</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option></select><input class="cin" id="newCPhone" placeholder="Phone - IMPORTANT! Chat is by phone" inputmode="numeric"></div>
+<input class="cin" id="newCName" placeholder="New contact name">
+<div class="country-row"><select class="cin" id="newCCountry"><option value="+256">🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+211">🇸🇸 +211</option><option value="+243">🇨🇩 +243</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option></select><input class="cin" id="newCPhone" placeholder="Phone" inputmode="numeric"></div>
 <button class="send" style="width:100%;background:#333;padding:12px;border-radius:10px" onclick="addContactManual()">+ Add Contact</button>
 <div id="contactList"></div>
 </div>
@@ -215,6 +229,12 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
 <p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone (International): <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
+<div style="background:#202c33;padding:12px;border-radius:12px">
+<b>🔗 Linked Devices</b><br>
+<p style="font-size:13px">This phone: <b id="linkedDeviceName">This Phone - Chrome</b></p>
+<p style="font-size:13px">Your Code (use to link another phone): <b style="color:#25d366" id="linkedCode"></b></p>
+<button class="send" style="background:#0088cc;padding:10px;border-radius:10px" onclick="menuLinked()">🔗 Show Linked Devices</button>
+</div><br>
 <div style="background:#202c33;padding:12px;border-radius:12px">
 <b>🔔 Ringtone</b><br>
 <label><input type="checkbox" id="ringtoneOn" checked onchange="saveRingtonePref()"> Ringtone ON</label><br>
@@ -274,6 +294,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <b>Delete this message?</b>
 <button style="background:#e53935;color:#fff" onclick="doDelete('everyone')">🗑️ Delete for Everyone</button>
 <button style="background:#333;color:#fff" onclick="doDelete('me')">Delete for Me</button>
+<button class="star-btn" style="color:#fff" onclick="doStar()">⭐ Star Message</button>
 <button style="background:#111;color:#fff" onclick="closeDelMenu()">Cancel</button>
 </div>
 <script>
@@ -294,9 +315,9 @@ try{
   fbDB.ref(".info/connected").on("value", function(s){
     fbConnected=s.val()===true;
     var el=document.getElementById("fbStatus");
-    if(el){ el.innerText=fbConnected ? "Firebase: ✅ Connected - Messages deliver to other phone!" : "Firebase: Connecting..."; el.style.color=fbConnected ? "#25d366" : "#ff9800"; }
+    if(el){ el.innerText=fbConnected ? "Firebase: ✅ Connected!" : "Firebase: Connecting..."; el.style.color=fbConnected ? "#25d366" : "#ff9800"; }
   });
-}catch(e){ console.log("Firebase error", e); }
+}catch(e){}
 var myAccount=null;
 try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e){}
 var currentChat=null, pendingDelete=-1;
@@ -304,11 +325,70 @@ var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=fals
 var currentFacing="user", currentIsVideo=false, currentCallName="";
 var ringCtx=null, ringTimer=null, soundEnabled=false, connectTimer=null;
 var pendingLoginPic="";
+function toggleMainMenu(){ var m=document.getElementById("mainMenu"); m.style.display=(m.style.display==="block"?"none":"block"); }
+function menuNewGroup(){ toggleMainMenu(); tab('chats'); document.getElementById("newGroupName").focus(); alert("👥 New Group\n\nType group name in the box above and tap Create / Join Group"); }
+function menuNewContact(){ toggleMainMenu(); tab('contacts'); alert("📞 New Contact\n\nFill Name + Phone below and tap + Add Contact"); }
+function menuBroadcast(){
+  toggleMainMenu();
+  var msg=prompt("📣 Broadcast - Send to ALL contacts at once:\n\nType your message:");
+  if(!msg) return;
+  var contacts=getContacts();
+  if(!contacts.length){ alert("No contacts yet - Add contacts first"); return; }
+  if(!confirm("Send this to ALL "+contacts.length+" contacts?\n\n"+msg)) return;
+  contacts.forEach(function(c){
+    var oldChat=currentChat; var oldGroup=currentIsGroup;
+    currentChat=c.name; currentIsGroup=false;
+    var fbId=sendToFirebase(c.name, {text:msg});
+    var all=getAllChats(); if(!all[c.name]) all[c.name]=[];
+    all[c.name].push({text:msg, from:getMyName(), fromPhone:getMyPhone(), fbId:fbId, broadcast:true});
+    saveAllChats(all);
+    currentChat=oldChat; currentIsGroup=oldGroup;
+  });
+  renderChatsList(); loadChat();
+  alert("📣 Broadcast sent to "+contacts.length+" contacts!");
+}
+function menuLinked(){
+  toggleMainMenu();
+  var code=myAccount?myAccount.code:"-";
+  alert("🔗 Linked Devices\n\nThis phone: This Phone - Chrome\nStatus: ✅ Linked\n\nYour Code: "+code+"\n\nTo link another phone:\n1. Open Jimchat on other phone\n2. Login / Restore with code "+code+"\n3. Same account will work on both phones!");
+  if(document.getElementById("linkedCode")) document.getElementById("linkedCode").innerText=code;
+}
+function getStarred(){ try{ return JSON.parse(localStorage.getItem("jim_starred")||"[]"); }catch(e){ return []; } }
+function saveStarred(s){ localStorage.setItem("jim_starred", JSON.stringify(s)); }
+function menuStarred(){
+  toggleMainMenu();
+  var stars=getStarred();
+  if(!stars.length){ alert("⭐ Starred Messages\n\nNo starred messages yet.\n\nTap a message → ⭐ Star Message to save it here."); return; }
+  var txt="⭐ Starred Messages ("+stars.length+"):\n\n";
+  stars.forEach(function(s,i){ txt+=(i+1)+". ["+s.chat+"] "+s.from+": "+s.text+"\n"; });
+  alert(txt);
+}
+function menuReadAll(){
+  toggleMainMenu();
+  localStorage.setItem("jim_read_all", Date.now().toString());
+  renderChatsList();
+  alert("✅ All chats marked as Read!\n\nAll unread badges cleared.");
+}
+function menuSettings(){ toggleMainMenu(); tab('settings'); }
+function starCurrentChat(){
+  if(!currentChat) return;
+  var all=getAllChats(); var msgs=all[currentChat]||[];
+  var last=msgs[msgs.length-1];
+  if(!last){ alert("No message to star"); return; }
+  var stars=getStarred(); stars.push({chat:currentChat, from:last.from||getMyName(), text:last.text||"📷 Photo", time:Date.now()});
+  saveStarred(stars); alert("⭐ Starred!\n\n"+(last.text||"Photo")+"\n\nFind it in ⋮ → Starred Messages");
+}
+function doStar(){
+  if(pendingDelete<0) return;
+  var all=getAllChats(); var m=all[currentChat][pendingDelete];
+  if(!m){ closeDelMenu(); return; }
+  var stars=getStarred(); stars.push({chat:currentChat, from:m.from||getMyName(), text:m.text||"📷 Photo", time:Date.now()});
+  saveStarred(stars); closeDelMenu(); alert("⭐ Starred!\n\n"+(m.text||"Photo"));
+}
 function norm(s){ return (s||"").toLowerCase().trim().replace(/\s+/g,""); }
 function normPhone(p){ return (p||"").replace(/\D/g,""); }
 function getMyPhone(){ return normPhone(myAccount?myAccount.phone:""); }
 function getMyName(){ return myAccount?myAccount.name:"Me"; }
-// DIRECT CHAT KEY = BY PHONE, NOT NAME - spelling doesn't matter!
 function getChatKey(otherName){
   var c=getContacts().find(function(x){ return x.name===otherName; });
   var otherPhone=c ? normPhone(c.phone) : norm(otherName);
@@ -323,8 +403,7 @@ function createGroup(){
   var g=document.getElementById("newGroupName").value.trim();
   if(!g){ alert("Enter group name"); return; }
   var groups=getGroups();
-  var normG=g.toLowerCase().trim();
-  if(!groups.find(function(x){ return x.toLowerCase()===normG; })) groups.push(g);
+  if(!groups.find(function(x){ return x.toLowerCase()===g.toLowerCase(); })) groups.push(g);
   saveGroups(groups);
   document.getElementById("newGroupName").value="";
   openGroup(g);
@@ -343,8 +422,7 @@ function openGroup(groupName){
 function listenGroup(groupName){
   if(!fbDB) return;
   if(fbListener){ try{ fbListener.off(); }catch(e){} }
-  var key=getGroupKey(groupName);
-  var ref=fbDB.ref("jimchat_v22/groups/"+key+"/messages");
+  var ref=fbDB.ref("jimchat_v22/groups/"+getGroupKey(groupName)+"/messages");
   fbListener=ref; ref.off();
   ref.limitToLast(100).on("child_added", function(snap){
     var m=snap.val(); if(!m) return;
@@ -362,8 +440,7 @@ function listenGroup(groupName){
 function listenFirebaseChat(otherName){
   if(!fbDB) return;
   if(fbListener){ try{ fbListener.off(); }catch(e){} }
-  var key=getChatKey(otherName);
-  var ref=fbDB.ref("jimchat_v22/direct/"+key+"/messages");
+  var ref=fbDB.ref("jimchat_v22/direct/"+getChatKey(otherName)+"/messages");
   fbListener=ref; ref.off();
   ref.limitToLast(100).on("child_added", function(snap){
     var m=snap.val(); if(!m) return;
@@ -381,8 +458,7 @@ function sendToFirebase(otherName, obj){
   if(!fbDB) return null;
   var ref;
   if(currentIsGroup){
-    var gName=otherName.replace("👥 ","");
-    ref=fbDB.ref("jimchat_v22/groups/"+getGroupKey(gName)+"/messages").push();
+    ref=fbDB.ref("jimchat_v22/groups/"+getGroupKey(otherName.replace("👥 ",""))+"/messages").push();
   } else {
     ref=fbDB.ref("jimchat_v22/direct/"+getChatKey(otherName)+"/messages").push();
   }
@@ -406,11 +482,10 @@ function hideUnblock(){ document.getElementById("unblockBox").style.display="non
 function checkCamPerm(){
   if(!navigator.permissions || !navigator.permissions.query) return;
   navigator.permissions.query({name:"camera"}).then(function(r){
-    var s=r.state;
     var el=document.getElementById("camPermStatus");
-    if(s==="granted"){ el.innerText="Camera status: ✅ ALLOWED!"; el.style.color="#25d366"; document.getElementById("unblockBox").style.display="none"; }
-    else if(s==="denied"){ el.innerText="Camera status: 🚫 BLOCKED by Chrome"; el.style.color="#ff2d55"; document.getElementById("unblockBox").style.display="block"; }
-    else { el.innerText="Camera status: ❓ Not asked yet - Tap Allow Camera"; el.style.color="#ff9800"; }
+    if(r.state==="granted"){ el.innerText="Camera status: ✅ ALLOWED!"; el.style.color="#25d366"; document.getElementById("unblockBox").style.display="none"; }
+    else if(r.state==="denied"){ el.innerText="Camera status: 🚫 BLOCKED by Chrome"; el.style.color="#ff2d55"; document.getElementById("unblockBox").style.display="block"; }
+    else { el.innerText="Camera status: ❓ Not asked yet"; el.style.color="#ff9800"; }
   }).catch(function(){});
 }
 function allowCamera(){
@@ -525,6 +600,7 @@ function updateProfileUI(){
   if(document.getElementById("ringtoneSelect")) document.getElementById("ringtoneSelect").value=myAccount.ringtone||"tuutuu";
   if(document.getElementById("ringtoneOn")) document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;
   if(document.getElementById("ringtoneName")) document.getElementById("ringtoneName").innerText=myAccount.customRingtoneName ? "🎵 Gallery: "+myAccount.customRingtoneName : "";
+  if(document.getElementById("linkedCode")) document.getElementById("linkedCode").innerText=myAccount.code;
 }
 function changeProfilePic(input){
   var f=input.files[0]; if(!f) return;
@@ -620,7 +696,7 @@ function renderChatsList(){
   var all=getAllChats(); var contacts=getContacts(); var names=Object.keys(all);
   contacts.forEach(function(c){ if(!names.includes(c.name)) names.push(c.name); });
   var groups=getGroups();
-  var h="<b>💬 Inbox - Chats + Groups</b><p style='font-size:12px;color:#aaa'>Tap to open. Direct chats deliver by phone. Groups deliver to everyone in group.</p>";
+  var h="<b>💬 Inbox - Chats + Groups</b><p style='font-size:12px;color:#aaa'>Tap to open.</p>";
   groups.forEach(function(g){
     var chatName="👥 "+g;
     var msgs=all[chatName]||[];
@@ -655,13 +731,13 @@ function toggleChatMenu(){ var m=document.getElementById("chatMenu"); m.style.di
 function loadChat(){
   if(!currentChat) return;
   var all=getAllChats(); var msgs=all[currentChat]||[]; var h="";
-  if(!msgs.length) h="<div class='msg'>Hi! 👋<br><small>"+(currentIsGroup ? "Send a message - everyone in this group will see it!" : "Send a message - it delivers by phone number, name spelling doesn't matter!")+"</small></div>";
+  if(!msgs.length) h="<div class='msg'>Hi! 👋<br><small>"+(currentIsGroup ? "Send a message - everyone in this group will see it!" : "Send a message - it delivers by phone number!")+"</small></div>";
   msgs.forEach(function(c,i){
     if(c.deleted){ h+="<div class='msg' style='background:#333;font-style:italic'>🚫 This message was deleted<br><small>Deleted for everyone</small></div>"; }
     else if(c.audio){ h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'><audio controls src='"+c.audio+"' style='width:100%'></audio><br><small>🎤 Voice • "+(c.from||"")+"</small></div>"; }
     else if(c.file){ if(c.fileType && c.fileType.indexOf("image")===0){ h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.text||"📷 Photo")+"<img src='"+c.file+"'><br><small>📎 "+(c.from||"")+"</small></div>"; } else { h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>📎 "+(c.fileName||"File")+"<br><small>"+(c.from||"")+"</small></div>"; } }
     else if(c.once){ h+="<div class='msg' onclick='viewOnceMsg(this,"+i+")'>👁️ View Once - Tap to view<br><small>Tap to delete</small></div>"; }
-    else { h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.from?("<b>"+c.from+":</b> "):"")+c.text+"<br><small>"+(c.isOther?"Received":"Sent")+" • Tap to delete</small></div>"; }
+    else { h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.from?("<b>"+c.from+":</b> "):"")+c.text+"<br><small>"+(c.isOther?"Received":"Sent")+" • Tap to delete / star</small></div>"; }
   });
   document.getElementById("chatBox").innerHTML=h;
 }
