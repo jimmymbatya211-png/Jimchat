@@ -1,587 +1,130 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Jimchat">
-<meta name="theme-color" content="#111b21">
-<link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Jimchat</title>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111b21">
 <style>
-*{box-sizing:border-box}
-html,body{height:100%;overscroll-behavior:none}
-body{margin:0;font-family:Arial;background:#111b21;color:#fff;padding-top:env(safe-area-inset-top)}
-#login{max-width:400px;margin:30px auto;padding:20px;text-align:center}
-#login h1{color:#25d366;font-size:42px;margin:10px}
-#login input,#login select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
-#login button{width:100%;padding:14px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold;margin:5px 0}
-#login button.gray{background:#333}
-#login button.red{background:#a00}
-#login button.blue{background:#0088cc}
-#app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh;min-height:100dvh;position:relative}
-.top{background:#202c33;padding:14px;font-size:19px;font-weight:bold;color:#25d366;display:flex;align-items:center;gap:10px;position:relative;padding-top:calc(14px + env(safe-area-inset-top))}
-.top img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-.tabs{display:flex;background:#202c33;overflow-x:auto;position:sticky;top:0;z-index:10}
-.tabs button{flex:1;padding:12px;background:none;border:0;color:#aaa;font-size:14px;white-space:nowrap}
-.tabs button.on{color:#25d366;border-bottom:3px solid #25d366}
-.page{padding:14px;display:none}
-.page.on{display:block}
-.chat{background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer;display:flex;gap:10px;align-items:center}
-.avatar{width:42px;height:42px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.msg{background:#005c4b;padding:10px;border-radius:10px;margin:8px 0;max-width:85%;cursor:pointer}
-.msg small{font-size:11px;color:#ccc}
-.msg img{width:100%;border-radius:8px;margin-top:5px}
-.msg.other{background:#202c33;margin-left:auto}
-.codebox{background:#202c33;border:2px dashed #25d366;padding:12px;border-radius:10px;margin:10px 0;font-size:18px}
-.contact{display:flex;align-items:center;gap:10px;background:#202c33;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
-input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
-.back{padding:8px 12px;background:#333;color:#fff;border:0;border-radius:20px;margin-bottom:8px}
-.wabar{display:flex;align-items:center;gap:6px;background:#202c33;padding:8px;border-radius:30px;margin-top:10px;position:sticky;bottom:8px}
-.wabar button{width:42px;height:42px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
-.wabar button.green{background:#00a884}
-.wabar input{flex:1;min-width:0;padding:12px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:15px;outline:none}
-.wabar-top{display:flex;gap:6px;justify-content:flex-start;margin-bottom:6px}
-.wabar-top button{width:46px;height:42px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
-.wabar-top button.green{background:#00a884}
-.emoji-panel{display:none;background:#202c33;padding:10px;border-radius:15px;margin-top:8px;max-height:320px;overflow-y:auto}
-.emoji-panel button{font-size:26px;background:#2a3942;border:0;padding:8px;border-radius:10px;margin:3px}
-.emoji-tabs{display:flex;gap:6px;margin-bottom:8px;position:sticky;top:0;background:#202c33;padding-bottom:6px}
-.emoji-tabs button{flex:1;font-size:14px;padding:10px;background:#2a3942;color:#fff;border:0;border-radius:10px}
-.emoji-tabs button.on{background:#00a884}
-.sticker-img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:#fff;padding:2px}
-.gif-img{width:90px;height:90px;object-fit:cover;border-radius:10px}
-.chat-head{display:flex;align-items:center;gap:10px;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px}
-.chat-head button{background:none;border:0;color:#fff;font-size:20px}
-.chat-head .icons{margin-left:auto;font-size:20px}
-.chat-head .icons span{cursor:pointer;padding:0 4px}
-.call-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:999;overflow:hidden}
-.call-overlay video{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;z-index:1;background:#000}
-.call-overlay .bigavatar{width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:80px auto 10px;overflow:hidden;position:relative;z-index:2}
-.call-overlay .bigavatar img{width:100%;height:100%;object-fit:cover}
-.call-btn{width:60px;height:60px;border-radius:50%;border:0;font-size:24px;margin:8px}
-.del-menu{display:none;position:fixed;left:20px;right:20px;bottom:20px;background:#202c33;padding:15px;border-radius:15px;z-index:1000}
-.del-menu button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:10px;font-size:16px}
-.country-row{display:flex;gap:8px}
-.country-row select{flex:1}
-.country-row input{flex:2}
-.acc-card{background:#202c33;padding:12px;border-radius:12px;margin:8px 0;display:flex;align-items:center;gap:10px;text-align:left}
-.profile-big{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;margin:10px auto}
-.login-pic{width:90px;height:90px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold;margin:10px auto;overflow:hidden;cursor:pointer}
-.login-pic img{width:100%;height:100%;object-fit:cover}
-.ringing{animation:blink 1s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
-.incoming{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#111b21;z-index:1001;text-align:center;padding:30px}
-.call-top{position:absolute;top:10px;left:0;right:0;text-align:center;z-index:3;text-shadow:0 2px 8px #000}
-.call-side{position:absolute;top:90px;right:12px;display:flex;flex-direction:column;gap:10px;z-index:3}
-.call-side button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,0.6);color:#fff;font-size:22px}
-.call-bottom{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);border-radius:40px;padding:8px 10px;display:flex;gap:8px;align-items:center;z-index:3}
-.call-bottom button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,0.15);color:#fff;font-size:22px}
-.call-bottom button.active{background:#fff;color:#000}
-.call-bottom button.end{background:#ff2d55 !important;color:#fff !important}
-.call-bottom button.muted{background:#fff;color:#000}
-.unblock-box{display:none;background:#ff2d55;padding:14px;border-radius:12px;margin:10px 0;text-align:left}
-.group-badge{background:#0088cc;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
-.menu-btn{width:100%;padding:14px 16px;background:none;color:#fff;border:0;text-align:left;font-size:16px;display:block;cursor:pointer}
-.menu-btn:active{background:#2a3942}
-.quick-btn{flex:1;padding:11px 4px;background:#202c33;color:#fff;border:0;border-radius:10px;font-size:13px}
-.fab-contacts{position:fixed;bottom:22px;right:22px;width:62px;height:62px;border-radius:18px;background:#ff2d55;color:#fff;border:0;font-size:32px;box-shadow:0 8px 20px rgba(0,0,0,0.5);z-index:200;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.fab-contacts:active{transform:scale(0.95)}
-.set-row{display:flex;align-items:center;gap:16px;padding:18px 4px;border-bottom:1px solid #1f2c34;cursor:pointer}
-.set-row:active{background:#202c33}
-.set-icon{font-size:26px;width:36px;text-align:center;color:#8696a0;flex-shrink:0}
-.set-title{font-size:19px;color:#e9edef}
-.set-sub{font-size:14px;color:#8696a0;margin-top:3px;line-height:1.4}
-.set-detail{display:none;background:#202c33;padding:16px;border-radius:12px;margin:10px 0 16px}
-.set-detail button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:10px;font-size:16px}
-.set-detail input{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
-.set-detail select{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0}
-.profile-card{display:flex;align-items:center;gap:14px;padding:8px 4px 18px;border-bottom:1px solid #1f2c34;cursor:pointer}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#111b21;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top{background:#202c33;padding:10px 12px;display:flex;align-items:center;gap:10px;color:white;z-index:10}
+.top .avatar{width:38px;height:38px;background:#00a884;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.top b{font-size:16px}
+.top small{color:#8696a0;font-size:12px;display:block}
+.top .icons{margin-left:auto;display:flex;gap:14px;font-size:20px}
+#chat{flex:1;overflow-y:auto;padding:12px 10px 10px;background:#0b141a;background-image:url('https://i.imgur.com/8Q7ZQYt.png');display:flex;flex-direction:column;gap:6px}
+.date-sep{align-self:center;background:#182229;color:#8696a0;font-size:12px;padding:5px 12px;border-radius:8px;margin:8px 0}
+.msg{max-width:78%;padding:7px 8px 5px;border-radius:8px;font-size:15px;line-height:1.35;position:relative;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.me{align-self:flex-end;background:#005c4b;color:#e9edef;border-top-right-radius:0}
+.other{align-self:flex-start;background:#202c33;color:#e9edef;border-top-left-radius:0}
+.msg-text{display:block;padding-right:52px}
+.msg-time{float:right;font-size:11px;color:#8696a0;margin-top:6px;margin-left:6px;white-space:nowrap}
+.me .msg-time{color:#a8c5bb}
+.tick{color:#53bdeb;font-size:11px}
+.inputbar{background:#202c33;padding:8px;display:flex;align-items:center;gap:8px}
+.inputbar span{font-size:24px;cursor:pointer}
+#msgInput{flex:1;background:#2a3942;border:none;outline:none;color:white;padding:11px 14px;border-radius:20px;font-size:15px}
+#sendBtn{width:42px;height:42px;background:#00a884;border:none;border-radius:50%;color:white;font-size:20px;cursor:pointer;flex-shrink:0}
+#sendBtn:active{transform:scale(.92)}
+.typing{color:#8696a0;font-size:12px;padding:0 4px;display:none}
 </style>
 </head>
 <body>
-<div id="login">
-<h1>Jimchat</h1>
-<p>Jimchat v38 - Arrow Send ➤</p>
-<button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
-<p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
-<button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
-<p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
-<p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
-<div id="savedAccounts"></div>
-<div id="createBox">
-<div class="login-pic" id="loginPic" onclick="document.getElementById('loginPicInput').click()">📷</div>
-<p style="font-size:13px;color:#aaa;margin:0">Tap circle to add Profile Picture</p>
-<input type="file" id="loginPicInput" hidden accept="image/*" onchange="previewLoginPic(this)">
-<input id="name" placeholder="Your Name - Any spelling, e.g Jimmy / jimmy / JIMMY">
-<select id="country">
-<option value="+256">🇺🇬 Uganda +256</option><option value="+254">🇰🇪 Kenya +254</option><option value="+255">🇹🇿 Tanzania +255</option><option value="+250">🇷🇼 Rwanda +250</option><option value="+211">🇸🇸 South Sudan +211</option><option value="+243">🇨🇩 DRC Congo +243</option><option value="+1">🇺🇸 USA +1</option><option value="+1">🇨🇦 Canada +1</option><option value="+44">🇬🇧 UK +44</option><option value="+91">🇮🇳 India +91</option><option value="+234">🇳🇬 Nigeria +234</option><option value="+27">🇿🇦 South Africa +27</option><option value="+971">🇦🇪 UAE +971</option><option value="+966">🇸🇦 Saudi +966</option><option value="+61">🇦🇺 Australia +61</option><option value="+49">🇩🇪 Germany +49</option><option value="+33">🇫🇷 France +33</option>
-</select>
-<div class="country-row">
-<select id="country2" onchange="syncCountry()"><option value="+256">+256</option><option value="+254">+254</option><option value="+255">+255</option><option value="+250">+250</option><option value="+211">+211</option><option value="+243">+243</option><option value="+1">+1</option><option value="+44">+44</option><option value="+91">+91</option><option value="+234">+234</option><option value="+27">+27</option></select>
-<input id="phone" placeholder="Phone e.g 771234567 - This is your ID, not your name!" inputmode="numeric">
+
+<div class="top">
+  <div class="avatar">😊</div>
+  <div><b>Jimchat</b><small>online • Meta AI inside</small></div>
+  <div class="icons"><span>📷</span><span>📎</span><span>🎤</span></div>
 </div>
-<p id="fullPreview" style="color:#25d366;font-size:14px"></p>
-<input id="pin" placeholder="Create PIN e.g 1234" inputmode="numeric">
-<p style="font-size:12px;color:#25d366">✅ No Room needed! Chats deliver by phone number. Groups by group name.</p>
-<button type="button" onclick="createAccount()">➕ Create / Add Account →</button>
-<p id="msg" style="color:#ff8080"></p>
+
+<div id="chat"></div>
+<div class="typing" id="typing">Jimchat is typing...</div>
+
+<div class="inputbar">
+  <span>😊</span>
+  <input id="msgInput" placeholder="Message" autocomplete="off">
+  <span>📎</span>
+  <span>🎤</span>
+  <button id="sendBtn" onclick="sendMsg()">➤</button>
 </div>
-<div style="border-top:1px solid #333;margin:15px 0;padding-top:10px">
-<p>🔄 Restore account:</p>
-<input id="rName" placeholder="Your Name">
-<input id="rCode" placeholder="Verification Code e.g JIM-482917">
-<button type="button" class="gray" onclick="restoreAccount()">🔄 Restore Account</button>
-</div>
-<div style="border-top:1px solid #333;margin:15px 0;padding-top:10px">
-<p>🗑️ Delete account by code:</p>
-<input id="dCode" placeholder="Verification Code to delete e.g JIM-482917">
-<button type="button" class="red" onclick="deleteAccountByCode()">🗑️ Delete Account</button>
-</div>
-</div>
-<div id="app">
-<div class="top" onclick="tab('settings')" style="cursor:pointer" title="Tap to edit profile"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small> <span style="font-size:12px">● Online</span><span style="margin-left:auto;font-size:24px;cursor:pointer" onclick="event.stopPropagation();toggleMainMenu()">⋮</span></div>
-<div id="mainMenu" style="display:none;position:absolute;top:52px;right:10px;width:235px;background:#233138;padding:8px 0;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.6);z-index:999">
-<button class="menu-btn" onclick="menuNewGroup()">👥 New group</button>
-<button class="menu-btn" onclick="menuNewCommunity()">👥 New community</button>
-<button class="menu-btn" onclick="menuNewContact()">📞 New contact</button>
-<button class="menu-btn" onclick="menuBroadcast()">📣 Broadcast lists</button>
-<button class="menu-btn" onclick="menuLinked()">🔗 Linked devices</button>
-<button class="menu-btn" onclick="menuStarred()">⭐ Starred messages</button>
-<button class="menu-btn" onclick="menuReadAll()">✅ Read all</button>
-<button class="menu-btn" onclick="menuSettings()">⚙️ Settings</button>
-<button class="menu-btn" onclick="menuSwitchAccount()">🔄 Switch account</button>
-<button class="menu-btn" onclick="openMetaAI()">🤖 Meta AI</button>
-</div>
-<div class="tabs">
-<button id="t1" class="on" onclick="tab('chats')">Chats</button>
-<button id="t3" onclick="tab('status')">Status</button>
-<button id="t4" onclick="tab('calls')">Calls</button>
-<button id="t5" onclick="tab('settings')">⚙️</button>
-</div>
-<div id="chats" class="page on">
-<div style="display:flex;gap:6px;margin-bottom:10px">
-<button class="quick-btn" onclick="openMetaAI()" style="background:#0088ff;color:#fff;font-weight:bold">🤖 Meta AI</button>
-<button class="quick-btn" onclick="menuStarred()">⭐ Starred</button>
-<button class="quick-btn" onclick="menuReadAll()">✅ Read All</button>
-</div>
-<div id="chatsList"></div>
-<div id="chatView" style="display:none">
-<div class="chat-head">
-<button onclick="backToList()">←</button>
-<div class="avatar" id="chatAvatar">J</div>
-<div style="flex:1"><b id="chatWithName"></b><br><small style="color:#25d366" id="chatPhoneShow"></small><br><small id="chatOnline">● Online - delivers instantly</small></div>
-<div class="icons"><span onclick="startVideoCall()">📹</span><span onclick="startVoiceCall()">📞</span><span onclick="toggleChatMenu()">⋮</span></div>
-</div>
-<div id="chatMenu" style="display:none;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px">
-<button onclick="toggleStarCurrent()" style="width:100%;padding:10px;margin:3px 0;background:#333;color:#fff;border:0;border-radius:8px">⭐ Star / Unstar This Chat</button>
-<button onclick="clearThisChat()" style="width:100%;padding:10px;margin:3px 0;background:#333;color:#fff;border:0;border-radius:8px">🧹 Clear This Chat</button>
-<button onclick="deleteThisChat()" style="width:100%;padding:10px;margin:3px 0;background:#a00;color:#fff;border:0;border-radius:8px">🗑️ Delete This Chat</button>
-</div>
-<div id="chatBox"></div>
-<div id="emojiPanel" class="emoji-panel">
-<div class="emoji-tabs">
-<button id="tabEmoji" class="on" onclick="showEmojiTab('emoji')">😀 Emoji</button>
-<button id="tabGif" onclick="showEmojiTab('gif')">GIF</button>
-<button id="tabSticker" onclick="showEmojiTab('sticker')">⭐ Stickers</button>
-</div>
-<div id="emojiGrid"></div>
-<div id="gifGrid" style="display:none"></div>
-<div id="stickerGrid" style="display:none"></div>
-</div>
-<div class="wabar-top" style="justify-content:flex-start">
-<button onclick="toggleEmoji()">😊</button>
-<button onclick="document.getElementById('camInput').click()">📷</button>
-<button onclick="document.getElementById('fileInput').click()">📎</button>
-<button id="micBtn" onclick="handleMicSend()" style="width:46px;font-size:22px">🎤</button>
-<button id="sendBtn" class="green" onclick="sendMsg()" style="width:46px;font-size:24px">➤</button>
-</div>
-<div class="wabar">
-<input id="txt" placeholder="Message">
-</div>
-<input type="file" id="fileInput" hidden onchange="sendFile(this)">
-<input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)">
-<input type="file" id="stickerInput" hidden accept="image/*" onchange="createSticker(this)">
-<label style="display:block;margin-top:8px"><input type="checkbox" id="viewOnce"> 👁️ View Once</label>
-<p id="recStat" style="font-size:13px;color:#ff8080"></p>
-</div>
-</div>
-<div id="contacts" class="page">
-<b>📞 All Contacts 🌍</b><br><small id="contactCount"></small>
-<input class="cin" id="searchContact" placeholder="🔍 Search contacts..." oninput="renderContacts()">
-<button class="send" style="width:100%;margin:6px 0;padding:12px;border-radius:10px" onclick="importContacts()">📱 Import From My Phone</button>
-<input class="cin" id="newCName" placeholder="New contact name - any spelling">
-<div class="country-row"><select class="cin" id="newCCountry"><option value="+256">🇺🇬 +256</option><option value="+254">🇰🇪 +254</option><option value="+255">🇹🇿 +255</option><option value="+250">🇷🇼 +250</option><option value="+211">🇸🇸 +211</option><option value="+243">🇨🇩 +243</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+91">🇮🇳 +91</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option></select><input class="cin" id="newCPhone" placeholder="Phone - IMPORTANT! Chat is by phone" inputmode="numeric"></div>
-<button class="send" style="width:100%;background:#333;padding:12px;border-radius:10px" onclick="addContactManual()">+ Add Contact</button>
-<div id="contactList"></div>
-</div>
-<div id="status" class="page">
-<b>My Status</b>
-<input id="st" placeholder="Write status..." style="width:100%;padding:12px;border-radius:10px;border:0;margin:8px 0">
-<input type="file" id="stPic" accept="image/*" style="width:100%;margin:5px 0">
-<button class="send" style="padding:12px;border-radius:10px" onclick="addStatus()">Post Status</button>
-<div id="statusList"></div>
-</div>
-<div id="calls" class="page">
-<b>📞 Calls 🌍</b><p style="font-size:13px;color:#aaa">Tap a contact to call them</p>
-<div id="unblockBox" class="unblock-box">
-<b>🚫 Camera is BLOCKED by Chrome</b><br><br>
-1. Tap 🔒 lock icon in address bar<br>
-2. Tap Permissions → Camera → <b>Allow</b><br>
-3. Tap Permissions → Microphone → <b>Allow</b><br>
-4. Reload page<br><br>
-<button style="width:100%;padding:12px;background:#fff;color:#000;border:0;border-radius:10px;font-weight:bold" onclick="hideUnblock()">I Did It - Try Again</button>
-</div>
-<p id="camPermStatus" style="font-size:13px;color:#25d366">Camera status: Checking...</p>
-<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#00a884" onclick="allowCamera()">📷 Allow Camera + Mic - Tap First</button>
-<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#333;margin-top:8px" onclick="checkCamPerm()">🔄 Check Camera Permission Again</button>
-<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#ff9800;margin-top:8px" onclick="simulateIncoming()">📲 TEST - Simulate Incoming Call (Rings!)</button>
-<div id="callsList"></div>
-</div>
-<div id="settings" class="page">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><button onclick="tab('chats')" style="background:none;border:0;color:#fff;font-size:24px">←</button><b style="font-size:22px">Settings</b><span style="margin-left:auto;font-size:22px">🔍</span><span style="font-size:22px">▦</span><span style="font-size:22px">✏️</span></div>
-<div class="profile-card" onclick="toggleSet('editProfile')">
-<div class="avatar" id="profileBig" style="width:56px;height:56px;font-size:24px">J</div>
-<div style="flex:1"><div style="font-size:20px" id="setName2">Jimmy</div><div style="font-size:14px;color:#8696a0;margin-top:2px">Tap to change name, phone, picture</div></div>
-<span style="font-size:22px;color:#8696a0">›</span>
-</div>
-<div id="editProfile" class="set-detail">
-<b>✏️ Edit My Profile</b><br><br>
-<label style="font-size:13px;color:#aaa">Your Name</label>
-<input id="editName" placeholder="Your Name">
-<label style="font-size:13px;color:#aaa">Your Phone Number</label>
-<input id="editPhone" placeholder="e.g 771234567" inputmode="numeric">
-<label style="font-size:13px;color:#aaa">Your Profile Picture</label>
-<input type="file" id="editPic" accept="image/*" onchange="changeProfilePic(this)">
-<button onclick="saveProfile()" style="background:#25d366;color:#fff;font-weight:bold">💾 SAVE PROFILE</button>
-<p style="font-size:12px;color:#aaa">Name + Phone + Pic will change everywhere</p>
-<div style="text-align:center;margin-top:10px"><input type="file" id="profileInput" accept="image/*" onchange="changeProfilePic(this)"><button onclick="removeProfilePic()" style="background:#333;color:#fff">Remove Photo</button></div>
-</div>
-<div class="set-row" onclick="toggleSet('sub')"><div class="set-icon">⭐</div><div><div class="set-title">Subscriptions</div><div class="set-sub">Explore premium benefits</div></div></div>
-<div id="sub" class="set-detail"><b>⭐ Subscriptions</b><p>Jimchat is FREE! No premium needed. All features unlocked.</p></div>
-<div class="set-row" onclick="toggleSet('linked')"><div class="set-icon">🔗</div><div><div class="set-title">Linked devices</div><div class="set-sub">Use Jimchat on other devices</div></div></div>
-<div id="linked" class="set-detail"><b>🔗 Linked devices</b><p>Your Jimchat is linked to:<br>• This Phone - <span id="linkedPhone"></span><br>• Code: <span id="linkedCode"></span></p><p>To link another phone, login with same Verification Code on that phone.</p></div>
-<div class="set-row" onclick="toggleSet('account')"><div class="set-icon">🔑</div><div><div class="set-title">Account</div><div class="set-sub">Security notifications, change number</div></div></div>
-<div id="account" class="set-detail">
-<b>🔑 Account</b><br><br>
-<div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
-<p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone: <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
-<input id="newName" placeholder="Change name...">
-<button onclick="changeName()" style="background:#25d366;color:#fff">Save New Name</button>
-<button onclick="switchAccount()" style="background:#0088cc;color:#fff">🔄 Switch / Add Another Account</button>
-<button onclick="logout()" style="background:#111;color:#fff">Logout</button>
-<button onclick="deleteCurrentAccount()" style="background:#a00;color:#fff">🗑️ Delete This Account Permanently</button>
-</div>
-<div class="set-row" onclick="toggleSet('privacy')"><div class="set-icon">🔒</div><div><div class="set-title">Privacy</div><div class="set-sub">Blocked accounts, disappearing messages</div></div></div>
-<div id="privacy" class="set-detail"><b>🔒 Privacy</b><p>• View Once messages disappear after viewing<br>• Delete for Everyone removes a message<br>• Blocked: Use Delete Chat to block a person</p><button onclick="clearChats()" style="background:#333;color:#fff">Clear All Chats</button></div>
-<div class="set-row" onclick="toggleSet('lists')"><div class="set-icon">👥</div><div><div class="set-title">Lists</div><div class="set-sub">Manage people and groups</div></div></div>
-<div id="lists" class="set-detail"><b>👥 Lists</b><p>Manage your contacts and groups.</p><button onclick="tab('contacts')" style="background:#25d366;color:#fff">📞 Open Contacts</button><button onclick="menuNewGroup()" style="background:#0088cc;color:#fff">👥 New Group</button><button onclick="menuNewCommunity()" style="background:#333;color:#fff">👥 New Community</button></div>
-<div class="set-row" onclick="toggleSet('chatsSet')"><div class="set-icon">💬</div><div><div class="set-title">Chats</div><div class="set-sub">Chat history, backup</div></div></div>
-<div id="chatsSet" class="set-detail"><b>💬 Chats</b><p>Your chats are saved on this phone + Firebase.</p><button onclick="clearChats()" style="background:#333;color:#fff">🧹 Clear All Chats</button><button onclick="menuStarred()" style="background:#25d366;color:#fff">⭐ Starred Messages</button><button onclick="menuReadAll()" style="background:#0088cc;color:#fff">✅ Read All</button></div>
-<div class="set-row" onclick="toggleSet('appearance')"><div class="set-icon">🎨</div><div><div class="set-title">Appearance</div><div class="set-sub">Chat theme, app icon, app theme</div></div></div>
-<div id="appearance" class="set-detail"><b>🎨 Appearance</b><p>Theme: Dark Green - WhatsApp style<br>App Icon: Jimchat Green</p><button onclick="installApp()" style="background:#00a884;color:#fff">📲 INSTALL AS APP - Hide URL Bar</button></div>
-<div class="set-row" onclick="toggleSet('broadcasts')"><div class="set-icon">📣</div><div><div class="set-title">Broadcasts</div><div class="set-sub">Manage lists and send broadcasts</div></div></div>
-<div id="broadcasts" class="set-detail"><b>📣 Broadcasts</b><p>Send one message to ALL contacts at once.</p><button onclick="menuBroadcast()" style="background:#25d366;color:#fff">📣 Send Broadcast</button></div>
-<div class="set-row" onclick="toggleSet('notif')"><div class="set-icon">🔔</div><div><div class="set-title">Notifications</div><div class="set-sub">Ringtone, sound, vibration</div></div></div>
-<div id="notif" class="set-detail">
-<b>🔔 Ringtone</b><br><br>
-<label><input type="checkbox" id="ringtoneOn" checked onchange="saveRingtonePref()" style="width:auto"> Ringtone ON</label><br>
-<label>Ringtone: <select id="ringtoneSelect" onchange="saveRingtonePref()"><option value="tuutuu">TUU-TUU - Classic Phone</option><option value="beep">Beep Beep</option><option value="melody">Melody</option><option value="custom">🎵 My Gallery Ringtone</option></select></label><br>
-<p style="font-size:13px;color:#aaa">🎵 Pick from Gallery / Music:</p>
-<input type="file" id="ringtoneInput" accept="audio/*" onchange="uploadRingtone(this)">
-<p id="ringtoneName" style="font-size:13px;color:#25d366"></p>
-<audio id="ringAudio" loop></audio>
-<button onclick="testRingtone()" style="background:#00a884;color:#fff">▶️ Test Ringtone - Hear TUU-TUU</button>
-<button onclick="stopRingtone()" style="background:#333;color:#fff">⏹️ Stop Test</button>
-<button onclick="removeCustomRingtone()" style="background:#a00;color:#fff">Remove Gallery Ringtone</button>
-</div>
-<div class="set-row" onclick="toggleSet('callsSet')"><div class="set-icon">📞</div><div><div class="set-title">Calls</div><div class="set-sub">Camera, microphone, test call</div></div></div>
-<div id="callsSet" class="set-detail"><b>📞 Calls</b><p id="camPermStatus">Camera status: Checking...</p><button onclick="allowCamera()" style="background:#00a884;color:#fff">📷 Allow Camera + Mic</button><button onclick="checkCamPerm()" style="background:#333;color:#fff">🔄 Check Camera Permission Again</button><button onclick="simulateIncoming()" style="background:#ff9800;color:#fff">📲 TEST - Simulate Incoming Call</button></div>
-<div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat, version</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v38 - Arrow Send ➤<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
-</div>
-</div>
-<button class="fab-contacts" onclick="tab('contacts')" title="Contacts">💬+</button>
-<div id="callOverlay" class="call-overlay">
-<video id="callVideo" autoplay playsinline muted></video>
-<div class="call-top">
-<div class="bigavatar" id="callAvatar" style="margin:20px auto 5px">J</div>
-<h2 id="callName" style="margin:5px">Jimmy</h2>
-<p id="callStatus" class="ringing" style="color:#fff;font-size:18px;margin:2px">Calling...</p>
-<p id="callTimer" style="font-size:18px;margin:2px">00:00</p>
-<p id="camLabel" style="font-size:13px;color:#ddd">Camera: Front</p>
-<button onclick="retryCamera()" id="retryCamBtn" style="display:none;background:#00a884;color:#fff;border:0;padding:10px 16px;border-radius:20px;margin-top:8px">📷 Tap To Start Camera</button>
-</div>
-<div class="call-side" id="callSide">
-<button onclick="addPersonToCall()" title="Add Person">👤+</button>
-<button onclick="switchCamera()" id="flipBtn" title="Flip Camera">🔄</button>
-<button onclick="toggleFlash()" id="flashBtn" title="Flash">🔦</button>
-</div>
-<div class="call-bottom">
-<button onclick="showCallMore()" title="More">⋯</button>
-<button onclick="toggleSpeaker()" id="speakerBtn" title="Speaker">🔊</button>
-<button onclick="toggleCam()" id="camBtn" title="Video">📹</button>
-<button onclick="toggleMute()" id="muteBtn" title="Mute">🎤</button>
-<button class="end" onclick="endCall()" title="End">📞</button>
-</div>
-</div>
-<div id="incomingOverlay" class="incoming">
-<div class="bigavatar" id="incAvatar" style="width:130px;height:130px;font-size:60px;margin:60px auto 10px">J</div>
-<h2 id="incName">Jimmy is calling...</h2>
-<p class="ringing" style="color:#ff9800;font-size:22px;font-weight:bold">🔔 INCOMING CALL - TUU-TUU...</p>
-<p style="color:#aaa">Video Call</p>
-<div style="margin-top:50px;display:flex;justify-content:center;gap:60px">
-<div style="text-align:center"><button class="call-btn" style="background:#ff2d55;width:72px;height:72px;font-size:28px" onclick="declineIncoming()">📞</button><br><small style="color:#ff2d55">Reject</small></div>
-<div style="text-align:center"><button class="call-btn" style="background:#25d366;width:72px;height:72px;font-size:28px" onclick="acceptIncoming()">📞</button><br><small style="color:#25d366">Receive</small></div>
-</div>
-<p style="font-size:13px;color:#aaa;margin-top:20px">🔴 Red = Reject &nbsp; 🟢 Green = Receive</p>
-</div>
-<div id="delMenu" class="del-menu">
-<b>Delete this message?</b>
-<button style="background:#e53935;color:#fff" onclick="doDelete('everyone')">🗑️ Delete for Everyone</button>
-<button style="background:#333;color:#fff" onclick="doDelete('me')">Delete for Me</button>
-<button style="background:#111;color:#fff" onclick="closeDelMenu()">Cancel</button>
-</div>
+
 <script>
-var deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
-function installApp(){
-if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(r){if(r.outcome==='accepted'){alert('✅ Jimchat Installed! Open it from Home Screen - No URL bar!');}deferredPrompt=null;});return;}
-alert('📲 To Install & Hide URL Bar:\n\n1. Tap Chrome ⋮ (top right of Chrome)\n2. Tap "Add to Home screen" / "Install app"\n3. Tap Add / Install\n4. Open Jimchat from your Home Screen icon\n\nThen NO jimmymbatya... bar will show!');
+const chat = document.getElementById('chat');
+const input = document.getElementById('msgInput');
+const typing = document.getElementById('typing');
+
+// LOAD SAVED MESSAGES
+let messages = JSON.parse(localStorage.getItem('jimchat_msgs') || '[]');
+let lastDate = '';
+
+function formatTime(ts){
+  let d = new Date(ts);
+  let h = d.getHours(), m = d.getMinutes();
+  let ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  m = m < 10 ? '0'+m : m;
+  return h + ':' + m + ' ' + ampm;
 }
-var firebaseConfig={apiKey:"AIzaSyBKur9vptvqhvOA1IXVnxcjRbRRxUHAE5w",authDomain:"jimmyapp-9a029.firebaseapp.com",databaseURL:"https://jimmyapp-9a029-default-rtdb.firebaseio.com",projectId:"jimmyapp-9a029",storageBucket:"jimmyapp-9a029.firebasestorage.app",messagingSenderId:"452126237057",appId:"1:452126237057:web:395b21847487e33cd84880",measurementId:"G-GWDV94WGE0"};
-var fbDB=null,fbConnected=false,fbListener=null,currentIsGroup=false;
-try{firebase.initializeApp(firebaseConfig);fbDB=firebase.database();fbDB.ref(".info/connected").on("value",function(s){fbConnected=s.val()===true;var el=document.getElementById("fbStatus");if(el){el.innerText=fbConnected?"Firebase: ✅ Connected - Messages deliver to other phone!":"Firebase: Connecting...";el.style.color=fbConnected?"#25d366":"#ff9800";}});}catch(e){console.log("Firebase error",e);}
-var myAccount=null;try{myAccount=JSON.parse(localStorage.getItem("jim_account")||"null");}catch(e){}
-var currentChat=null,pendingDelete=-1;
-var callStream=null,callTimerInt=null,callSecs=0,isMuted=false,isCamOff=false,isSpeakerOn=true,isFlashOn=false;
-var currentFacing="user",currentIsVideo=false,currentCallName="";
-var ringCtx=null,ringTimer=null,soundEnabled=false,connectTimer=null;
-var pendingLoginPic="";
-var ALL_EMOJIS="😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😡 😠 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💯 ✨ ⭐ 🌟 🔥 🎉 🎊 🎈 🎁 🏆 🥇 🥈 🥉 ⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🎯 🎮 🎲 🧩 🎸 🎤 🎧 🎷 🎺 🎻 🥁 🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛵 🏍️ 🚲 ✈️ 🚀 🛸 🚢 ⛵ 🏠 🏡 🏢 🏥 🏫 🏟️ 🍔 🍟 🍕 🌭 🍿 🍩 🍪 🎂 🍰 🍫 🍦 🍎 🍌 🍇 🍓 🥭 🍑 🥥 🥑 🍆 🥕 🌽 🌶️ 🍄 🥜 🍞 🧀 🥚 🍳 🥓 🍗 🍖 🍤 🍣 🍜 🍝 🍛 🍱 🥟 🍙 🍚 🍡 🥤 🧋 🍵 ☕ 🍺 🥂 🍷 🥃 🍸 🍹 🧃 🧊 🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🦣 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🦬 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐈 🐓 🦃 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦫 🦦 🦥 🐁 🐀 🐿️ 🦔 🌸 🌹 🌺 🌻 🌼 🌷 🌱 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 👏 🙌 🙏 🤲 🤝 👍 👎 👊 ✊ 🤛 🤜 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐️ 🖖 👋 🤙 💪 🦾 🦿 🦵 🦶 👂 👃 🧠 🦷 🦴 👀 👁️ 👅 👄 💋 🩸 👶 👧 🧒 👦 👩 🧑 👨 👴 👵 👱 👲 👳 🧕 👮 👷 👨‍💻 👩‍💻 🧑‍🎤 👨‍🎤 🧑‍🎨 👨‍🎨 🦸 🦹 🧙 🧚 🧛 🧜 🧝 🧞 🧟 👼 🤰 🤱 👼 🙇 💁 🙅 🙆 🙋 🧏 🤦 🤷 🙎 🙍 💇 💆 🧖 🧘 🛀 🛌 🧎 🧍 🧎‍♀️ 🚶 🏃 💃 🕺 👯 🧎 🧍 🧖 🧘".split(" ");
-var GIFS=["https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif","https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif","https://media.giphy.com/media/26FfXKX6h1xP1c7qE/giphy.gif","https://media.giphy.com/media/1zSz5wplkQpF2/giphy.gif","https://media.giphy.com/media/3o6ZtaO9BZHcOjmE0/giphy.gif","https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif","https://media.giphy.com/media/l2JhxfyjG9I9qX4g0/giphy.gif","https://media.giphy.com/media/3o7btPCcd7xUo9gRSo/giphy.gif","https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif","https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif","https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif","https://media.giphy.com/media/26tk0jMv8Y7s9XJ6g/giphy.gif"];
-function getStickers(){try{return JSON.parse(localStorage.getItem("jim_stickers")||"[]");}catch(e){return[];}}
-function saveStickers(s){localStorage.setItem("jim_stickers",JSON.stringify(s));}
-function showEmojiTab(tab){
-document.getElementById("tabEmoji").classList.toggle("on",tab==="emoji");
-document.getElementById("tabGif").classList.toggle("on",tab==="gif");
-document.getElementById("tabSticker").classList.toggle("on",tab==="sticker");
-document.getElementById("emojiGrid").style.display=tab==="emoji"?"block":"none";
-document.getElementById("gifGrid").style.display=tab==="gif"?"block":"none";
-document.getElementById("stickerGrid").style.display=tab==="sticker"?"block":"none";
-if(tab==="emoji"&&!document.getElementById("emojiGrid").innerHTML){var h="<b>😀 Smileys</b><br>";ALL_EMOJIS.forEach(function(e){h+="<button onclick=\"addEmoji('"+e+"')\">"+e+"</button>";});document.getElementById("emojiGrid").innerHTML=h;}
-if(tab==="gif"&&!document.getElementById("gifGrid").innerHTML){var g="<b>🎞️ GIFs - Tap to send</b><br>";GIFS.forEach(function(u){g+="<img class='gif-img' src='"+u+"' onclick=\"sendGif('"+u+"')\">";});document.getElementById("gifGrid").innerHTML=g;}
-if(tab==="sticker"){renderStickers();}
+function formatDate(ts){
+  let d = new Date(ts);
+  let today = new Date();
+  let yesterday = new Date(); yesterday.setDate(today.getDate()-1);
+  if(d.toDateString() === today.toDateString()) return 'TODAY';
+  if(d.toDateString() === yesterday.toDateString()) return 'YESTERDAY';
+  return d.toLocaleDateString([], {day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 }
-function renderStickers(){
-var s=getStickers();
-var h="<button style='width:100%;background:#00a884;color:#fff;font-size:16px;padding:12px' onclick=\"document.getElementById('stickerInput').click()\">➕ CREATE STICKER - Pick Photo From Gallery</button><p style='font-size:12px;color:#aaa'>Your stickers are SAVED forever on this phone. Tap one to send.</p>";
-if(!s.length)h+="<p style='color:#aaa'>No stickers yet. Tap CREATE STICKER above!<br>Try: your face, your dog, a meme, Jimmy logo!</p>";
-s.forEach(function(st,i){h+="<img class='sticker-img' src='"+st+"' onclick='sendSticker("+i+")' oncontextmenu='deleteSticker(event,"+i+")'>";});
-h+="<br><small style='color:#aaa'>Long-press a sticker to delete it</small>";
-document.getElementById("stickerGrid").innerHTML=h;
+function save(){ localStorage.setItem('jimchat_msgs', JSON.stringify(messages)); }
+
+function render(){
+  chat.innerHTML = '';
+  lastDate = '';
+  messages.forEach(m => {
+    let dateStr = formatDate(m.ts);
+    if(dateStr !== lastDate){
+      lastDate = dateStr;
+      let sep = document.createElement('div');
+      sep.className = 'date-sep';
+      sep.textContent = dateStr;
+      chat.appendChild(sep);
+    }
+    let div = document.createElement('div');
+    div.className = 'msg ' + (m.me ? 'me' : 'other');
+    div.innerHTML = '<span class="msg-text"></span><span class="msg-time"></span>';
+    div.querySelector('.msg-text').textContent = m.text;
+    let timeEl = div.querySelector('.msg-time');
+    timeEl.textContent = formatTime(m.ts) + (m.me ? ' ✓✓' : '');
+    if(m.me) timeEl.classList.add('tick');
+    chat.appendChild(div);
+  });
+  chat.scrollTop = chat.scrollHeight;
 }
-function createSticker(input){
-var f=input.files[0];if(!f)return;
-var r=new FileReader();
-r.onload=function(){
-var img=new Image();
-img.onload=function(){
-var c=document.createElement("canvas");var size=512;var w=img.width,h2=img.height;var s=Math.min(size/w,size/h2);c.width=w*s;c.height=h2*s;var ctx=c.getContext("2d");ctx.drawImage(img,0,0,c.width,c.height);
-var data=c.toDataURL("image/png");
-var arr=getStickers();arr.push(data);saveStickers(arr);renderStickers();alert("⭐ Sticker SAVED! Tap it anytime to send!");
-};
-img.src=r.result;
-};
-r.readAsDataURL(f);input.value="";
+
+function sendMsg(){
+  let text = input.value.trim();
+  if(!text) return;
+  let now = Date.now();
+  messages.push({text:text, me:true, ts:now});
+  save(); render();
+  input.value = '';
+  // AI REPLY WITH TIME TOO
+  typing.style.display = 'block';
+  setTimeout(()=>{
+    typing.style.display = 'none';
+    messages.push({text:'Got it ✅ — Jimchat AI: "' + text + '"', me:false, ts:Date.now()});
+    save(); render();
+  }, 900);
 }
-function deleteSticker(e,i){e.preventDefault();if(!confirm("Delete this sticker?"))return;var arr=getStickers();arr.splice(i,1);saveStickers(arr);renderStickers();}
-function sendSticker(i){
-if(!currentChat){alert("Open a chat first");return;}
-var s=getStickers()[i];if(!s)return;
-addChatMsg({text:"⭐ Sticker",file:s,fileType:"image/png",fileName:"sticker.png",from:getMyName()});
-document.getElementById("emojiPanel").style.display="none";
+
+input.addEventListener('keydown', e => { if(e.key === 'Enter') sendMsg(); });
+
+// FIRST TIME WELCOME
+if(messages.length === 0){
+  messages.push({text:'Welcome to Jimchat 🎉 Chat, Calls, Groups and Meta AI — all in one!', me:false, ts:Date.now()});
+  save();
 }
-function sendGif(url){
-if(!currentChat){alert("Open a chat first");return;}
-addChatMsg({text:"🎞️ GIF",file:url,fileType:"image/gif",fileName:"gif.gif",from:getMyName()});
-document.getElementById("emojiPanel").style.display="none";
-}
-function toggleSet(id){var el=document.getElementById(id);if(!el)return;var isOpen=el.style.display==="block";document.querySelectorAll(".set-detail").forEach(function(d){d.style.display="none";});el.style.display=isOpen?"none":"block";}
-function openMetaAI(){
-currentChat="🤖 Meta AI";currentIsGroup=false;tab("chats");
-document.getElementById("chatsList").style.display="none";
-document.getElementById("chatView").style.display="block";
-document.getElementById("chatWithName").innerText="🤖 Meta AI";
-document.getElementById("chatAvatar").innerText="🤖";
-document.getElementById("chatPhoneShow").innerText="Meta AI - Always online";
-document.getElementById("chatMenu").style.display="none";
-var all=getAllChats();
-if(!all["🤖 Meta AI"]||!all["🤖 Meta AI"].length){
-all["🤖 Meta AI"]=[{text:"Hi! I'm Meta AI 🤖 Ask me anything! Try: 'What is Jimchat?' / '2+2' / 'Tell me a joke' / 'Who is Jimmy?'",from:"Meta AI",isOther:true}];
-saveAllChats(all);
-}
-loadChat();checkTyping();
-}
-function askMetaAI(q){
-var low=q.toLowerCase();
-if(low.includes("hi")||low.includes("hello"))return "Hello! 👋 I'm Meta AI in Jimchat. How can I help you today?";
-if(low.includes("jimchat"))return "Jimchat is your own WhatsApp-style app made by Jimmy! 💬 You can chat, call, send photos, voice, groups, broadcast and now chat with me!";
-if(low.includes("jimmy")||low.includes("who made"))return "Jimchat was made by Jimmy Mbatya! 👑 The best developer in Uganda!";
-if(low.includes("joke"))return "Why did the chicken cross the road? To get to the other side of Jimchat! 😂🐔";
-if(low.includes("uganda"))return "Uganda is the Pearl of Africa! 🇺🇬 Capital is Kampala. Home of Jimchat!";
-if(low.includes("love"))return "I love helping you! ❤️ You are awesome!";
-if(low.includes("how are you"))return "I'm great! Running inside Jimchat, ready to help you 24/7! 😊";
-if(low.includes("bye"))return "Bye bye! 👋 Come back anytime, I'll be here!";
-if(low.includes("help"))return "I can help with: Maths, Jokes, Jimchat help, Uganda facts, Greetings. Just type your question!";
-try{if(/^[0-9+\-*/(). ]+$/.test(low))return "The answer is: "+eval(low)+" ✅";}
-catch(e){}
-return "Great question! 🤔 In Jimchat, Meta AI is still learning. Try asking: 'Tell me a joke', 'What is Jimchat?', '2+2', 'Who is Jimmy?'";
-}
-function norm(s){return (s||"").toLowerCase().trim().replace(/\s+/g,"");}
-function normPhone(p){return (p||"").replace(/\D/g,"");}
-function getMyPhone(){return normPhone(myAccount?myAccount.phone:"");}
-function getMyName(){return myAccount?myAccount.name:"Me";}
-function getChatKey(otherName){var c=getContacts().find(function(x){return x.name===otherName;});var otherPhone=c?normPhone(c.phone):norm(otherName);var myPhone=getMyPhone()||norm(getMyName());var arr=[myPhone,otherPhone].sort();return arr.join("_").replace(/[^a-z0-9_]/g,"_");}
-function getGroupKey(groupName){return norm(groupName);}
-function getGroups(){try{return JSON.parse(localStorage.getItem("jim_groups")||"[]");}catch(e){return[];}}
-function saveGroups(g){localStorage.setItem("jim_groups",JSON.stringify(g));}
-function toggleMainMenu(){var m=document.getElementById("mainMenu");m.style.display=(m.style.display==="block"?"none":"block");}
-function menuNewGroup(){toggleMainMenu();var n=prompt("👥 New Group - Enter group name:");if(n){var groups=getGroups();if(!groups.find(function(x){return x.toLowerCase()===n.toLowerCase();}))groups.push(n);saveGroups(groups);openGroup(n);}}
-function menuNewCommunity(){toggleMainMenu();var n=prompt("👥 New Community - Enter community name:\n\ne.g School, Church, Village");if(!n)return;var g=getGroups();g.push("Community: "+n);saveGroups(g);openGroup("Community: "+n);alert("👥 Community '"+n+"' created!");}
-function createGroup(){var el=document.getElementById("newGroupName");var g=el?el.value.trim():prompt("👥 Group name:");if(!g)return;var groups=getGroups();if(!groups.find(function(x){return x.toLowerCase()===g.toLowerCase();}))groups.push(g);saveGroups(groups);if(el)el.value="";openGroup(g);}
-function menuNewContact(){toggleMainMenu();tab('contacts');document.getElementById("newCName").focus();}
-function menuBroadcast(){
-toggleMainMenu();
-var contacts=getContacts();
-if(!contacts.length){alert("No contacts yet. Add contacts first.");tab('contacts');return;}
-var msg=prompt("📣 Broadcast - Type message to send to ALL "+contacts.length+" contacts:\n\n"+contacts.map(function(c){return c.name;}).join(", "));
-if(!msg)return;
-var all=getAllChats();
-contacts.forEach(function(c){
-if(!all[c.name])all[c.name]=[];
-var fbId=null;
-try{var ref=fbDB.ref("jimchat_v22/direct/"+getChatKey(c.name)+"/messages").push();ref.set({text:msg,from:getMyName(),fromPhone:getMyPhone(),time:Date.now()});fbId=ref.key;}catch(e){}
-all[c.name].push({text:msg,from:getMyName(),fromPhone:getMyPhone(),fbId:fbId,time:Date.now()});
-});
-saveAllChats(all);renderChatsList();alert("📣 Broadcast sent to "+contacts.length+" contacts! ✅");
-}
-function menuLinked(){toggleMainMenu();alert("🔗 Linked Devices\n\nYour Jimchat is linked to:\n• This Phone - "+(myAccount?myAccount.phone:"")+"\n• Code: "+(myAccount?myAccount.code:"")+"\n\nTo link another phone, login with same Verification Code on that phone.");}
-function getStarred(){try{return JSON.parse(localStorage.getItem("jim_starred")||"[]");}catch(e){return[];}}
-function saveStarred(s){localStorage.setItem("jim_starred",JSON.stringify(s));}
-function toggleStarCurrent(){if(!currentChat)return;var s=getStarred();var i=s.indexOf(currentChat);if(i>=0){s.splice(i,1);alert("⭐ Unstarred "+currentChat);}else{s.push(currentChat);alert("⭐ Starred "+currentChat);}saveStarred(s);document.getElementById("chatMenu").style.display="none";renderChatsList();}
-function menuStarred(){toggleMainMenu();var s=getStarred();if(!s.length){alert("⭐ No starred chats yet.\n\nOpen a chat → ⋮ → Star This Chat");return;}alert("⭐ Starred Chats:\n\n"+s.join("\n"));if(s[0])openChat(s[0]);}
-function menuReadAll(){toggleMainMenu();alert("✅ All chats marked as read!");renderChatsList();}
-function menuSettings(){toggleMainMenu();tab('settings');}
-function menuSwitchAccount(){toggleMainMenu();if(confirm("Switch Account?\n\nYou will go back to login to pick another account.")){switchAccount();}}
-function openGroup(groupName){currentChat="👥 "+groupName;currentIsGroup=true;tab("chats");document.getElementById("chatsList").style.display="none";document.getElementById("chatView").style.display="block";document.getElementById("chatWithName").innerText="👥 "+groupName;document.getElementById("chatAvatar").innerText="👥";document.getElementById("chatPhoneShow").innerText="Group - Everyone with same group name can chat";document.getElementById("chatMenu").style.display="none";loadChat();checkTyping();listenGroup(groupName);}
-function listenGroup(groupName){if(!fbDB)return;if(fbListener){try{fbListener.off();}catch(e){}}var key=getGroupKey(groupName);var ref=fbDB.ref("jimchat_v22/groups/"+key+"/messages");fbListener=ref;ref.off();ref.limitToLast(100).on("child_added",function(snap){var m=snap.val();if(!m)return;if(m.fromPhone===getMyPhone())return;var chatName="👥 "+groupName;var all=getAllChats();if(!all[chatName])all[chatName]=[];if(all[chatName].find(function(x){return x.fbId===snap.key;}))return;all[chatName].push({text:m.text||"",from:m.from,fromPhone:m.fromPhone,fbId:snap.key,time:m.time||Date.now(),isOther:true});saveAllChats(all);if(currentChat===chatName){loadChat();}renderChatsList();if(navigator.vibrate)navigator.vibrate([200,100,200]);});}
-function listenFirebaseChat(otherName){if(!fbDB)return;if(fbListener){try{fbListener.off();}catch(e){}}var key=getChatKey(otherName);var ref=fbDB.ref("jimchat_v22/direct/"+key+"/messages");fbListener=ref;ref.off();ref.limitToLast(100).on("child_added",function(snap){var m=snap.val();if(!m)return;if(m.fromPhone===getMyPhone())return;var all=getAllChats();if(!all[otherName])all[otherName]=[];if(all[otherName].find(function(x){return x.fbId===snap.key;}))return;all[otherName].push({text:m.text||"",from:m.from,fromPhone:m.fromPhone,fbId:snap.key,time:m.time||Date.now(),isOther:true});saveAllChats(all);if(currentChat===otherName){loadChat();}renderChatsList();if(navigator.vibrate)navigator.vibrate([200,100,200]);});}
-function sendToFirebase(otherName,obj){if(!fbDB)return null;var ref;if(currentIsGroup){var gName=otherName.replace("👥 ","");ref=fbDB.ref("jimchat_v22/groups/"+getGroupKey(gName)+"/messages").push();}else{ref=fbDB.ref("jimchat_v22/direct/"+getChatKey(otherName)+"/messages").push();}ref.set({text:obj.text||"",from:getMyName(),fromPhone:getMyPhone(),time:Date.now()});return ref.key;}
-function enableSound(){soundEnabled=true;try{ringCtx=new (window.AudioContext||window.webkitAudioContext)();if(ringCtx.state==="suspended")ringCtx.resume();var o=ringCtx.createOscillator();var g=ringCtx.createGain();o.type="sine";o.frequency.value=440;g.gain.value=0.2;o.connect(g);g.connect(ringCtx.destination);o.start();o.stop(ringCtx.currentTime+0.3);ringCtx.close();ringCtx=null;}catch(e){}document.getElementById("soundStatus").innerText="Sound: ✅ ENABLED!";document.getElementById("soundStatus").style.color="#25d366";alert("Sound Enabled! ✅");}
-function hideUnblock(){document.getElementById("unblockBox").style.display="none";checkCamPerm();}
-function checkCamPerm(){if(!navigator.permissions||!navigator.permissions.query)return;navigator.permissions.query({name:"camera"}).then(function(r){var s=r.state;var el=document.getElementById("camPermStatus");if(!el)return;if(s==="granted"){el.innerText="Camera status: ✅ ALLOWED!";el.style.color="#25d366";document.getElementById("unblockBox").style.display="none";}else if(s==="denied"){el.innerText="Camera status: 🚫 BLOCKED by Chrome";el.style.color="#ff2d55";document.getElementById("unblockBox").style.display="block";}else{el.innerText="Camera status: ❓ Not asked yet - Tap Allow Camera";el.style.color="#ff9800";}}).catch(function(){});}
-function allowCamera(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Camera not supported - Open in Chrome");return;}navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop();});alert("✅ Camera + Mic Allowed!");checkCamPerm();}).catch(function(){document.getElementById("unblockBox").style.display="block";alert("❌ Camera Blocked! Tap 🔒 lock → Camera → Allow");});}
-function retryCamera(){document.getElementById("retryCamBtn").style.display="none";startCallStream(currentIsVideo);}
-function getAllAccounts(){try{return JSON.parse(localStorage.getItem("jim_accounts")||"[]");}catch(e){return[];}}
-function saveAllAccounts(a){localStorage.setItem("jim_accounts",JSON.stringify(a));}
-function syncAccountToList(acc){var list=getAllAccounts();var i=list.findIndex(function(x){return x.code===acc.code;});if(i>=0)list[i]=acc;else list.push(acc);saveAllAccounts(list);}
-function renderSavedAccounts(){var list=getAllAccounts();if(!list.length){document.getElementById("savedAccounts").innerHTML="";return;}var h="<b>👤 Your Saved Accounts - Tap to Login</b>";list.forEach(function(a){var pic=a.profilePic?"<img src='"+a.profilePic+"'>":a.name.charAt(0).toUpperCase();h+="<div class='acc-card'><div class='avatar'>"+pic+"</div><div style='flex:1'><b>"+a.name+"</b><br><small>"+(a.phone||"")+" • "+a.code+"</small></div><button style='width:auto;padding:10px 14px' onclick='loginAs(\""+a.code+"\")'>Login</button><button style='width:auto;padding:10px 14px;background:#a00' onclick='deleteAccountByCodeDirect(\""+a.code+"\")'>🗑️</button></div>";});document.getElementById("savedAccounts").innerHTML=h;}
-function loginAs(code){var list=getAllAccounts();var acc=list.find(function(x){return x.code===code;});if(!acc){alert("Account not found");return;}myAccount=acc;localStorage.setItem("jim_account",JSON.stringify(myAccount));showApp();}
-function deleteAccountByCodeDirect(code){if(!confirm("DELETE this account permanently? Code: "+code))return;var list=getAllAccounts().filter(function(x){return x.code!==code;});saveAllAccounts(list);if(myAccount&&myAccount.code===code){localStorage.removeItem("jim_account");localStorage.removeItem("jim_chats_v9");myAccount=null;document.getElementById("app").style.display="none";document.getElementById("login").style.display="block";}renderSavedAccounts();alert("Account deleted.");}
-if(myAccount){syncAccountToList(myAccount);showApp();}else{renderSavedAccounts();}
-function formatIntl(code,phone){var p=(phone||"").replace(/\D/g,"");if(p.charAt(0)==="0")p=p.slice(1);if(p.indexOf(code.replace("+",""))===0)return "+"+p;return code+p;}
-function syncCountry(){var c=document.getElementById("country").value;document.getElementById("country2").value=c;updatePreview();}
-function updatePreview(){var code=document.getElementById("country2").value;var ph=document.getElementById("phone").value;if(ph)document.getElementById("fullPreview").innerText="Your international number will be: "+formatIntl(code,ph);}
-document.getElementById("country").addEventListener("change",syncCountry);
-document.getElementById("phone").addEventListener("input",updatePreview);
-document.getElementById("country2").addEventListener("change",function(){document.getElementById("country").value=this.value;updatePreview();});
-function makeCode(){return "JIM-"+Math.floor(100000+Math.random()*900000);}
-function previewLoginPic(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pendingLoginPic=r.result;document.getElementById("loginPic").innerHTML="<img src='"+r.result+"'>";};r.readAsDataURL(f);}
-function createAccount(){var n=document.getElementById("name").value.trim();var codeC=document.getElementById("country2").value;var countryName=document.getElementById("country").options[document.getElementById("country").selectedIndex].text;var ph=document.getElementById("phone").value.trim();var pin=document.getElementById("pin").value.trim();if(!n){document.getElementById("msg").innerText="Enter your Name";return;}if(!ph){document.getElementById("msg").innerText="Enter Phone";return;}if(!pin){document.getElementById("msg").innerText="Enter PIN";return;}var full=formatIntl(codeC,ph);var code=makeCode();myAccount={name:n,phone:full,rawPhone:ph,countryCode:codeC,country:countryName,pin:pin,room:"global",code:code,created:Date.now(),profilePic:pendingLoginPic||"",ringtone:"tuutuu",ringtoneOn:true,customRingtone:"",customRingtoneName:""};localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);alert("Account Created!\n\nVerification Code: "+code+"\n\nSCREENSHOT THIS!");showApp();}
-function restoreAccount(){var n=document.getElementById("rName").value.trim();var c=document.getElementById("rCode").value.trim().toUpperCase();if(!n||!c){alert("Enter Name + Verification Code");return;}var list=getAllAccounts();var found=list.find(function(x){return x.code===c;});if(found){myAccount=found;myAccount.name=n;if(pendingLoginPic)myAccount.profilePic=pendingLoginPic;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);}else{myAccount={name:n,phone:"",countryCode:"+256",country:"Uganda +256",pin:"",room:"global",code:c,created:Date.now(),profilePic:pendingLoginPic||"",ringtone:"tuutuu",ringtoneOn:true,customRingtone:"",customRingtoneName:""};localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);}alert("Account Restored!\nWelcome back "+n);showApp();}
-function deleteAccountByCode(){var c=document.getElementById("dCode").value.trim().toUpperCase();if(!c){alert("Enter Verification Code to delete");return;}deleteAccountByCodeDirect(c);document.getElementById("dCode").value="";}
-function deleteCurrentAccount(){if(!myAccount)return;if(!confirm("DELETE THIS ACCOUNT PERMANENTLY?\n\n"+myAccount.name+" - "+myAccount.code))return;var code=myAccount.code;var list=getAllAccounts().filter(function(x){return x.code!==code;});saveAllAccounts(list);localStorage.removeItem("jim_account");localStorage.removeItem("jim_chats_v9");myAccount=null;location.reload();}
-function switchAccount(){document.getElementById("app").style.display="none";document.getElementById("login").style.display="block";renderSavedAccounts();}
-function updateProfileUI(){if(!myAccount)return;var pic=myAccount.profilePic||"";document.getElementById("topPicWrap").innerHTML=pic?"<img src='"+pic+"'>":"";var big=document.getElementById("profileBig");if(pic){big.innerHTML="<img src='"+pic+"' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";}else{big.innerText=myAccount.name.charAt(0).toUpperCase();}if(document.getElementById("ringtoneSelect"))document.getElementById("ringtoneSelect").value=myAccount.ringtone||"tuutuu";if(document.getElementById("ringtoneOn"))document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;if(document.getElementById("ringtoneName"))document.getElementById("ringtoneName").innerText=myAccount.customRingtoneName?"🎵 Gallery: "+myAccount.customRingtoneName:"";if(document.getElementById("editName"))document.getElementById("editName").value=myAccount.name||"";if(document.getElementById("editPhone"))document.getElementById("editPhone").value=myAccount.rawPhone||(myAccount.phone||"").replace(/^\+256/,"").replace(/^\+/,"");if(document.getElementById("setName2"))document.getElementById("setName2").innerText=myAccount.name;if(document.getElementById("linkedPhone"))document.getElementById("linkedPhone").innerText=myAccount.phone;if(document.getElementById("linkedCode"))document.getElementById("linkedCode").innerText=myAccount.code;}
-function saveProfile(){
-var nn=document.getElementById("editName").value.trim();
-var ph=document.getElementById("editPhone").value.trim();
-if(nn)myAccount.name=nn;
-if(ph){var code=myAccount.countryCode||"+256";myAccount.phone=formatIntl(code,ph);myAccount.rawPhone=ph;}
-localStorage.setItem("jim_account",JSON.stringify(myAccount));
-syncAccountToList(myAccount);
-document.getElementById("myNameShow").innerText=myAccount.name;
-document.getElementById("setName").innerText=myAccount.name;
-document.getElementById("setPhone").innerText=myAccount.phone;
-updateProfileUI();
-alert("✅ Profile Saved!\n\nName: "+myAccount.name+"\nPhone: "+myAccount.phone);
-}
-function changeProfilePic(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){myAccount.profilePic=r.result;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);updateProfileUI();alert("Profile picture updated! 🖼️");};r.readAsDataURL(f);input.value="";}
-function removeProfilePic(){myAccount.profilePic="";localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);updateProfileUI();alert("Profile picture removed");}
-function saveRingtonePref(){if(!myAccount)return;myAccount.ringtone=document.getElementById("ringtoneSelect").value;myAccount.ringtoneOn=document.getElementById("ringtoneOn").checked;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);}
-function uploadRingtone(input){var f=input.files[0];if(!f)return;if(f.size>4000000){alert("File too big - pick a shorter song under 4MB");return;}var r=new FileReader();r.onload=function(){myAccount.customRingtone=r.result;myAccount.customRingtoneName=f.name;myAccount.ringtone="custom";localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);updateProfileUI();alert("🎵 Ringtone saved: "+f.name);};r.readAsDataURL(f);input.value="";}
-function removeCustomRingtone(){myAccount.customRingtone="";myAccount.customRingtoneName="";myAccount.ringtone="tuutuu";localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);updateProfileUI();alert("Gallery ringtone removed - back to TUU-TUU");}
-function playTuutuu(){stopRingtone();try{ringCtx=new (window.AudioContext||window.webkitAudioContext)();if(ringCtx.state==="suspended")ringCtx.resume();var type=myAccount?(myAccount.ringtone||"tuutuu"):"tuutuu";var freq=type==="beep"?1200:type==="melody"?660:440;var dur=type==="tuutuu"?1.0:type==="beep"?0.2:0.5;var doTu=function(){if(!ringCtx)return;var t=ringCtx.currentTime;var o1=ringCtx.createOscillator();var g1=ringCtx.createGain();o1.type="sine";o1.frequency.value=freq;g1.gain.setValueAtTime(0.0001,t);g1.gain.exponentialRampToValueAtTime(0.7,t+0.05);g1.gain.setValueAtTime(0.7,t+dur);g1.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.05);o1.connect(g1);g1.connect(ringCtx.destination);o1.start(t);o1.stop(t+dur+0.1);var o2=ringCtx.createOscillator();var g2=ringCtx.createGain();var t2=t+dur+0.4;o2.type="sine";o2.frequency.value=freq;g2.gain.setValueAtTime(0.0001,t2);g2.gain.exponentialRampToValueAtTime(0.7,t2+0.05);g2.gain.setValueAtTime(0.7,t2+dur);g2.gain.exponentialRampToValueAtTime(0.0001,t2+dur+0.05);o2.connect(g2);g2.connect(ringCtx.destination);o2.start(t2);o2.stop(t2+dur+0.1);if(navigator.vibrate)navigator.vibrate([400,200,400]);};doTu();ringTimer=setInterval(doTu,3000);}catch(e){alert("Tap Enable Sound first, then Test again");}}
-function playRingtone(){if(myAccount&&myAccount.ringtoneOn===false)return;if(myAccount&&myAccount.ringtone==="custom"&&myAccount.customRingtone){stopRingtone();var a=document.getElementById("ringAudio");a.src=myAccount.customRingtone;a.volume=1.0;a.loop=true;a.play().catch(function(){playTuutuu();});if(navigator.vibrate)navigator.vibrate([400,200,400]);return;}playTuutuu();}
-function testRingtone(){if(!soundEnabled){alert("Tap 🔊 TAP HERE FIRST - Enable Sound on login first!");}playRingtone();}
-function stopRingtone(){if(ringTimer)clearInterval(ringTimer);ringTimer=null;if(ringCtx){try{ringCtx.close();}catch(e){}ringCtx=null;}var a=document.getElementById("ringAudio");if(a){a.pause();a.currentTime=0;}if(navigator.vibrate)navigator.vibrate(0);}
-function showApp(){document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";document.getElementById("myNameShow").innerText=myAccount.name;document.getElementById("myFlag").innerText=myAccount.countryCode||"";document.getElementById("showCode").innerText=myAccount.code;document.getElementById("setName").innerText=myAccount.name;document.getElementById("setCountry").innerText=myAccount.country||myAccount.countryCode||"-";document.getElementById("setPhone").innerText=myAccount.phone||"-";document.getElementById("setRoom").innerText="Global - No Room Needed";updateProfileUI();renderChatsList();renderContacts();renderCallsList();setTimeout(checkCamPerm,500);}
-function tab(id){document.getElementById("mainMenu").style.display="none";document.querySelectorAll(".page").forEach(function(p){p.classList.remove("on");});document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("on");});document.getElementById(id).classList.add("on");var map={chats:"t1",contacts:"t2",status:"t3",calls:"t4",settings:"t5"};var btn=document.getElementById(map[id]);if(btn)btn.classList.add("on");if(id==="chats")renderChatsList();if(id==="calls"){renderCallsList();checkCamPerm();}}
-function getAllChats(){try{return JSON.parse(localStorage.getItem("jim_chats_v9")||"{}");}catch(e){return{};}}
-function saveAllChats(o){localStorage.setItem("jim_chats_v9",JSON.stringify(o));}
-function renderChatsList(){var all=getAllChats();var contacts=getContacts();var names=Object.keys(all);contacts.forEach(function(c){if(!names.includes(c.name))names.push(c.name);});var groups=getGroups();var starred=getStarred();var metaCard="<div class='chat' onclick='openMetaAI()' style='border:2px solid #0088ff'><div class='avatar' style='background:#0088ff'>🤖</div><div style='flex:1'><b>Meta AI 🤖</b><br><small>Ask me anything - I'm your AI assistant!</small></div><span style='color:#0088ff'>›</span></div>";var h=metaCard+"<b>💬 Inbox - Chats + Groups</b><p style='font-size:12px;color:#aaa'>Tap to open. Direct chats deliver by phone. Groups deliver to everyone in group.</p>";groups.forEach(function(g){var chatName="👥 "+g;var msgs=all[chatName]||[];var last=msgs.length?msgs[msgs.length-1].text:"Tap to open group";if(last.length>40)last=last.slice(0,40)+"...";h+="<div class='chat' onclick='openGroup(\""+g.replace(/"/g,"")+"\")'><div class='avatar' style='background:#0088cc'>👥</div><div style='flex:1'><b>"+g+"</b> <span class='group-badge'>GROUP</span><br><small>"+last+" • "+msgs.length+" msgs</small></div><span>›</span></div>";});if(!names.length&&!groups.length)names=["Jimmy"];names.forEach(function(n){if(n.indexOf("👥 ")===0)return;if(n==="🤖 Meta AI")return;var msgs=all[n]||[];var last=msgs.length?(msgs[msgs.length-1].deleted?"🚫 Deleted":msgs[msgs.length-1].audio?"🎤 Voice":msgs[msgs.length-1].file?"📎 File / Photo":msgs[msgs.length-1].text):"Tap to start chatting";if(last.length>40)last=last.slice(0,40)+"...";var star=starred.includes(n)?" ⭐":"";h+="<div class='chat' onclick='openChat(\""+n.replace(/"/g,"")+"\")'><div class='avatar'>"+n.charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+n+star+"</b><br><small>"+last+" • "+msgs.length+" msgs</small></div><span>›</span></div>";});document.getElementById("chatsList").innerHTML=h;}
-function openChat(name){currentChat=name;currentIsGroup=false;tab("chats");document.getElementById("chatsList").style.display="none";document.getElementById("chatView").style.display="block";document.getElementById("chatWithName").innerText=name;document.getElementById("chatAvatar").innerText=name.charAt(0).toUpperCase();var c=getContacts().find(function(x){return x.name===name;});document.getElementById("chatPhoneShow").innerText=c?c.phone:"";document.getElementById("chatMenu").style.display="none";loadChat();checkTyping();listenFirebaseChat(name);}
-function backToList(){currentChat=null;document.getElementById("chatView").style.display="none";document.getElementById("chatsList").style.display="block";renderChatsList();}
-function toggleChatMenu(){var m=document.getElementById("chatMenu");m.style.display=(m.style.display==="block"?"none":"block");}
-function loadChat(){if(!currentChat)return;var all=getAllChats();var msgs=all[currentChat]||[];var h="";if(!msgs.length)h="<div class='msg'>Hi! 👋<br><small>"+(currentIsGroup?"Send a message - everyone in this group will see it!":"Send a message - it delivers by phone number, name spelling doesn't matter!")+"</small></div>";msgs.forEach(function(c,i){if(c.deleted){h+="<div class='msg' style='background:#333;font-style:italic'>🚫 This message was deleted<br><small>Deleted for everyone</small></div>";}else if(c.audio){h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'><audio controls src='"+c.audio+"' style='width:100%'></audio><br><small>🎤 Voice • "+(c.from||"")+"</small></div>";}else if(c.file){if(c.fileType&&c.fileType.indexOf("image")===0){h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.text||"📷 Photo")+"<img src='"+c.file+"'><br><small>📎 "+(c.from||"")+"</small></div>";}else{h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>📎 "+(c.fileName||"File")+"<br><small>"+(c.from||"")+"</small></div>";}}else if(c.once){h+="<div class='msg' onclick='viewOnceMsg(this,"+i+")'>👁️ View Once - Tap to view<br><small>Tap to delete</small></div>";}else{h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.from?("<b>"+c.from+":</b> "):"")+c.text+"<br><small>"+(c.isOther?"Received":"Sent")+" • Tap to delete</small></div>";}});document.getElementById("chatBox").innerHTML=h;}
-function toggleEmoji(){var p=document.getElementById("emojiPanel");p.style.display=(p.style.display==="block"?"none":"block");if(p.style.display==="block")showEmojiTab('emoji');}
-function addEmoji(e){document.getElementById("txt").value+=e;checkTyping();}
-function checkTyping(){}
-function handleMicSend(){recordVoice();}
-function sendMsg(){if(!currentChat){alert("Tap a person first");return;}var t=document.getElementById("txt").value;if(!t)return;var once=document.getElementById("viewOnce").checked;if(currentChat==="🤖 Meta AI"){addChatMsg({text:t,from:getMyName()});var q=t;setTimeout(function(){addChatMsg({text:askMetaAI(q),from:"Meta AI",isOther:true});},600);document.getElementById("txt").value="";document.getElementById("viewOnce").checked=false;checkTyping();return;}var fbId=sendToFirebase(currentChat,{text:t,once:once});addChatMsg({text:t,once:once,from:getMyName(),fromPhone:getMyPhone(),fbId:fbId});document.getElementById("txt").value="";document.getElementById("viewOnce").checked=false;checkTyping();}
-function addChatMsg(obj){if(!currentChat)return;var all=getAllChats();if(!all[currentChat])all[currentChat]=[];all[currentChat].push(obj);saveAllChats(all);loadChat();}
-function sendFile(input){if(!currentChat){alert("Tap a person first");return;}var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){addChatMsg({text:"📷 Photo",file:r.result,fileType:f.type,fileName:f.name,from:getMyName()});};r.readAsDataURL(f);input.value="";}
-function deleteMsg(i){pendingDelete=i;document.getElementById("delMenu").style.display="block";}
-function closeDelMenu(){pendingDelete=-1;document.getElementById("delMenu").style.display="none";}
-function doDelete(mode){if(pendingDelete<0)return;var all=getAllChats();if(mode==="everyone"){var msg=all[currentChat][pendingDelete];if(msg&&msg.fbId&&fbDB){if(currentIsGroup){fbDB.ref("jimchat_v22/groups/"+getGroupKey(currentChat.replace("👥 ",""))+"/messages/"+msg.fbId).remove();}else{fbDB.ref("jimchat_v22/direct/"+getChatKey(currentChat)+"/messages/"+msg.fbId).remove();}}all[currentChat][pendingDelete]={deleted:true,time:Date.now()};}else{all[currentChat].splice(pendingDelete,1);}saveAllChats(all);closeDelMenu();loadChat();}
-function viewOnceMsg(el,i){var all=getAllChats();var msgs=all[currentChat]||[];if(msgs[i].deleted)return;el.innerHTML=msgs[i].text+"<br><small>Disappearing...</small>";setTimeout(function(){var a2=getAllChats();if(a2[currentChat]&&a2[currentChat][i]){a2[currentChat][i]={deleted:true};saveAllChats(a2);loadChat();}},3000);}
-function clearThisChat(){if(!currentChat)return;if(!confirm("Clear this chat?"))return;var all=getAllChats();all[currentChat]=[];saveAllChats(all);loadChat();document.getElementById("chatMenu").style.display="none";}
-function deleteThisChat(){if(!currentChat)return;if(!confirm("Delete this chat completely?"))return;var all=getAllChats();delete all[currentChat];saveAllChats(all);document.getElementById("chatMenu").style.display="none";backToList();}
-function clearChats(){if(confirm("Clear ALL chats?")){localStorage.removeItem("jim_chats_v9");renderChatsList();backToList();}}
-function addStatus(){var s=document.getElementById("st").value;var f=document.getElementById("stPic").files[0];if(!s&&!f)return;if(f){var r=new FileReader();r.onload=function(){document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"<br><img src='"+r.result+"' style='width:100%;border-radius:10px;margin-top:5px'></div>";};r.readAsDataURL(f);}else{document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"</div>";}document.getElementById("st").value="";}
-var recorder=null,chunks=[];
-function recordVoice(){if(!currentChat){alert("Tap a person first");return;}if(recorder&&recorder.state=="recording"){recorder.stop();document.getElementById("recStat").innerText="";return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice not supported");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=function(e){chunks.push(e.data);};recorder.onstop=function(){var blob=new Blob(chunks,{type:"audio/webm"});var url=URL.createObjectURL(blob);addChatMsg({text:"",audio:url});};recorder.start();document.getElementById("recStat").innerText="● Recording... tap 🎤 again to stop & send";}).catch(function(){alert("Allow microphone to record voice");});}
-function changeName(){var nn=document.getElementById("newName").value.trim();if(!nn)return;myAccount.name=nn;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);document.getElementById("myNameShow").innerText=nn;document.getElementById("setName").innerText=nn;updateProfileUI();alert("Name changed to "+nn);}
-function logout(){if(!confirm("Logout? Your code is saved: "+(myAccount?myAccount.code:""))){return;}localStorage.removeItem("jim_account");location.reload();}
-function getContacts(){try{return JSON.parse(localStorage.getItem("jim_contacts")||"[]");}catch(e){return[];}}
-function saveContacts(c){localStorage.setItem("jim_contacts",JSON.stringify(c));}
-function renderContacts(){var all=getContacts();var q=(document.getElementById("searchContact").value||"").toLowerCase();var list=all.filter(function(c){return c.name.toLowerCase().includes(q)||(c.phone||"").includes(q);});document.getElementById("contactCount").innerText=all.length+" contacts saved";if(!list.length){document.getElementById("contactList").innerHTML="<p style='color:#aaa'>No contacts yet. Tap Import or Add Contact above.</p>";return;}var h="";list.forEach(function(c){h+="<div class='contact' onclick='openChat(\""+c.name.replace(/"/g,"")+"\")'><div class='avatar'>"+(c.name||"?").charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+c.name+"</b><br><small>"+(c.phone||"")+"</small></div><span>💬</span></div>";});document.getElementById("contactList").innerHTML=h;}
-function renderCallsList(){var all=getContacts();if(!all.length)all=[{name:"Jimmy",phone:""}];var h="";all.forEach(function(c){h+="<div class='chat'><div class='avatar'>"+(c.name||"?").charAt(0).toUpperCase()+"</div><div style='flex:1'><b>"+c.name+"</b><br><small>"+(c.phone||"")+"</small></div><span style='font-size:22px;cursor:pointer' onclick='startCallFromList(\""+c.name.replace(/"/g,"")+"\",true)'>📹</span><span style='font-size:22px;cursor:pointer' onclick='startCallFromList(\""+c.name.replace(/"/g,"")+"\",false)'>📞</span></div>";});document.getElementById("callsList").innerHTML=h;}
-function addContactManual(){var n=document.getElementById("newCName").value.trim();var p=document.getElementById("newCPhone").value.trim();var cc=document.getElementById("newCCountry").value;if(!n){alert("Enter contact name");return;}if(!p){alert("Enter contact PHONE - chat is by phone!");return;}var full=formatIntl(cc,p);var all=getContacts();all.push({name:n,phone:full});saveContacts(all);document.getElementById("newCName").value="";document.getElementById("newCPhone").value="";renderContacts();renderChatsList();renderCallsList();alert("Added "+n+" - "+full);}
-async function importContacts(){if(!navigator.contacts||!navigator.contacts.select){alert("Your phone browser blocks auto-import. Add contacts manually below.");return;}try{var picked=await navigator.contacts.select(["name","tel"],{multiple:true});if(!picked.length){alert("No contacts selected");return;}var all=getContacts();picked.forEach(function(c){var nm=(c.name&&c.name[0])||"Unknown";var ph=(c.tel&&c.tel[0])||"";if(!all.find(function(x){return x.name===nm&&x.phone===ph;}))all.push({name:nm,phone:ph});});saveContacts(all);renderContacts();renderChatsList();renderCallsList();alert("Imported "+picked.length+" contacts!");}catch(e){alert("Import cancelled or blocked. Add manually instead.");}}
-function simulateIncoming(){var name=currentChat||(getContacts()[0]?getContacts()[0].name:"Jimmy");document.getElementById("incName").innerText=name+" is calling...";document.getElementById("incAvatar").innerText=name.charAt(0).toUpperCase();document.getElementById("incomingOverlay").style.display="block";playRingtone();}
-function acceptIncoming(){stopRingtone();document.getElementById("incomingOverlay").style.display="none";var name=document.getElementById("incName").innerText.replace(" is calling...","");currentChat=name;openCallScreen(name,true);setTimeout(function(){document.getElementById("callStatus").innerText="✅ CONNECTED • Video";document.getElementById("callStatus").style.color="#25d366";},500);}
-function declineIncoming(){stopRingtone();document.getElementById("incomingOverlay").style.display="none";alert("Call Declined");}
-function startCallFromList(name,isVideo){currentChat=name;if(isVideo)startVideoCall();else startVoiceCall();}
-function startVideoCall(){if(!currentChat){alert("Open a chat first, then tap 📹");return;}openCallScreen(currentChat,true);}
-function startVoiceCall(){if(!currentChat){alert("Open a chat first, then tap 📞");return;}openCallScreen(currentChat,false);}
-function addPersonToCall(){var n=prompt("Add person to call - Enter name:");if(n){alert("Added "+n+" to call (group call coming soon)");}}
-function toggleFlash(){isFlashOn=!isFlashOn;var b=document.getElementById("flashBtn");b.style.background=isFlashOn?"#fff":"rgba(0,0,0,0.6)";b.style.color=isFlashOn?"#000":"#fff";if(callStream){try{var track=callStream.getVideoTracks()[0];if(track&&track.applyConstraints){track.applyConstraints({advanced:[{torch:isFlashOn}]}).catch(function(){});}}catch(e){}}if(isFlashOn)alert("Flash ON 🔦");else alert("Flash OFF");}
-function toggleSpeaker(){isSpeakerOn=!isSpeakerOn;var b=document.getElementById("speakerBtn");b.classList.toggle("active",isSpeakerOn);var v=document.getElementById("callVideo");if(v){v.muted=!isSpeakerOn;}alert(isSpeakerOn?"Speaker ON 🔊":"Speaker OFF - Earpiece");}
-function showCallMore(){alert("More Options:\n\n• Add Person - top right 👤+\n• Flip Camera - top right 🔄\n• Flash - top right 🔦\n• Speaker / Video / Mute - bottom bar");}
-function openCallScreen(name,isVideo){currentIsVideo=isVideo;currentCallName=name;currentFacing="user";isMuted=false;isCamOff=false;isSpeakerOn=true;isFlashOn=false;document.getElementById("callOverlay").style.display="block";document.getElementById("callName").innerText=name;var pic=myAccount&&myAccount.profilePic?"<img src='"+myAccount.profilePic+"'>":name.charAt(0).toUpperCase();document.getElementById("callAvatar").innerHTML=pic;document.getElementById("callStatus").innerText=isVideo?"📷 Starting camera...":"📞 RINGING... TUU-TUU";document.getElementById("callStatus").style.color="#fff";document.getElementById("callStatus").classList.add("ringing");document.getElementById("retryCamBtn").style.display="none";document.getElementById("callVideo").style.display="block";document.getElementById("callSide").style.display=isVideo?"flex":"none";document.getElementById("camLabel").innerText="Camera: Front";document.getElementById("muteBtn").innerText="🎤";document.getElementById("muteBtn").classList.remove("muted");document.getElementById("camBtn").innerText="📹";document.getElementById("camBtn").classList.remove("active");document.getElementById("speakerBtn").classList.add("active");callSecs=0;updateCallTimer();playRingtone();if(connectTimer)clearTimeout(connectTimer);connectTimer=setTimeout(function(){stopRingtone();document.getElementById("callStatus").innerText="✅ CONNECTED • "+(isVideo?"Video":"Voice")+" - Person Received!";document.getElementById("callStatus").style.color="#25d366";document.getElementById("callStatus").classList.remove("ringing");callSecs=0;},4000);if(callTimerInt)clearInterval(callTimerInt);callTimerInt=setInterval(function(){callSecs++;updateCallTimer();},1000);startCallStream(isVideo);}
-function startCallStream(isVideo){var status=document.getElementById("callStatus");status.innerText="📷 Starting camera... Allow camera when asked";var tryVideoOnly=function(){navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:currentFacing}}}).then(function(s){callStream=s;var v=document.getElementById("callVideo");v.srcObject=s;v.style.display="block";v.muted=true;v.onloadedmetadata=function(){v.play();};v.play();status.innerText="✅ CONNECTED • Camera ON (Video Only)";status.style.color="#25d366";status.classList.remove("ringing");stopRingtone();navigator.mediaDevices.getUserMedia({audio:true}).then(function(a){a.getTracks().forEach(function(t){callStream.addTrack(t);});}).catch(function(){});}).catch(function(){navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s2){callStream=s2;var v=document.getElementById("callVideo");v.srcObject=s2;v.style.display="block";v.play();status.innerText="✅ CONNECTED • Camera ON";status.style.color="#25d366";stopRingtone();}).catch(function(){status.innerText="❌ Camera BLOCKED - Tap button below";status.style.color="#ff2d55";document.getElementById("retryCamBtn").style.display="inline-block";stopRingtone();});});};if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.innerText="❌ Camera not supported - Open in Chrome";document.getElementById("retryCamBtn").style.display="inline-block";return;}tryVideoOnly();}
-function switchCamera(){if(!currentIsVideo)return;currentFacing=currentFacing==="user"?"environment":"user";document.getElementById("camLabel").innerText="Camera: "+(currentFacing==="user"?"Front":"Back");if(callStream){callStream.getTracks().forEach(function(t){t.stop();});callStream=null;}startCallStream(true);}
-function updateCallTimer(){var m=Math.floor(callSecs/60),s=callSecs%60;document.getElementById("callTimer").innerText=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s);}
-function toggleMute(){isMuted=!isMuted;if(callStream){callStream.getAudioTracks().forEach(function(t){t.enabled=!isMuted;});}var b=document.getElementById("muteBtn");b.innerText=isMuted?"🔇":"🎤";b.classList.toggle("muted",isMuted);}
-function toggleCam(){isCamOff=!isCamOff;if(callStream){callStream.getVideoTracks().forEach(function(t){t.enabled=!isCamOff;});}var b=document.getElementById("camBtn");b.innerText=isCamOff?"🚫📹":"📹";b.classList.toggle("active",isCamOff);var v=document.getElementById("callVideo");if(v)v.style.display=isCamOff?"none":"block";}
-function endCall(){stopRingtone();if(connectTimer)clearTimeout(connectTimer);if(callTimerInt)clearInterval(callTimerInt);if(callStream){callStream.getTracks().forEach(function(t){t.stop();});callStream=null;}document.getElementById("callVideo").srcObject=null;document.getElementById("callOverlay").style.display="none";if(currentChat){var all=getAllChats();if(!all[currentChat])all[currentChat]=[];all[currentChat].push({text:"📞 Call ended • "+document.getElementById("callTimer").innerText});saveAllChats(all);loadChat();renderChatsList();}}
+render();
 </script>
 </body>
 </html>
