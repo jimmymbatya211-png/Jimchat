@@ -46,8 +46,13 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .wabar button{width:42px;height:42px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:20px;flex-shrink:0}
 .wabar button.green{background:#00a884}
 .wabar input{flex:1;padding:12px;border-radius:20px;border:0;background:#2a3942;color:#fff;font-size:15px;outline:none}
-.emoji-panel{display:none;background:#202c33;padding:10px;border-radius:15px;margin-top:8px}
-.emoji-panel button{font-size:24px;background:#2a3942;border:0;padding:8px;border-radius:10px;margin:3px}
+.emoji-panel{display:none;background:#202c33;padding:10px;border-radius:15px;margin-top:8px;max-height:320px;overflow-y:auto}
+.emoji-panel button{font-size:26px;background:#2a3942;border:0;padding:8px;border-radius:10px;margin:3px}
+.emoji-tabs{display:flex;gap:6px;margin-bottom:8px;position:sticky;top:0;background:#202c33;padding-bottom:6px}
+.emoji-tabs button{flex:1;font-size:14px;padding:10px;background:#2a3942;color:#fff;border:0;border-radius:10px}
+.emoji-tabs button.on{background:#00a884}
+.sticker-img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:#fff;padding:2px}
+.gif-img{width:90px;height:90px;object-fit:cover;border-radius:10px}
 .chat-head{display:flex;align-items:center;gap:10px;background:#202c33;padding:10px;border-radius:10px;margin-bottom:10px}
 .chat-head button{background:none;border:0;color:#fff;font-size:20px}
 .chat-head .icons{margin-left:auto;font-size:20px}
@@ -99,7 +104,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v32 - Red Contacts + Send Fix 🔴📲</p>
+<p>Jimchat v33 - Emoji GIF Stickers 😀🎞️⭐</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
 <p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
@@ -177,17 +182,25 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 <div id="chatBox"></div>
 <div id="emojiPanel" class="emoji-panel">
-<button onclick="addEmoji('😀')">😀</button><button onclick="addEmoji('😂')">😂</button><button onclick="addEmoji('❤️')">❤️</button><button onclick="addEmoji('🔥')">🔥</button><button onclick="addEmoji('👍')">👍</button><button onclick="addEmoji('🙏')">🙏</button><button onclick="addEmoji('😭')">😭</button><button onclick="addEmoji('😍')">😍</button><button onclick="addEmoji('😎')">😎</button><button onclick="addEmoji('💔')">💔</button><button onclick="addEmoji('🎉')">🎉</button><button onclick="addEmoji('👋')">👋</button>
+<div class="emoji-tabs">
+<button id="tabEmoji" class="on" onclick="showEmojiTab('emoji')">😀 Emoji</button>
+<button id="tabGif" onclick="showEmojiTab('gif')">GIF</button>
+<button id="tabSticker" onclick="showEmojiTab('sticker')">⭐ Stickers</button>
+</div>
+<div id="emojiGrid"></div>
+<div id="gifGrid" style="display:none"></div>
+<div id="stickerGrid" style="display:none"></div>
 </div>
 <div class="wabar">
-<button onclick="toggleEmoji()">😊</button>
 <input id="txt" placeholder="Message" oninput="checkTyping()">
-<button id="micBtn" class="green" onclick="handleMicSend()">🎤</button>
+<button id="micBtn" class="green" onclick="handleMicSend()">SEND</button>
 <button onclick="document.getElementById('fileInput').click()">📎</button>
 <button onclick="document.getElementById('camInput').click()">📷</button>
+<button onclick="toggleEmoji()">😊</button>
 </div>
 <input type="file" id="fileInput" hidden onchange="sendFile(this)">
 <input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)">
+<input type="file" id="stickerInput" hidden accept="image/*" onchange="createSticker(this)">
 <label style="display:block;margin-top:8px"><input type="checkbox" id="viewOnce"> 👁️ View Once</label>
 <p id="recStat" style="font-size:13px;color:#ff8080"></p>
 </div>
@@ -284,7 +297,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <div class="set-row" onclick="toggleSet('callsSet')"><div class="set-icon">📞</div><div><div class="set-title">Calls</div><div class="set-sub">Camera, microphone, test call</div></div></div>
 <div id="callsSet" class="set-detail"><b>📞 Calls</b><p id="camPermStatus">Camera status: Checking...</p><button onclick="allowCamera()" style="background:#00a884;color:#fff">📷 Allow Camera + Mic</button><button onclick="checkCamPerm()" style="background:#333;color:#fff">🔄 Check Camera Permission Again</button><button onclick="simulateIncoming()" style="background:#ff9800;color:#fff">📲 TEST - Simulate Incoming Call</button></div>
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat, version</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v32 - Red Contacts + Send Fix<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v33 - Emoji GIF Stickers<br>Made by Jimmy<br>Chats deliver by phone number.<br>Groups deliver by group name.</p></div>
 </div>
 </div>
 <button class="fab-contacts" onclick="tab('contacts')" title="Contacts">💬+</button>
@@ -344,6 +357,56 @@ var callStream=null,callTimerInt=null,callSecs=0,isMuted=false,isCamOff=false,is
 var currentFacing="user",currentIsVideo=false,currentCallName="";
 var ringCtx=null,ringTimer=null,soundEnabled=false,connectTimer=null;
 var pendingLoginPic="";
+/* --- EMOJI / GIF / STICKER v33 --- */
+var ALL_EMOJIS="😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😡 😠 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💯 ✨ ⭐ 🌟 🔥 🎉 🎊 🎈 🎁 🏆 🥇 🥈 🥉 ⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🎯 🎮 🎲 🧩 🎸 🎤 🎧 🎷 🎺 🎻 🥁 🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛵 🏍️ 🚲 ✈️ 🚀 🛸 🚢 ⛵ 🏠 🏡 🏢 🏥 🏫 🏟️ 🍔 🍟 🍕 🌭 🍿 🍩 🍪 🎂 🍰 🍫 🍦 🍎 🍌 🍇 🍓 🥭 🍑 🥥 🥑 🍆 🥕 🌽 🌶️ 🍄 🥜 🍞 🧀 🥚 🍳 🥓 🍗 🍖 🍤 🍣 🍜 🍝 🍛 🍱 🥟 🍙 🍚 🍡 🥤 🧋 🍵 ☕ 🍺 🥂 🍷 🥃 🍸 🍹 🧃 🧊 🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🦣 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🦬 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐈 🐓 🦃 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦫 🦦 🦥 🐁 🐀 🐿️ 🦔 🌸 🌹 🌺 🌻 🌼 🌷 🌱 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 👏 🙌 🙏 🤲 🤝 👍 👎 👊 ✊ 🤛 🤜 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐️ 🖖 👋 🤙 💪 🦾 🦿 🦵 🦶 👂 👃 🧠 🦷 🦴 👀 👁️ 👅 👄 💋 🩸 👶 👧 🧒 👦 👩 🧑 👨 👴 👵 👱 👲 👳 🧕 👮 👷 👨‍💻 👩‍💻 🧑‍🎤 👨‍🎤 🧑‍🎨 👨‍🎨 🦸 🦹 🧙 🧚 🧛 🧜 🧝 🧞 🧟 👼 🤰 🤱 👼 🙇 💁 🙅 🙆 🙋 🧏 🤦 🤷 🙎 🙍 💇 💆 🧖 🧘 🛀 🛌 🧎 🧍 🧎‍♀️ 🚶 🏃 💃 🕺 👯 🧎 🧍 🧖 🧘".split(" ");
+var GIFS=["https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif","https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif","https://media.giphy.com/media/26FfXKX6h1xP1c7qE/giphy.gif","https://media.giphy.com/media/1zSz5wplkQpF2/giphy.gif","https://media.giphy.com/media/3o6ZtaO9BZHcOjmE0/giphy.gif","https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif","https://media.giphy.com/media/l2JhxfyjG9I9qX4g0/giphy.gif","https://media.giphy.com/media/3o7btPCcd7xUo9gRSo/giphy.gif","https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif","https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif","https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif","https://media.giphy.com/media/26tk0jMv8Y7s9XJ6g/giphy.gif"];
+function getStickers(){try{return JSON.parse(localStorage.getItem("jim_stickers")||"[]");}catch(e){return[];}}
+function saveStickers(s){localStorage.setItem("jim_stickers",JSON.stringify(s));}
+function showEmojiTab(tab){
+document.getElementById("tabEmoji").classList.toggle("on",tab==="emoji");
+document.getElementById("tabGif").classList.toggle("on",tab==="gif");
+document.getElementById("tabSticker").classList.toggle("on",tab==="sticker");
+document.getElementById("emojiGrid").style.display=tab==="emoji"?"block":"none";
+document.getElementById("gifGrid").style.display=tab==="gif"?"block":"none";
+document.getElementById("stickerGrid").style.display=tab==="sticker"?"block":"none";
+if(tab==="emoji"&&!document.getElementById("emojiGrid").innerHTML){var h="<b>😀 Smileys</b><br>";ALL_EMOJIS.forEach(function(e){h+="<button onclick=\"addEmoji('"+e+"')\">"+e+"</button>";});document.getElementById("emojiGrid").innerHTML=h;}
+if(tab==="gif"&&!document.getElementById("gifGrid").innerHTML){var g="<b>🎞️ GIFs - Tap to send</b><br>";GIFS.forEach(function(u){g+="<img class='gif-img' src='"+u+"' onclick=\"sendGif('"+u+"')\">";});document.getElementById("gifGrid").innerHTML=g;}
+if(tab==="sticker"){renderStickers();}
+}
+function renderStickers(){
+var s=getStickers();
+var h="<button style='width:100%;background:#00a884;color:#fff;font-size:16px;padding:12px' onclick=\"document.getElementById('stickerInput').click()\">➕ CREATE STICKER - Pick Photo From Gallery</button><p style='font-size:12px;color:#aaa'>Your stickers are SAVED forever on this phone. Tap one to send.</p>";
+if(!s.length)h+="<p style='color:#aaa'>No stickers yet. Tap CREATE STICKER above!<br>Try: your face, your dog, a meme, Jimmy logo!</p>";
+s.forEach(function(st,i){h+="<img class='sticker-img' src='"+st+"' onclick='sendSticker("+i+")' oncontextmenu='deleteSticker(event,"+i+")'>";});
+h+="<br><small style='color:#aaa'>Long-press a sticker to delete it</small>";
+document.getElementById("stickerGrid").innerHTML=h;
+}
+function createSticker(input){
+var f=input.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){
+var img=new Image();
+img.onload=function(){
+var c=document.createElement("canvas");var size=512;var w=img.width,h2=img.height;var s=Math.min(size/w,size/h2);c.width=w*s;c.height=h2*s;var ctx=c.getContext("2d");ctx.drawImage(img,0,0,c.width,c.height);
+var data=c.toDataURL("image/png");
+var arr=getStickers();arr.push(data);saveStickers(arr);renderStickers();alert("⭐ Sticker SAVED! Tap it anytime to send!");
+};
+img.src=r.result;
+};
+r.readAsDataURL(f);input.value="";
+}
+function deleteSticker(e,i){e.preventDefault();if(!confirm("Delete this sticker?"))return;var arr=getStickers();arr.splice(i,1);saveStickers(arr);renderStickers();}
+function sendSticker(i){
+if(!currentChat){alert("Open a chat first");return;}
+var s=getStickers()[i];if(!s)return;
+addChatMsg({text:"⭐ Sticker",file:s,fileType:"image/png",fileName:"sticker.png",from:getMyName()});
+document.getElementById("emojiPanel").style.display="none";
+}
+function sendGif(url){
+if(!currentChat){alert("Open a chat first");return;}
+addChatMsg({text:"🎞️ GIF",file:url,fileType:"image/gif",fileName:"gif.gif",from:getMyName()});
+document.getElementById("emojiPanel").style.display="none";
+}
 function toggleSet(id){var el=document.getElementById(id);if(!el)return;var isOpen=el.style.display==="block";document.querySelectorAll(".set-detail").forEach(function(d){d.style.display="none";});el.style.display=isOpen?"none":"block";}
 function openMetaAI(){
 currentChat="🤖 Meta AI";currentIsGroup=false;tab("chats");
@@ -472,9 +535,9 @@ function openChat(name){currentChat=name;currentIsGroup=false;tab("chats");docum
 function backToList(){currentChat=null;document.getElementById("chatView").style.display="none";document.getElementById("chatsList").style.display="block";renderChatsList();}
 function toggleChatMenu(){var m=document.getElementById("chatMenu");m.style.display=(m.style.display==="block"?"none":"block");}
 function loadChat(){if(!currentChat)return;var all=getAllChats();var msgs=all[currentChat]||[];var h="";if(!msgs.length)h="<div class='msg'>Hi! 👋<br><small>"+(currentIsGroup?"Send a message - everyone in this group will see it!":"Send a message - it delivers by phone number, name spelling doesn't matter!")+"</small></div>";msgs.forEach(function(c,i){if(c.deleted){h+="<div class='msg' style='background:#333;font-style:italic'>🚫 This message was deleted<br><small>Deleted for everyone</small></div>";}else if(c.audio){h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'><audio controls src='"+c.audio+"' style='width:100%'></audio><br><small>🎤 Voice • "+(c.from||"")+"</small></div>";}else if(c.file){if(c.fileType&&c.fileType.indexOf("image")===0){h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.text||"📷 Photo")+"<img src='"+c.file+"'><br><small>📎 "+(c.from||"")+"</small></div>";}else{h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>📎 "+(c.fileName||"File")+"<br><small>"+(c.from||"")+"</small></div>";}}else if(c.once){h+="<div class='msg' onclick='viewOnceMsg(this,"+i+")'>👁️ View Once - Tap to view<br><small>Tap to delete</small></div>";}else{h+="<div class='msg"+(c.isOther?" other":"")+"' onclick='deleteMsg("+i+")'>"+(c.from?("<b>"+c.from+":</b> "):"")+c.text+"<br><small>"+(c.isOther?"Received":"Sent")+" • Tap to delete</small></div>";}});document.getElementById("chatBox").innerHTML=h;}
-function toggleEmoji(){var p=document.getElementById("emojiPanel");p.style.display=(p.style.display==="block"?"none":"block");}
+function toggleEmoji(){var p=document.getElementById("emojiPanel");p.style.display=(p.style.display==="block"?"none":"block");if(p.style.display==="block")showEmojiTab('emoji');}
 function addEmoji(e){document.getElementById("txt").value+=e;checkTyping();}
-function checkTyping(){var t=document.getElementById("txt").value;var btn=document.getElementById("micBtn");if(t.trim()){btn.innerText="➤";btn.onclick=sendMsg;}else{btn.innerText="🎤";btn.onclick=handleMicSend;}}
+function checkTyping(){var t=document.getElementById("txt").value;var btn=document.getElementById("micBtn");if(t.trim()){btn.innerText="SEND";btn.style.fontSize="12px";btn.onclick=sendMsg;}else{btn.innerText="MIC";btn.style.fontSize="12px";btn.onclick=handleMicSend;}}
 function handleMicSend(){recordVoice();}
 function sendMsg(){if(!currentChat){alert("Tap a person first");return;}var t=document.getElementById("txt").value;if(!t)return;var once=document.getElementById("viewOnce").checked;if(currentChat==="🤖 Meta AI"){addChatMsg({text:t,from:getMyName()});var q=t;setTimeout(function(){addChatMsg({text:askMetaAI(q),from:"Meta AI",isOther:true});},600);document.getElementById("txt").value="";document.getElementById("viewOnce").checked=false;checkTyping();return;}var fbId=sendToFirebase(currentChat,{text:t,once:once});addChatMsg({text:t,once:once,from:getMyName(),fromPhone:getMyPhone(),fbId:fbId});document.getElementById("txt").value="";document.getElementById("viewOnce").checked=false;checkTyping();}
 function addChatMsg(obj){if(!currentChat)return;var all=getAllChats();if(!all[currentChat])all[currentChat]=[];all[currentChat].push(obj);saveAllChats(all);loadChat();}
@@ -488,7 +551,7 @@ function deleteThisChat(){if(!currentChat)return;if(!confirm("Delete this chat c
 function clearChats(){if(confirm("Clear ALL chats?")){localStorage.removeItem("jim_chats_v9");renderChatsList();backToList();}}
 function addStatus(){var s=document.getElementById("st").value;var f=document.getElementById("stPic").files[0];if(!s&&!f)return;if(f){var r=new FileReader();r.onload=function(){document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"<br><img src='"+r.result+"' style='width:100%;border-radius:10px;margin-top:5px'></div>";};r.readAsDataURL(f);}else{document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"</div>";}document.getElementById("st").value="";}
 var recorder=null,chunks=[];
-function recordVoice(){if(!currentChat){alert("Tap a person first");return;}if(recorder&&recorder.state=="recording"){recorder.stop();document.getElementById("recStat").innerText="";return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice not supported");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=function(e){chunks.push(e.data);};recorder.onstop=function(){var blob=new Blob(chunks,{type:"audio/webm"});var url=URL.createObjectURL(blob);addChatMsg({text:"",audio:url});};recorder.start();document.getElementById("recStat").innerText="● Recording... tap 🎤 again to stop & send";}).catch(function(){alert("Allow microphone to record voice");});}
+function recordVoice(){if(!currentChat){alert("Tap a person first");return;}if(recorder&&recorder.state=="recording"){recorder.stop();document.getElementById("recStat").innerText="";return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice not supported");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=function(e){chunks.push(e.data);};recorder.onstop=function(){var blob=new Blob(chunks,{type:"audio/webm"});var url=URL.createObjectURL(blob);addChatMsg({text:"",audio:url});};recorder.start();document.getElementById("recStat").innerText="● Recording... tap MIC again to stop & send";}).catch(function(){alert("Allow microphone to record voice");});}
 function changeName(){var nn=document.getElementById("newName").value.trim();if(!nn)return;myAccount.name=nn;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);document.getElementById("myNameShow").innerText=nn;document.getElementById("setName").innerText=nn;updateProfileUI();alert("Name changed to "+nn);}
 function logout(){if(!confirm("Logout? Your code is saved: "+(myAccount?myAccount.code:""))){return;}localStorage.removeItem("jim_account");location.reload();}
 function getContacts(){try{return JSON.parse(localStorage.getItem("jim_contacts")||"[]");}catch(e){return[];}}
