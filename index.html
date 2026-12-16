@@ -2,13 +2,20 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jimchat">
+<meta name="theme-color" content="#111b21">
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSmltY2hhdCIsInNob3J0X25hbWUiOiJKaW1jaGF0Iiwic3RhcnRfdXJsIjoiLi8_aG9tZXNob3JlPXRydWUiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMTExYjIxIiwidGhlbWVfY29sb3IiOiIjMTExYjIxIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpIiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3BuZyJ9XX0=">
 <title>Jimchat</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#111b21;color:#fff}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;font-family:Arial;background:#111b21;color:#fff;padding-top:env(safe-area-inset-top)}
 #login{max-width:400px;margin:30px auto;padding:20px;text-align:center}
 #login h1{color:#25d366;font-size:42px;margin:10px}
 #login input,#login select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
@@ -16,10 +23,10 @@ body{margin:0;font-family:Arial;background:#111b21;color:#fff}
 #login button.gray{background:#333}
 #login button.red{background:#a00}
 #login button.blue{background:#0088cc}
-#app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh;position:relative}
-.top{background:#202c33;padding:14px;font-size:19px;font-weight:bold;color:#25d366;display:flex;align-items:center;gap:10px;position:relative}
+#app{display:none;max-width:500px;margin:0 auto;background:#0b141a;min-height:100vh;min-height:100dvh;position:relative}
+.top{background:#202c33;padding:14px;font-size:19px;font-weight:bold;color:#25d366;display:flex;align-items:center;gap:10px;position:relative;padding-top:calc(14px + env(safe-area-inset-top))}
 .top img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-.tabs{display:flex;background:#202c33;overflow-x:auto}
+.tabs{display:flex;background:#202c33;overflow-x:auto;position:sticky;top:0;z-index:10}
 .tabs button{flex:1;padding:12px;background:none;border:0;color:#aaa;font-size:14px;white-space:nowrap}
 .tabs button.on{color:#25d366;border-bottom:3px solid #25d366}
 .page{padding:14px;display:none}
@@ -72,17 +79,17 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .call-bottom button.muted{background:#fff;color:#000}
 .unblock-box{display:none;background:#ff2d55;padding:14px;border-radius:12px;margin:10px 0;text-align:left}
 .group-badge{background:#0088cc;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
-/* V24 VERTICAL WHATSAPP MENU */
 .menu-btn{width:100%;padding:14px 16px;background:none;color:#fff;border:0;text-align:left;font-size:16px;display:block;cursor:pointer}
 .menu-btn:active{background:#2a3942}
-.menu-btn small{color:#aaa;font-size:12px}
 .quick-btn{flex:1;padding:11px 4px;background:#202c33;color:#fff;border:0;border-radius:10px;font-size:13px}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v24 - Vertical Menu 📲⭐</p>
+<p>Jimchat v25 - Full Screen App 📲⭐</p>
+<button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
+<p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
 <p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
@@ -119,7 +126,6 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 <div id="app">
 <div class="top"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small> <span style="font-size:12px">● Online</span><span style="margin-left:auto;font-size:24px;cursor:pointer" onclick="toggleMainMenu()">⋮</span></div>
-<!-- VERTICAL WHATSAPP MENU -->
 <div id="mainMenu" style="display:none;position:absolute;top:52px;right:10px;width:235px;background:#233138;padding:8px 0;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.6);z-index:999">
 <button class="menu-btn" onclick="menuNewGroup()">👥 New group</button>
 <button class="menu-btn" onclick="menuNewCommunity()">👥 New community</button>
@@ -284,6 +290,12 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button style="background:#111;color:#fff" onclick="closeDelMenu()">Cancel</button>
 </div>
 <script>
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
+function installApp(){
+if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(r){if(r.outcome==='accepted'){alert('✅ Jimchat Installed! Open it from Home Screen - No URL bar!');}deferredPrompt=null;});return;}
+alert('📲 To Install & Hide URL Bar:\n\n1. Tap Chrome ⋮ (top right of Chrome)\n2. Tap "Add to Home screen" / "Install app"\n3. Tap Add / Install\n4. Open Jimchat from your Home Screen icon\n\nThen NO jimmymbatya... bar will show!');
+}
 var firebaseConfig={apiKey:"AIzaSyBKur9vptvqhvOA1IXVnxcjRbRRxUHAE5w",authDomain:"jimmyapp-9a029.firebaseapp.com",databaseURL:"https://jimmyapp-9a029-default-rtdb.firebaseio.com",projectId:"jimmyapp-9a029",storageBucket:"jimmyapp-9a029.firebasestorage.app",messagingSenderId:"452126237057",appId:"1:452126237057:web:395b21847487e33cd84880",measurementId:"G-GWDV94WGE0"};
 var fbDB=null,fbConnected=false,fbListener=null,currentIsGroup=false;
 try{firebase.initializeApp(firebaseConfig);fbDB=firebase.database();fbDB.ref(".info/connected").on("value",function(s){fbConnected=s.val()===true;var el=document.getElementById("fbStatus");if(el){el.innerText=fbConnected?"Firebase: ✅ Connected - Messages deliver to other phone!":"Firebase: Connecting...";el.style.color=fbConnected?"#25d366":"#ff9800";}});}catch(e){console.log("Firebase error",e);}
@@ -301,7 +313,6 @@ function getChatKey(otherName){var c=getContacts().find(function(x){return x.nam
 function getGroupKey(groupName){return norm(groupName);}
 function getGroups(){try{return JSON.parse(localStorage.getItem("jim_groups")||"[]");}catch(e){return[];}}
 function saveGroups(g){localStorage.setItem("jim_groups",JSON.stringify(g));}
-// V24 MENU - VERTICAL LIKE WHATSAPP
 function toggleMainMenu(){var m=document.getElementById("mainMenu");m.style.display=(m.style.display==="block"?"none":"block");}
 function menuNewGroup(){toggleMainMenu();var n=prompt("👥 New Group - Enter group name:");if(n){document.getElementById("newGroupName").value=n;createGroup();}}
 function menuNewCommunity(){toggleMainMenu();var n=prompt("👥 New Community - Enter community name:\n\ne.g School, Church, Village");if(!n)return;var g=getGroups();g.push("Community: "+n);saveGroups(g);document.getElementById("newGroupName").value="Community: "+n;createGroup();alert("👥 Community '"+n+"' created!");}
