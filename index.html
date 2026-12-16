@@ -56,12 +56,17 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 .profile-big{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;margin:10px auto}
 .login-pic{width:90px;height:90px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold;margin:10px auto;overflow:hidden;cursor:pointer}
 .login-pic img{width:100%;height:100%;object-fit:cover}
+.ringing{animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+.incoming{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#111b21;z-index:1001;text-align:center;padding:30px}
 </style>
 </head>
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v16 - TUU-TUU Ringtone + Gallery Ringtone 🔔</p>
+<p>Jimchat v17 - Ringing → Connected 🔔✅</p>
+<button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
+<p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet - tap above</p>
 <div id="savedAccounts"></div>
 <div id="createBox">
 <div class="login-pic" id="loginPic" onclick="document.getElementById('loginPicInput').click()">📷</div>
@@ -170,7 +175,9 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 
 <div id="calls" class="page">
-<b>📞 Calls 🌍</b><p style="font-size:13px;color:#aaa">International calls - tap a contact</p>
+<b>📞 Calls 🌍</b><p style="font-size:13px;color:#aaa">Tap a contact to call them</p>
+<button class="send" style="width:100%;padding:12px;border-radius:10px;background:#ff9800" onclick="simulateIncoming()">📲 TEST - Simulate Incoming Call (Rings!)</button>
+<p style="font-size:12px;color:#aaa">Tap TEST to hear ringtone + see Incoming screen like someone calling you.</p>
 <div id="callsList"></div>
 </div>
 
@@ -205,20 +212,34 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 </div>
 
+<!-- OUTGOING CALL -->
 <div id="callOverlay" class="call-overlay">
 <div class="bigavatar" id="callAvatar">J</div>
 <h2 id="callName">Jimmy</h2>
-<p id="callStatus" style="color:#25d366">Calling...</p>
+<p id="callStatus" class="ringing" style="color:#ff9800;font-size:20px;font-weight:bold">📞 RINGING...</p>
 <p id="callTimer" style="font-size:22px">00:00</p>
 <video id="callVideo" autoplay playsinline muted></video>
 <p id="camLabel" style="font-size:13px;color:#aaa">Camera: Front</p>
 <div style="margin-top:20px">
 <button class="call-btn" style="background:#333" onclick="toggleMute()" id="muteBtn">🔇</button>
 <button class="call-btn" style="background:#333" onclick="toggleCam()" id="camBtn">📷</button>
-<button class="call-btn" style="background:#0088cc" onclick="switchCamera()" id="flipBtn" title="Switch Camera">🔄</button>
+<button class="call-btn" style="background:#0088cc" onclick="switchCamera()" id="flipBtn">🔄</button>
 <button class="call-btn" style="background:#e53935" onclick="endCall()">📞</button>
 </div>
-<p style="font-size:12px;color:#aaa">🔔 TUU-TUU Ringing... • 🔄 Tap to switch Front / Back</p>
+<p style="font-size:12px;color:#aaa">🔔 TUU-TUU Ringing... then CONNECTED</p>
+</div>
+
+<!-- INCOMING CALL -->
+<div id="incomingOverlay" class="incoming">
+<div class="bigavatar" id="incAvatar" style="width:130px;height:130px;font-size:60px">J</div>
+<h2 id="incName">Jimmy is calling...</h2>
+<p class="ringing" style="color:#ff9800;font-size:22px;font-weight:bold">🔔 INCOMING CALL - TUU-TUU...</p>
+<p style="color:#aaa">Video Call</p>
+<div style="margin-top:40px">
+<button class="call-btn" style="background:#e53935;width:70px;height:70px" onclick="declineIncoming()">📞</button>
+<button class="call-btn" style="background:#25d366;width:70px;height:70px" onclick="acceptIncoming()">📞</button>
+</div>
+<p style="font-size:13px;color:#aaa">Red = Decline &nbsp; Green = Accept</p>
 </div>
 
 <div id="delMenu" class="del-menu">
@@ -234,8 +255,22 @@ try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e
 var currentChat=null, pendingDelete=-1;
 var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false;
 var currentFacing="user", currentIsVideo=false, currentCallName="";
-var ringCtx=null, ringTimer=null;
+var ringCtx=null, ringTimer=null, soundEnabled=false, connectTimer=null;
 var pendingLoginPic="";
+function enableSound(){
+  soundEnabled=true;
+  try{
+    ringCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ringCtx.state==="suspended") ringCtx.resume();
+    var o=ringCtx.createOscillator(); var g=ringCtx.createGain();
+    o.type="sine"; o.frequency.value=440; g.gain.value=0.2;
+    o.connect(g); g.connect(ringCtx.destination); o.start(); o.stop(ringCtx.currentTime+0.3);
+    ringCtx.close(); ringCtx=null;
+  }catch(e){}
+  document.getElementById("soundStatus").innerText="Sound: ✅ ENABLED - Ringtone will now play!";
+  document.getElementById("soundStatus").style.color="#25d366";
+  alert("Sound Enabled! ✅\nNow tap Test Ringtone - you will hear TUU-TUU");
+}
 function getAllAccounts(){ try{ return JSON.parse(localStorage.getItem("jim_accounts")||"[]"); }catch(e){ return []; } }
 function saveAllAccounts(a){ localStorage.setItem("jim_accounts", JSON.stringify(a)); }
 function syncAccountToList(acc){
@@ -391,7 +426,6 @@ function removeCustomRingtone(){
   localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
   updateProfileUI(); alert("Gallery ringtone removed - back to TUU-TUU");
 }
-// TUU-TUU RINGTONE - LOUD, LONG TONES
 function playTuutuu(){
   stopRingtone();
   try{
@@ -403,47 +437,41 @@ function playTuutuu(){
     var doTu=function(){
       if(!ringCtx) return;
       var t=ringCtx.currentTime;
-      // TUU - first long tone
       var o1=ringCtx.createOscillator(); var g1=ringCtx.createGain();
       o1.type="sine"; o1.frequency.value=freq;
-      g1.gain.setValueAtTime(0.0001,t); g1.gain.exponentialRampToValueAtTime(0.6,t+0.05); g1.gain.setValueAtTime(0.6,t+dur); g1.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.05);
+      g1.gain.setValueAtTime(0.0001,t); g1.gain.exponentialRampToValueAtTime(0.7,t+0.05); g1.gain.setValueAtTime(0.7,t+dur); g1.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.05);
       o1.connect(g1); g1.connect(ringCtx.destination); o1.start(t); o1.stop(t+dur+0.1);
-      // TUU - second long tone after pause
       var o2=ringCtx.createOscillator(); var g2=ringCtx.createGain();
       var t2=t+dur+0.4;
       o2.type="sine"; o2.frequency.value=freq;
-      g2.gain.setValueAtTime(0.0001,t2); g2.gain.exponentialRampToValueAtTime(0.6,t2+0.05); g2.gain.setValueAtTime(0.6,t2+dur); g2.gain.exponentialRampToValueAtTime(0.0001,t2+dur+0.05);
+      g2.gain.setValueAtTime(0.0001,t2); g2.gain.exponentialRampToValueAtTime(0.7,t2+0.05); g2.gain.setValueAtTime(0.7,t2+dur); g2.gain.exponentialRampToValueAtTime(0.0001,t2+dur+0.05);
       o2.connect(g2); g2.connect(ringCtx.destination); o2.start(t2); o2.stop(t2+dur+0.1);
-      if(type==="melody"){
-        var o3=ringCtx.createOscillator(); var g3=ringCtx.createGain(); var t3=t2+dur+0.3;
-        o3.type="sine"; o3.frequency.value=880;
-        g3.gain.setValueAtTime(0.0001,t3); g3.gain.exponentialRampToValueAtTime(0.5,t3+0.05); g3.gain.exponentialRampToValueAtTime(0.0001,t3+0.6);
-        o3.connect(g3); g3.connect(ringCtx.destination); o3.start(t3); o3.stop(t3+0.7);
-      }
+      if(navigator.vibrate) navigator.vibrate([400,200,400]);
     };
     doTu(); ringTimer=setInterval(doTu, 3000);
-  }catch(e){ alert("Turn up volume and tap Test again"); }
+  }catch(e){ alert("Tap Enable Sound first, then Test again"); }
 }
 function playRingtone(){
   if(myAccount && myAccount.ringtoneOn===false) return;
-  // If custom gallery ringtone selected, play that file
   if(myAccount && myAccount.ringtone==="custom" && myAccount.customRingtone){
     stopRingtone();
     var a=document.getElementById("ringAudio");
     a.src=myAccount.customRingtone; a.volume=1.0; a.loop=true;
     a.play().catch(function(){ playTuutuu(); });
+    if(navigator.vibrate) navigator.vibrate([400,200,400]);
     return;
   }
   playTuutuu();
 }
 function testRingtone(){
+  if(!soundEnabled){ alert("Tap 🔊 TAP HERE FIRST - Enable Sound on login first!"); }
   playRingtone();
-  setTimeout(function(){ }, 100);
 }
 function stopRingtone(){
   if(ringTimer) clearInterval(ringTimer); ringTimer=null;
   if(ringCtx){ try{ ringCtx.close(); }catch(e){} ringCtx=null; }
   var a=document.getElementById("ringAudio"); if(a){ a.pause(); a.currentTime=0; }
+  if(navigator.vibrate) navigator.vibrate(0);
 }
 function showApp(){
   document.getElementById("login").style.display="none";
@@ -635,6 +663,31 @@ async function importContacts(){
     saveContacts(all); renderContacts(); renderChatsList(); renderCallsList(); alert("Imported "+picked.length+" contacts!");
   }catch(e){ alert("Import cancelled or blocked. Add manually instead."); }
 }
+// INCOMING CALL SIMULATION
+function simulateIncoming(){
+  var name=currentChat || (getContacts()[0] ? getContacts()[0].name : "Jimmy");
+  document.getElementById("incName").innerText=name+" is calling...";
+  document.getElementById("incAvatar").innerText=name.charAt(0).toUpperCase();
+  document.getElementById("incomingOverlay").style.display="block";
+  playRingtone();
+}
+function acceptIncoming(){
+  stopRingtone();
+  document.getElementById("incomingOverlay").style.display="none";
+  var name=document.getElementById("incName").innerText.replace(" is calling...","");
+  currentChat=name;
+  openCallScreen(name, true);
+  // Force connected immediately
+  setTimeout(function(){
+    document.getElementById("callStatus").innerText="✅ CONNECTED • Video";
+    document.getElementById("callStatus").style.color="#25d366";
+  },500);
+}
+function declineIncoming(){
+  stopRingtone();
+  document.getElementById("incomingOverlay").style.display="none";
+  alert("Call Declined");
+}
 function startCallFromList(name, isVideo){ currentChat=name; if(isVideo) startVideoCall(); else startVoiceCall(); }
 function startVideoCall(){ if(!currentChat){ alert("Open a chat first, then tap 📹"); return; } openCallScreen(currentChat, true); }
 function startVoiceCall(){ if(!currentChat){ alert("Open a chat first, then tap 📞"); return; } openCallScreen(currentChat, false); }
@@ -644,13 +697,24 @@ function openCallScreen(name, isVideo){
   document.getElementById("callName").innerText=name;
   var pic=myAccount && myAccount.profilePic ? "<img src='"+myAccount.profilePic+"'>" : name.charAt(0).toUpperCase();
   document.getElementById("callAvatar").innerHTML=pic;
-  document.getElementById("callStatus").innerText=isVideo ? "Video calling... 🔔 TUU-TUU" : "Voice calling... 🔔 TUU-TUU";
+  document.getElementById("callStatus").innerText="📞 RINGING... TUU-TUU";
+  document.getElementById("callStatus").style.color="#ff9800";
+  document.getElementById("callStatus").classList.add("ringing");
   document.getElementById("callVideo").style.display=isVideo ? "block" : "none";
   document.getElementById("camBtn").style.display=isVideo ? "inline-block" : "none";
   document.getElementById("flipBtn").style.display=isVideo ? "inline-block" : "none";
   document.getElementById("camLabel").innerText="Camera: Front";
   callSecs=0; updateCallTimer();
   playRingtone();
+  if(connectTimer) clearTimeout(connectTimer);
+  connectTimer=setTimeout(function(){
+    stopRingtone();
+    document.getElementById("callStatus").innerText="✅ CONNECTED • "+(isVideo?"Video":"Voice")+" - Person Received!";
+    document.getElementById("callStatus").style.color="#25d366";
+    document.getElementById("callStatus").classList.remove("ringing");
+    callSecs=0;
+  },4000);
+  if(callTimerInt) clearInterval(callTimerInt);
   callTimerInt=setInterval(function(){ callSecs++; updateCallTimer(); },1000);
   startCallStream(isVideo);
 }
@@ -660,8 +724,6 @@ function startCallStream(isVideo){
     navigator.mediaDevices.getUserMedia(constraints).then(function(s){
       callStream=s;
       if(isVideo){ document.getElementById("callVideo").srcObject=s; }
-      document.getElementById("callStatus").innerText="Connected • "+(isVideo?"Video":"Voice");
-      setTimeout(stopRingtone, 1500);
     }).catch(function(){ document.getElementById("callStatus").innerText="Allow camera/mic to start call"; stopRingtone(); });
   } else { document.getElementById("callStatus").innerText="Calls not supported on this browser"; stopRingtone(); }
 }
@@ -689,6 +751,7 @@ function toggleCam(){
 }
 function endCall(){
   stopRingtone();
+  if(connectTimer) clearTimeout(connectTimer);
   if(callTimerInt) clearInterval(callTimerInt);
   if(callStream){ callStream.getTracks().forEach(function(t){ t.stop(); }); callStream=null; }
   document.getElementById("callVideo").srcObject=null;
