@@ -46,9 +46,10 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 .bar{height:8px;background:#374045;border-radius:10px;overflow:hidden;margin:10px 0}.bar div{height:100%;background:#25d366;width:0%}
 .fab-green{width:62px;height:62px;border-radius:18px;background:#25d366;color:#000;border:0;font-size:32px}
 .chip{padding:8px 14px;border-radius:20px;border:1px solid #374045;background:#202c33;color:#aaa;margin-right:6px}.chip.on{background:#25d366;color:#000;border-color:#25d366}
-#micBtn{background:#ff2d55 !important;font-size:18px !important;padding:14px 18px !important}
+#micBtn{background:#ff2d55 !important;font-size:16px !important;padding:14px 16px !important;touch-action:none}
+#micBtn.recording{background:#ff0000 !important;animation:blink 0.8s infinite}
 </style></head><body>
-<div id="login"><h1>Jimchat</h1><p>Jimchat v50 - Native Voice</p>
+<div id="login"><h1>Jimchat</h1><p>Jimchat v51 - Real Mic Recording</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP</button>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
 <p id="soundStatus" style="font-size:13px;color:#aaa">Sound: Not enabled yet</p><p id="fbStatus" style="font-size:13px;color:#ff9800">Firebase: Connecting...</p>
@@ -78,8 +79,8 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div id="chatBox"></div>
 <div id="emojiPanel" class="emoji-panel"><div id="emojiGrid"></div></div>
 <div id="stickerPanel" class="emoji-panel"><b>😀 Stickers</b><br><small style="color:#8696a0">Tap a sticker to send it</small><div id="stickerGrid" style="margin-top:10px"></div></div>
-<div id="voiceBox" style="display:none;background:#ff2d55;padding:12px;border-radius:12px;margin-top:8px;text-align:center"><b id="voiceStatus">🔴 Recording... 00:00</b><br><button onclick="stopVoice()" style="background:#fff;color:#000;width:auto;padding:10px 20px;margin-top:8px">⏹️ STOP & SEND</button> <button onclick="cancelVoice()" style="background:#111;color:#fff;width:auto;padding:10px 20px">❌ Cancel</button></div>
-<div class="wabar-top"><button onclick="toggleEmoji()">😊 Emoji</button><button onclick="toggleStickers()">😀 Sticker</button><button onclick="document.getElementById('camInput').click()">📷</button><button onclick="document.getElementById('fileInput').click()">📎</button><button id="micBtn" onclick="document.getElementById('nativeVoice').click()">🎤 RECORD VOICE</button><button onclick="testMic()">🧪 Mic Test</button><button class="green" onclick="sendMsg()">➤ Send</button></div>
+<div id="voiceBox" style="display:none;background:#ff2d55;padding:12px;border-radius:12px;margin-top:8px;text-align:center"><b id="voiceStatus">🔴 Recording... 00:00</b><br><small>Release button to send, or tap STOP</small><br><button onclick="stopVoice()" style="background:#fff;color:#000;width:auto;padding:10px 20px;margin-top:8px">⏹️ STOP & SEND</button> <button onclick="cancelVoice()" style="background:#111;color:#fff;width:auto;padding:10px 20px">❌ Cancel</button></div>
+<div class="wabar-top"><button onclick="toggleEmoji()">😊 Emoji</button><button onclick="toggleStickers()">😀 Sticker</button><button onclick="document.getElementById('camInput').click()">📷</button><button onclick="document.getElementById('fileInput').click()">📎</button><button id="micBtn" oncontextmenu="return false;">🎤 HOLD TO TALK</button><button onclick="testMic()">🧪 Mic Test</button><button class="green" onclick="sendMsg()">➤ Send</button></div>
 <div class="wabar"><input id="txt" placeholder="Message"></div>
 <input type="file" id="fileInput" hidden onchange="sendFile(this)"><input type="file" id="camInput" hidden accept="image/*" capture="environment" onchange="sendFile(this)"><input type="file" id="nativeVoice" hidden accept="audio/*" capture onchange="sendNativeVoice(this)">
 <label style="display:block;margin-top:8px"><input type="checkbox" id="viewOnce"> 👁️ View Once</label></div></div>
@@ -94,7 +95,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="profile-card" onclick="toggleSet('editProfile')"><div class="avatar" id="profileBig" style="width:56px;height:56px">J</div><div style="flex:1"><div style="font-size:20px" id="setName2">Jimmy</div><div style="font-size:14px;color:#8696a0">Tap to change name, phone, picture</div></div><span style="font-size:22px;color:#8696a0">›</span></div>
 <div id="editProfile" class="set-detail"><b>✏️ Edit Profile</b><br><br><input id="editName" placeholder="Your Name"><input id="editPhone" placeholder="Phone" inputmode="numeric"><input type="file" id="editPic" accept="image/*" onchange="changeProfilePic(this)"><button onclick="saveProfile()" style="background:#25d366;color:#fff;font-weight:bold">💾 SAVE PROFILE</button><button onclick="removeProfilePic()" style="background:#333;color:#fff">Remove Photo</button></div>
 
-<!-- ACCOUNT -->
 <div class="set-row" onclick="toggleSet('account')"><div class="set-icon">🔑</div><div><div class="set-title">Account</div><div class="set-sub">Passkeys, password, email, two-step</div></div></div>
 <div id="account" class="set-detail">
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this!</small></div>
@@ -116,7 +116,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <button onclick="deleteCurrentAccount()" style="background:#a00;color:#fff">🗑️ Delete Account</button>
 <button onclick="accountOpt('logout')" style="background:#111;color:#ff5555">↪ Log out</button></div>
 
-<!-- PRIVACY -->
 <div class="set-row" onclick="toggleSet('privacy')"><div class="set-icon">🔒</div><div><div class="set-title">Privacy</div><div class="set-sub">Blocked, disappearing messages</div></div></div>
 <div id="privacy" class="set-detail"><b>🔒 Privacy</b><p style="font-size:13px;color:#8696a0">Who can see my personal info</p>
 <div class="set-row" onclick="privacyOpt('lastseen')"><div><div class="set-title">Last seen and online</div><div class="set-sub" id="pv-lastseen">Everyone</div></div></div>
@@ -138,7 +137,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row" onclick="privacyOpt('checkup')"><div><div class="set-title">Privacy checkup</div><div class="set-sub">Control your privacy</div></div></div>
 <button onclick="clearChats()" style="background:#333;color:#fff">Clear All Chats</button></div>
 
-<!-- PERMISSIONS -->
 <div class="set-row" onclick="toggleSet('permSet')"><div class="set-icon">✅</div><div><div class="set-title">Permissions</div><div class="set-sub" id="pv-perm">Tap to allow microphone, camera, contacts</div></div></div>
 <div id="permSet" class="set-detail"><b>✅ Permissions</b><p style="font-size:13px;color:#8696a0">Tap Allow — phone will ask you. Tap Allow there too.</p>
 <div class="set-row"><div style="flex:1"><div class="set-title">🎤 Microphone</div><div class="set-sub" id="perm-mic">Not allowed yet</div></div><button onclick="askMic()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
@@ -149,7 +147,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row"><div style="flex:1"><div class="set-title">💾 Storage / Files</div><div class="set-sub" id="perm-storage">Tap to check</div></div><button onclick="askStorage()" style="width:auto;padding:10px 20px;background:#00a884;color:#fff;border-radius:20px">Allow</button></div>
 <button onclick="askAllPerm()" style="background:#25d366;color:#fff">✅ ALLOW ALL AT ONCE</button></div>
 
-<!-- LISTS -->
 <div class="set-row" onclick="toggleSet('listsSet')"><div class="set-icon">📋</div><div><div class="set-title">Lists</div><div class="set-sub">Filters at top of Chats tab</div></div></div>
 <div id="listsSet" class="set-detail"><b>📋 Lists</b><p style="color:#8696a0;text-align:center">Any list you create becomes a filter at top of Chats tab.</p>
 <button onclick="createCustomList()" style="background:#0a3d2e;color:#25d366;border-radius:30px">+ Create a custom list</button>
@@ -159,7 +156,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row"><div style="flex:1"><div class="set-title">Communities</div><div class="set-sub">Preset</div></div><button onclick="addPresetList('Communities')" style="width:auto;padding:8px 18px;border-radius:20px;background:#25d366;color:#000">Add</button></div>
 <div id="customLists"></div></div>
 
-<!-- CHATS -->
 <div class="set-row" onclick="toggleSet('chatsSet')"><div class="set-icon">💬</div><div><div class="set-title">Chats</div><div class="set-sub">Enter is send, media, font, backup</div></div></div>
 <div id="chatsSet" class="set-detail"><b>💬 Chats</b>
 <div class="set-row"><div style="flex:1"><div class="set-title">Enter is send</div><div class="set-sub">Enter key will send your message</div></div><div class="toggle" onclick="toggleSimple(this,'enterIsSend')"></div></div>
@@ -175,7 +171,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row" onclick="chatHistory()"><div><div class="set-title">🕘 Chat history</div><div class="set-sub" id="pv-history">Tap to view counts</div></div></div>
 <button onclick="clearChats()" style="background:#333;color:#fff">🧹 Clear All Chats</button><button onclick="menuStarred()" style="background:#25d366;color:#fff">⭐ Starred</button></div>
 
-<!-- APPEARANCE -->
 <div class="set-row" onclick="toggleSet('appearance')"><div class="set-icon">🎨</div><div><div class="set-title">Appearance</div><div class="set-sub">Chat theme, icon, app theme</div></div></div>
 <div id="appearance" class="set-detail"><b>🎨 Appearance</b>
 <div class="set-row" onclick="openPvPopup('Default chat theme','chatTheme',['Default','Green','Blue','Purple','Black','Beach'])"><div><div class="set-title">Default chat theme</div><div class="set-sub" id="pv-chatTheme">Default</div></div><span>🖼️</span></div>
@@ -185,7 +180,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <p style="color:#8696a0">Subscribe to Jimchat Plus to change icon, theme and more. <span style="color:#25d366" onclick="alert('⭐ Jimchat Plus - All FREE in Jimchat!')">Explore benefits</span></p>
 <button onclick="installApp()" style="background:#00a884;color:#fff">📲 INSTALL AS APP</button></div>
 
-<!-- EVENTS -->
 <div class="set-row" onclick="toggleSet('eventsSet')"><div class="set-icon">📅</div><div><div class="set-title">Events</div><div class="set-sub" id="pv-events">No upcoming events</div></div></div>
 <div id="eventsSet" class="set-detail"><b>📅 Events</b>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip on" onclick="filterEvents('all',this)">All</button><button class="chip" onclick="filterEvents('calls',this)">Scheduled calls</button><button class="chip" onclick="filterEvents('noresp',this)">Not responded</button></div>
@@ -193,7 +187,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <button onclick="createEvent()" style="background:#00a884;color:#fff">Create Event</button>
 <div style="text-align:right;margin-top:10px"><button onclick="createEvent()" style="width:62px;height:62px;border-radius:18px;background:#25d366;color:#000;font-size:28px">📅+</button></div></div>
 
-<!-- NOTIFICATIONS -->
 <div class="set-row" onclick="toggleSet('notif')"><div class="set-icon">🔔</div><div><div class="set-title">Notifications</div><div class="set-sub">Tones, vibrate, high priority</div></div></div>
 <div id="notif" class="set-detail"><b>🔔 Notifications</b>
 <div class="set-row"><div style="flex:1"><div class="set-title">Conversation tones</div><div class="set-sub">Play sounds for incoming and outgoing messages.</div></div><div class="toggle on" onclick="toggleSimple(this,'convTones')"></div></div>
@@ -222,11 +215,9 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row" onclick="openPvPopup('Focus schedules','focus',['Off','Work - 9am-5pm','Sleep - 10pm-7am','Custom'])"><div><div class="set-title">Focus schedules ⭐</div><div class="set-sub" id="pv-focus">Choose when you get notified</div></div></div>
 <label>Ringtone file: <input type="file" id="ringtoneInput" accept="audio/*" onchange="uploadRingtone(this)"></label><p id="ringtoneName" style="font-size:13px;color:#25d366"></p><audio id="ringAudio" loop></audio><button onclick="testRingtone()" style="background:#00a884;color:#fff">▶️ Test Ringtone</button><button onclick="stopRingtone()" style="background:#333;color:#fff">⏹️ Stop</button></div>
 
-<!-- LANGUAGE -->
 <div class="set-row" onclick="toggleSet('langSet')"><div class="set-icon">🌍</div><div><div class="set-title">App language</div><div class="set-sub" id="pv-lang">English (device's language)</div></div></div>
 <div id="langSet" class="set-detail"><b>🌍 App language</b><button onclick="openLangPopup()" style="background:#25d366;color:#fff">🌍 Choose Language - Tap Circle</button><p>Current: <span id="pv-lang2">English</span></p></div>
 
-<!-- ACCESSIBILITY -->
 <div class="set-row" onclick="toggleSet('accessSet')"><div class="set-icon">♿</div><div><div class="set-title">Accessibility</div><div class="set-sub">Contrast, animation, text size</div></div></div>
 <div id="accessSet" class="set-detail"><b>♿ Accessibility</b>
 <div class="set-row"><div style="flex:1"><div class="set-title">Increase contrast</div><div class="set-sub">Darken key colours to make things easier to see.</div></div><div class="toggle" id="tg-contrast" onclick="toggleAccess('contrast',this)"></div></div>
@@ -234,11 +225,9 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row"><div style="flex:1"><div class="set-title">Large text</div><div class="set-sub">Make text bigger</div></div><div class="toggle" id="tg-bigtext" onclick="toggleAccess('bigtext',this)"></div></div>
 <div class="set-row"><div style="flex:1"><div class="set-title">Reduce motion</div><div class="set-sub">Stop animations</div></div><div class="toggle" onclick="toggleSimple(this,'reduceMotion')"></div></div></div>
 
-<!-- PARENTAL -->
 <div class="set-row" onclick="toggleSet('parentSet')"><div class="set-icon">🛡️</div><div><div class="set-title">Parental controls</div><div class="set-sub" id="pv-parent">Not set up</div></div></div>
 <div id="parentSet" class="set-detail" style="text-align:center"><div style="font-size:50px">🛡️</div><b style="font-size:20px">Set up parental controls</b><p style="color:#8696a0">Choose right settings by linking to child's account. <span style="color:#25d366">Learn more</span></p><p style="text-align:left">📱 Make sure you're setting up on child's phone, but have your phone nearby.<br><br>🔲 Scan QR code or accept invite on your phone to link.<br><br>🛡️ Come back to child's phone to finish.</p><button onclick="setupParental()" style="background:#25d366;color:#fff;border-radius:30px">Continue</button><p id="parentStatus" style="font-size:13px;color:#aaa"></p></div>
 
-<!-- STORAGE -->
 <div class="set-row" onclick="toggleSet('storageSet')"><div class="set-icon">💾</div><div><div class="set-title">Storage and data</div><div class="set-sub">Free up, network, use less data</div></div></div>
 <div id="storageSet" class="set-detail"><b>💾 Storage and data</b>
 <div class="set-row" onclick="freeUpStorage()"><div><div class="set-title">📁 Free up storage</div><div class="set-sub" id="pv-freeup">Tap to see large files</div></div></div>
@@ -253,7 +242,6 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div class="set-row"><div style="flex:1"><div class="set-title">Status archive</div><div class="set-sub">Automatically save statuses after 24 hours</div></div><div class="toggle on" onclick="toggleSimple(this,'statusArchive')"></div></div>
 <button onclick="clearStorage()" style="background:#333;color:#fff">🧹 Clear Storage / Cache</button><p id="storageInfo" style="font-size:13px;color:#aaa"></p></div>
 
-<!-- BROADCASTS -->
 <div class="set-row" onclick="toggleSet('broadcastSet')"><div class="set-icon">📣</div><div><div class="set-title">Broadcasts</div><div class="set-sub" id="pv-broadcast">0 Sent • 35 Remaining</div></div></div>
 <div id="broadcastSet" class="set-detail"><b>📣 Broadcasts</b>
 <div style="display:flex;justify-content:space-between"><span><b>This month</b></span><span><b>01 Dec - 31 Dec</b></span></div>
@@ -264,7 +252,7 @@ body.highcontrast{filter:contrast(1.25)}body.bigtext{font-size:18px}
 <div style="text-align:right"><button class="fab-green" onclick="menuBroadcast()">+</button></div></div>
 
 <div class="set-row" onclick="toggleSet('help')"><div class="set-icon">❓</div><div><div class="set-title">Help</div><div class="set-sub">About Jimchat</div></div></div>
-<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v50 - Native Voice<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
+<div id="help" class="set-detail"><b>❓ Help</b><p>Jimchat v51 - Real Mic<br>Made by Jimmy<br>Chats by phone. Groups by group name.</p></div>
 </div></div>
 <button class="fab-contacts" onclick="tab('contacts')">💬+</button>
 <div id="callOverlay" class="call-overlay"><div style="width:110px;height:110px;border-radius:50%;background:#25d366;font-size:50px;display:flex;align-items:center;justify-content:center;margin:0 auto" id="callAvatar">J</div><h2 id="callName">Jimmy</h2><p id="callStatus" class="ringing">Calling...</p><p id="callTimer">00:00</p><br><button class="call-btn" style="background:#25d366" onclick="acceptIncoming()">📞</button><button class="call-btn" style="background:#ff2d55" onclick="endCall()">📞</button></div>
@@ -382,7 +370,6 @@ function endCall(){stopRingtone();if(callTimerInt)clearInterval(callTimerInt);do
 function simulateIncoming(){document.getElementById("incName").innerText="Jimmy is calling...";document.getElementById("incomingOverlay").style.display="block";playRingtone();}
 function acceptIncoming(){stopRingtone();document.getElementById("incomingOverlay").style.display="none";startVoiceCall();}
 function declineIncoming(){stopRingtone();document.getElementById("incomingOverlay").style.display="none";alert("Call declined");}
-// ===== SETTINGS =====
 function getSet(){try{return JSON.parse(localStorage.getItem("jim_settings")||"{}")}catch(e){return{}}}
 function saveSet(s){localStorage.setItem("jim_settings",JSON.stringify(s));syncLabels();}
 function syncLabels(){var s=getSet();var set=function(id,v){var el=document.getElementById(id);if(el)el.innerText=v;};set("pv-lastseen",s.lastseen||"Everyone");set("pv-pic",s.pic||"Everyone");set("pv-about",s.about||"Everyone");set("pv-links",s.links||"My contacts");set("pv-status",s.status||"My contacts");set("pv-timer",s.timer||"Off");set("pv-groups",s.groups||"Everyone");set("pv-live",s.live||"None");set("pv-calls",s.calls?"Silence unknown callers: ON":"Silence unknown callers: Off");set("pv-applock",s.applock?"Enabled - PIN":"Disabled");set("pv-chatlock",(s.chatlock||[]).length+" locked chats");set("pv-theme",s.theme||"Dark");set("pv-fontsize",s.fontsize||"Medium");set("pv-lang",s.lang||"English (device's language)");set("pv-lang2",s.lang||"English");set("pv-animation",s.animation||"On - Animate automatically");set("pv-parent",s.parent?"Set up - "+(s.child||"Child"):"Not set up");set("pv-proxy",s.proxy||"Off");set("pv-upquality",s.upquality||"Standard quality");set("pv-downquality",s.downquality||"Auto");set("pv-mobiledata",s.mobiledata||"Photos, Audio, Documents");set("pv-wifidata",s.wifidata||"No media");set("pv-roaming",s.roaming||"No media");set("pv-msgTone",s.msgTone||"Default (Spaceline)");set("pv-msgVib",s.msgVib||"Default");set("pv-msgLight",s.msgLight||"White");set("pv-grpTone",s.grpTone||"Default (Spaceline)");set("pv-grpVib",s.grpVib||"Default");set("pv-grpLight",s.grpLight||"White");set("pv-stTone",s.stTone||"Default (Spaceline)");set("pv-stVib",s.stVib||"Default");set("pv-callTone",s.callTone||"Default (Galaxy Bells)");set("pv-callVib",s.callVib||"Default");set("pv-focus",s.focus||"Choose when you get notified");set("pv-reaction",s.reaction||"❤️");set("pv-voiceTrans",s.voiceTrans||"On - Read new voice messages");set("pv-chatTheme",s.chatTheme||"Default");set("pv-plus",s.plus||"Free - Jimchat Green");set("pv-appIcon",s.appIcon||"Jimchat Green");set("pv-passkeys",s.passkeys?"Set up - "+s.passkeys:"Not set up");set("pv-password",s.password?"Set •••••":"Not set");set("pv-email",s.email||"Not added");set("pv-twostep",s.twostep?"On":"Off");set("pv-secnotif",s.secnotif===false?"Off":"On");set("pv-scam",s.scam===false?"Off":"On - Warn about scams");set("pv-username",s.username||"Not set");set("pv-adpref",s.adpref||"Personalised");set("pv-events",(JSON.parse(localStorage.getItem("jim_events")||"[]")).length+" events");document.body.classList.toggle("highcontrast",!!s.contrast);document.body.classList.toggle("bigtext",!!s.bigtext);var tg=document.getElementById("tg-contrast");if(tg)tg.classList.toggle("on",!!s.contrast);var tb=document.getElementById("tg-bigtext");if(tb)tb.classList.toggle("on",!!s.bigtext);}
@@ -411,11 +398,10 @@ function createCustomList(){var name=prompt("📋 New custom list name:","Family
 function addPresetList(name){var lists=JSON.parse(localStorage.getItem("jim_custom_lists")||"[]");if(!lists.includes(name))lists.push(name);localStorage.setItem("jim_custom_lists",JSON.stringify(lists));renderLists();alert("✅ Added: "+name);}
 function renderLists(){var lists=JSON.parse(localStorage.getItem("jim_custom_lists")||"[]");var box=document.getElementById("customLists");if(!box)return;var h="";lists.forEach(function(l){h+="<div class='set-row' onclick=\"openList('"+l+"')\"><div><div class='set-title'>"+l+"</div><div class='set-sub'>Custom list</div></div></div>";});box.innerHTML=h;}
 function openList(name){alert("📋 List: "+name+"\n\nFilter at top of Chats tab.");}
-// ===== PERMISSIONS =====
 function getPerm(){try{return JSON.parse(localStorage.getItem("jim_perm")||"{}")}catch(e){return{}}}
 function savePerm(p){localStorage.setItem("jim_perm",JSON.stringify(p));renderPerm();}
 function renderPerm(){var p=getPerm();var s=function(id,v){var el=document.getElementById(id);if(el)el.innerText=v;};s("perm-mic",p.mic?"✅ Allowed":"Not allowed yet");s("perm-cam",p.cam?"✅ Allowed":"Not allowed yet");s("perm-contacts",p.contacts?"✅ Allowed":"Not allowed yet");s("perm-notif",p.notif?"✅ Allowed":"Not allowed yet");s("perm-loc",p.loc?"✅ Allowed":"Not allowed yet");s("perm-storage",p.storage?"✅ Allowed":"Tap to check");var all=p.mic&&p.cam&&p.contacts&&p.notif;var pv=document.getElementById("pv-perm");if(pv)pv.innerText=all?"✅ All allowed":"Tap to allow microphone, camera, contacts";}
-function askMic(){if(!navigator.mediaDevices)return alert("Open in Chrome");navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.mic=true;savePerm(p);alert("✅ Microphone Allowed!");}).catch(function(){alert("❌ Blocked! Tap 🔒 in address bar → Microphone → Allow → Reload");});}
+function askMic(){if(!navigator.mediaDevices)return alert("Open in Chrome");navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.mic=true;savePerm(p);alert("✅ Microphone Allowed!");}).catch(function(e){alert("❌ Blocked: "+e.name+"\nTap 🔒 in address bar → Microphone → Allow → Reload\n\nOr use phone recorder fallback - HOLD button will open it automatically.");});}
 function askCam(){if(!navigator.mediaDevices)return alert("Open in Chrome");navigator.mediaDevices.getUserMedia({video:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.cam=true;savePerm(p);alert("✅ Camera Allowed!");}).catch(function(){alert("❌ Blocked! Tap 🔒 → Camera → Allow → Reload");});}
 function askContacts(){if(navigator.contacts&&navigator.contacts.select){navigator.contacts.select(['name','tel'],{multiple:true}).then(function(c){var p=getPerm();p.contacts=true;savePerm(p);if(c.length){c.forEach(function(x){var nm=x.name?x.name[0]:"";var ph=x.tel?x.tel[0]:"";if(nm&&ph){var cs=getContacts();if(!cs.find(function(y){return y.name===nm;})){cs.push({name:nm,phone:ph});saveContacts(cs);}}});renderContacts();}alert("✅ Contacts Allowed! Found "+c.length+" contacts");}).catch(function(){alert("❌ Contacts blocked. Tap Allow.");});return;}var p2=getPerm();p2.contacts=true;savePerm(p2);var name=prompt("👥 Add contact manually - Name:","");if(name){var ph2=prompt("Phone:","");if(ph2){var cs2=getContacts();cs2.push({name:name,phone:ph2});saveContacts(cs2);renderContacts();}}alert("✅ Contacts: Manual mode - use + Add Contact in Contacts tab");}
 function askNotif(){if(!("Notification" in window))return alert("Notifications not supported");Notification.requestPermission().then(function(r){var p=getPerm();p.notif=(r==="granted");savePerm(p);alert(r==="granted"?"✅ Notifications Allowed!":"❌ Notifications Blocked");});}
@@ -423,17 +409,19 @@ function askLoc(){if(!navigator.geolocation)return alert("Location not supported
 function askStorage(){if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(ok){var p=getPerm();p.storage=true;savePerm(p);alert("✅ Storage Allowed!");});return;}var p2=getPerm();p2.storage=true;savePerm(p2);alert("✅ Storage Allowed!");}
 function askAllPerm(){if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});var p=getPerm();p.mic=true;p.cam=true;savePerm(p);alert("✅ Camera + Mic Allowed! Now allow Notifications + Location");askNotif();setTimeout(askLoc,1000);}).catch(function(){alert("❌ Blocked! Tap 🔒 in address bar → Camera + Microphone → Allow → Reload");});return;}alert("Open Jimchat in Chrome to allow permissions");}
 renderPerm();
-// ===== NATIVE VOICE v50 + STICKERS =====
-var mediaRec=null, voiceChunks=[], voiceTimer=null, voiceSecs=0, voiceStream=null;
+// ===== REAL MICROPHONE RECORDING v51 =====
+var mediaRec=null, voiceChunks=[], voiceTimer=null, voiceSecs=0, voiceStream=null, isHoldingMic=false, micFallbackUsed=false;
 var ALL_STICKERS=["😂","🤣","😍","🥰","😘","😎","🤩","🥳","😭","😡","🤯","😱","🥵","🥶","👍","👎","👏","🙌","🙏","🤝","💪","❤️","💔","💯","🔥","🎉","🎊","⭐","🏆","⚽","🏀","🎮","🍕","🍔","🍩","🎂","🍫","🍦","🐶","🐱","🐰","🦁","🐻","🐼","🦄","🐝","🦋","🌹","🌻","👻","💀","🤖","🎃","👽","😺","😸","😹","🙈","🙉","🙊","💋","👀","🧠","🚗","✈️","🚀","🏠","🎸","🎤","🎧","🥁","🎁","🎈"];
 function toggleStickers(){var p=document.getElementById("stickerPanel");p.style.display=(p.style.display==="block"?"none":"block");if(p.style.display==="block"&&!document.getElementById("stickerGrid").innerHTML){var h="";ALL_STICKERS.forEach(function(s){h+="<button onclick=\"sendSticker('"+s+"')\" style=\"font-size:38px;background:#2a3942;border:0;padding:10px;border-radius:12px;margin:4px\">"+s+"</button>";});document.getElementById("stickerGrid").innerHTML=h;}}
 function sendSticker(s){if(!currentChat)return alert("Open a chat first");addChatMsg({text:s,from:getMyName(),time:Date.now()});document.getElementById("stickerPanel").style.display="none";}
-function testMic(){alert("🧪 Mic Test - v50 Native Mode\n\nJimchat now uses your PHONE recorder, not Chrome Mic.\n\nTap 🎤 RECORD VOICE → Phone recorder opens → Record → Done → It sends!\n\nThis works even if Chrome Mic is blocked!");}
-function sendNativeVoice(input){var f=input.files[0];if(!f)return;if(!currentChat){alert("Open a chat first");return;}var r=new FileReader();r.onload=function(){addChatMsg({text:"🎤 Voice message",file:r.result,fileType:"audio/webm",from:getMyName(),time:Date.now()});alert("✅ Voice sent!");};r.readAsDataURL(f);input.value="";}
-function handleMicSend(){document.getElementById('nativeVoice').click();}
-function startVoice(){document.getElementById('nativeVoice').click();}
-function stopVoice(){document.getElementById("voiceBox").style.display="none";}
-function cancelVoice(){document.getElementById("voiceBox").style.display="none";}
+function fmtVoiceSec(s){var m=Math.floor(s/60),ss=s%60;return (m<10?"0"+m:m)+":"+(ss<10?"0"+ss:ss);}
+function startVoice(){if(isHoldingMic)return;if(!currentChat){alert("Open a chat first");return;}isHoldingMic=true;var btn=document.getElementById("micBtn");if(btn){btn.classList.add("recording");btn.innerText="🔴 RECORDING...";}document.getElementById("voiceBox").style.display="block";voiceSecs=0;document.getElementById("voiceStatus").innerText="🔴 Recording... 00:00";if(voiceTimer)clearInterval(voiceTimer);voiceTimer=setInterval(function(){voiceSecs++;document.getElementById("voiceStatus").innerText="🔴 Recording... "+fmtVoiceSec(voiceSecs);},1000);if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micFallbackUsed=true;document.getElementById("nativeVoice").click();return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){voiceStream=stream;voiceChunks=[];var mime="";if(window.MediaRecorder&&MediaRecorder.isTypeSupported("audio/webm"))mime="audio/webm";else if(window.MediaRecorder&&MediaRecorder.isTypeSupported("audio/mp4"))mime="audio/mp4";try{mediaRec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){mediaRec=new MediaRecorder(stream);}mediaRec.ondataavailable=function(e){if(e.data.size>0)voiceChunks.push(e.data);};mediaRec.onstop=function(){if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop();});voiceStream=null;}if(voiceChunks.length===0)return;var blob=new Blob(voiceChunks,{type:mediaRec.mimeType||"audio/webm"});var r=new FileReader();r.onload=function(){addChatMsg({text:"🎤 Voice message ("+fmtVoiceSec(voiceSecs)+")",file:r.result,fileType:"audio/webm",from:getMyName(),time:Date.now()});};r.readAsDataURL(blob);};mediaRec.start();var p=getPerm();p.mic=true;savePerm(p);}).catch(function(err){if(voiceTimer)clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";if(btn){btn.classList.remove("recording");btn.innerText="🎤 HOLD TO TALK";}isHoldingMic=false;alert("🎤 Mic blocked: "+err.name+"\n\nOpening phone recorder instead...");document.getElementById("nativeVoice").click();});}
+function stopVoice(){if(!isHoldingMic&&!mediaRec)return;isHoldingMic=false;if(voiceTimer)clearInterval(voiceTimer);var btn=document.getElementById("micBtn");if(btn){btn.classList.remove("recording");btn.innerText="🎤 HOLD TO TALK";}document.getElementById("voiceBox").style.display="none";if(mediaRec&&mediaRec.state!=="inactive"){try{mediaRec.stop();}catch(e){}}else if(micFallbackUsed){micFallbackUsed=false;}if(voiceSecs<1&&mediaRec){setTimeout(function(){alert("🎤 Too short! Hold longer.");},200);}}
+function cancelVoice(){isHoldingMic=false;if(voiceTimer)clearInterval(voiceTimer);var btn=document.getElementById("micBtn");if(btn){btn.classList.remove("recording");btn.innerText="🎤 HOLD TO TALK";}document.getElementById("voiceBox").style.display="none";if(mediaRec&&mediaRec.state!=="inactive"){mediaRec.onstop=null;try{mediaRec.stop();}catch(e){}}if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop();});voiceStream=null;}voiceChunks=[];alert("❌ Voice cancelled");}
+function testMic(){if(!navigator.mediaDevices){alert("❌ Mic API not supported. Use phone recorder fallback.");document.getElementById("nativeVoice").click();return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop();});alert("✅ MIC WORKS!\n\nYour mic is allowed! Now:\n1. Open a chat\n2. PRESS & HOLD 🎤 HOLD TO TALK\n3. Talk\n4. RELEASE to send!");}).catch(function(e){alert("❌ MIC BLOCKED: "+e.name+"\n\nFix: Tap 🔒 in Chrome address bar → Microphone → Allow → Reload\n\nOr HOLD button will auto-open phone recorder.");});}
+function sendNativeVoice(input){var f=input.files[0];if(!f)return;if(!currentChat){alert("Open a chat first");return;}isHoldingMic=false;if(voiceTimer)clearInterval(voiceTimer);document.getElementById("voiceBox").style.display="none";var btn=document.getElementById("micBtn");if(btn){btn.classList.remove("recording");btn.innerText="🎤 HOLD TO TALK";}var r=new FileReader();r.onload=function(){addChatMsg({text:"🎤 Voice message",file:r.result,fileType:"audio/webm",from:getMyName(),time:Date.now()});alert("✅ Voice sent!");};r.readAsDataURL(f);input.value="";}
+function handleMicSend(){startVoice();}
+(function(){var b=document.getElementById("micBtn");if(!b)return;var started=false;var doStart=function(e){e.preventDefault();if(started)return;started=true;startVoice();};var doStop=function(e){e.preventDefault();if(!started)return;started=false;stopVoice();};b.addEventListener("touchstart",doStart,{passive:false});b.addEventListener("touchend",doStop,{passive:false});b.addEventListener("touchcancel",doStop,{passive:false});b.addEventListener("mousedown",function(e){if(e.button!==0)return;doStart(e);});b.addEventListener("mouseup",doStop);b.addEventListener("mouseleave",function(e){if(started){started=false;stopVoice();}});})();
 syncLabels();renderStatus();renderBroadcasts();renderEvents();renderLists();
 </script>
 </body>
