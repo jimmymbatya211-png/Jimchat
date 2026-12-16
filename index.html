@@ -89,7 +89,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v27 - Floating Contacts Button 📲⭐</p>
+<p>Jimchat v28 - Editable Profile 📲⭐</p>
 <button style="background:#00a884" onclick="installApp()">📲 INSTALL AS APP - Hide URL Bar</button>
 <p style="font-size:12px;color:#aaa">Tap Install, then open Jimchat from your Home Screen icon - No jimmymbatya... bar!</p>
 <button style="background:#ff9800" onclick="enableSound()">🔊 TAP HERE FIRST - Enable Sound</button>
@@ -127,7 +127,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 </div>
 <div id="app">
-<div class="top"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small> <span style="font-size:12px">● Online</span><span style="margin-left:auto;font-size:24px;cursor:pointer" onclick="toggleMainMenu()">⋮</span></div>
+<div class="top" onclick="tab('settings')" style="cursor:pointer" title="Tap to edit profile"><span id="topPicWrap"></span> Jimchat - <span id="myNameShow"></span> <small id="myFlag"></small> <span style="font-size:12px">● Online</span><span style="margin-left:auto;font-size:24px;cursor:pointer" onclick="event.stopPropagation();toggleMainMenu()">⋮</span></div>
 <div id="mainMenu" style="display:none;position:absolute;top:52px;right:10px;width:235px;background:#233138;padding:8px 0;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.6);z-index:999">
 <button class="menu-btn" onclick="menuNewGroup()">👥 New group</button>
 <button class="menu-btn" onclick="menuNewCommunity()">👥 New community</button>
@@ -215,6 +215,17 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 </div>
 <div id="settings" class="page">
 <b>⚙️ Settings - My Account 🌍</b>
+<div style="background:#202c33;padding:14px;border-radius:12px;margin:10px 0;text-align:left">
+<b>✏️ Edit My Profile - Tap to Change</b><br><br>
+<label style="font-size:13px;color:#aaa">Your Name</label>
+<input id="editName" placeholder="Your Name" style="width:100%;padding:12px;border-radius:10px;border:0;margin:4px 0 8px">
+<label style="font-size:13px;color:#aaa">Your Phone Number</label>
+<input id="editPhone" placeholder="e.g 771234567" inputmode="numeric" style="width:100%;padding:12px;border-radius:10px;border:0;margin:4px 0 8px">
+<label style="font-size:13px;color:#aaa">Your Profile Picture</label>
+<input type="file" id="editPic" accept="image/*" onchange="changeProfilePic(this)" style="width:100%;margin:4px 0 8px">
+<button onclick="saveProfile()" style="width:100%;padding:13px;background:#25d366;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:bold">💾 SAVE PROFILE</button>
+<p style="font-size:12px;color:#aaa;margin:6px 0 0">Name + Phone + Pic will change everywhere in Jimchat</p>
+</div>
 <div style="text-align:center">
 <div class="profile-big" id="profileBig">J</div>
 <p style="font-size:13px">🖼️ My Profile Picture</p>
@@ -366,7 +377,20 @@ function restoreAccount(){var n=document.getElementById("rName").value.trim();va
 function deleteAccountByCode(){var c=document.getElementById("dCode").value.trim().toUpperCase();if(!c){alert("Enter Verification Code to delete");return;}deleteAccountByCodeDirect(c);document.getElementById("dCode").value="";}
 function deleteCurrentAccount(){if(!myAccount)return;if(!confirm("DELETE THIS ACCOUNT PERMANENTLY?\n\n"+myAccount.name+" - "+myAccount.code))return;var code=myAccount.code;var list=getAllAccounts().filter(function(x){return x.code!==code;});saveAllAccounts(list);localStorage.removeItem("jim_account");localStorage.removeItem("jim_chats_v9");myAccount=null;location.reload();}
 function switchAccount(){document.getElementById("app").style.display="none";document.getElementById("login").style.display="block";renderSavedAccounts();}
-function updateProfileUI(){if(!myAccount)return;var pic=myAccount.profilePic||"";document.getElementById("topPicWrap").innerHTML=pic?"<img src='"+pic+"'>":"";var big=document.getElementById("profileBig");if(pic){big.innerHTML="<img src='"+pic+"' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";}else{big.innerText=myAccount.name.charAt(0).toUpperCase();}if(document.getElementById("ringtoneSelect"))document.getElementById("ringtoneSelect").value=myAccount.ringtone||"tuutuu";if(document.getElementById("ringtoneOn"))document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;if(document.getElementById("ringtoneName"))document.getElementById("ringtoneName").innerText=myAccount.customRingtoneName?"🎵 Gallery: "+myAccount.customRingtoneName:"";}
+function updateProfileUI(){if(!myAccount)return;var pic=myAccount.profilePic||"";document.getElementById("topPicWrap").innerHTML=pic?"<img src='"+pic+"'>":"";var big=document.getElementById("profileBig");if(pic){big.innerHTML="<img src='"+pic+"' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>";}else{big.innerText=myAccount.name.charAt(0).toUpperCase();}if(document.getElementById("ringtoneSelect"))document.getElementById("ringtoneSelect").value=myAccount.ringtone||"tuutuu";if(document.getElementById("ringtoneOn"))document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;if(document.getElementById("ringtoneName"))document.getElementById("ringtoneName").innerText=myAccount.customRingtoneName?"🎵 Gallery: "+myAccount.customRingtoneName:"";if(document.getElementById("editName"))document.getElementById("editName").value=myAccount.name||"";if(document.getElementById("editPhone"))document.getElementById("editPhone").value=myAccount.rawPhone||(myAccount.phone||"").replace(/^\+256/,"").replace(/^\+/,"");}
+function saveProfile(){
+var nn=document.getElementById("editName").value.trim();
+var ph=document.getElementById("editPhone").value.trim();
+if(nn)myAccount.name=nn;
+if(ph){var code=myAccount.countryCode||"+256";myAccount.phone=formatIntl(code,ph);myAccount.rawPhone=ph;}
+localStorage.setItem("jim_account",JSON.stringify(myAccount));
+syncAccountToList(myAccount);
+document.getElementById("myNameShow").innerText=myAccount.name;
+document.getElementById("setName").innerText=myAccount.name;
+document.getElementById("setPhone").innerText=myAccount.phone;
+updateProfileUI();
+alert("✅ Profile Saved!\n\nName: "+myAccount.name+"\nPhone: "+myAccount.phone);
+}
 function changeProfilePic(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){myAccount.profilePic=r.result;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);updateProfileUI();alert("Profile picture updated! 🖼️");};r.readAsDataURL(f);input.value="";}
 function removeProfilePic(){myAccount.profilePic="";localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);updateProfileUI();alert("Profile picture removed");}
 function saveRingtonePref(){if(!myAccount)return;myAccount.ringtone=document.getElementById("ringtoneSelect").value;myAccount.ringtoneOn=document.getElementById("ringtoneOn").checked;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);}
@@ -402,7 +426,7 @@ function clearChats(){if(confirm("Clear ALL chats?")){localStorage.removeItem("j
 function addStatus(){var s=document.getElementById("st").value;var f=document.getElementById("stPic").files[0];if(!s&&!f)return;if(f){var r=new FileReader();r.onload=function(){document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"<br><img src='"+r.result+"' style='width:100%;border-radius:10px;margin-top:5px'></div>";};r.readAsDataURL(f);}else{document.getElementById("statusList").innerHTML+="<div class='chat'><b>"+(myAccount?myAccount.name:"Me")+"</b><br>"+s+"</div>";}document.getElementById("st").value="";}
 var recorder=null,chunks=[];
 function recordVoice(){if(!currentChat){alert("Tap a person first");return;}if(recorder&&recorder.state=="recording"){recorder.stop();document.getElementById("recStat").innerText="";return;}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Voice not supported");return;}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=function(e){chunks.push(e.data);};recorder.onstop=function(){var blob=new Blob(chunks,{type:"audio/webm"});var url=URL.createObjectURL(blob);addChatMsg({text:"",audio:url});};recorder.start();document.getElementById("recStat").innerText="● Recording... tap 🎤 again to stop & send";}).catch(function(){alert("Allow microphone to record voice");});}
-function changeName(){var nn=document.getElementById("newName").value.trim();if(!nn)return;myAccount.name=nn;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);document.getElementById("myNameShow").innerText=nn;document.getElementById("setName").innerText=nn;alert("Name changed to "+nn);}
+function changeName(){var nn=document.getElementById("newName").value.trim();if(!nn)return;myAccount.name=nn;localStorage.setItem("jim_account",JSON.stringify(myAccount));syncAccountToList(myAccount);document.getElementById("myNameShow").innerText=nn;document.getElementById("setName").innerText=nn;updateProfileUI();alert("Name changed to "+nn);}
 function logout(){if(!confirm("Logout? Your code is saved: "+(myAccount?myAccount.code:""))){return;}localStorage.removeItem("jim_account");location.reload();}
 function getContacts(){try{return JSON.parse(localStorage.getItem("jim_contacts")||"[]");}catch(e){return[];}}
 function saveContacts(c){localStorage.setItem("jim_contacts",JSON.stringify(c));}
