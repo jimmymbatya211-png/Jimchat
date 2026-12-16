@@ -137,8 +137,21 @@ btns.forEach(function(b){
     b.onclick = function(e){ e.preventDefault(); join(); };
   }
 });
-</script>
-  <script>
+</script><script>// FORCE JOIN - runs even if main script fails
+setTimeout(function(){
+  var btns = document.querySelectorAll("button");
+  btns.forEach(function(b){
+    if(b.textContent.includes("Join Jimchat")){
+      b.type = "button";
+      b.onclick = function(e){
+        e.preventDefault();
+        document.getElementById("login").style.display="none";
+        document.getElementById("app").style.display="block";
+      };
+    }
+  });
+}, 500);
+ 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')
 </script>
 </body>
