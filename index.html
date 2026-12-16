@@ -61,7 +61,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <body>
 <div id="login">
 <h1>Jimchat</h1>
-<p>Jimchat v15 - Profile Pic on Login 🖼️</p>
+<p>Jimchat v16 - TUU-TUU Ringtone + Gallery Ringtone 🔔</p>
 <div id="savedAccounts"></div>
 <div id="createBox">
 <div class="login-pic" id="loginPic" onclick="document.getElementById('loginPicInput').click()">📷</div>
@@ -178,14 +178,24 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <b>⚙️ Settings - My Account 🌍</b>
 <div style="text-align:center">
 <div class="profile-big" id="profileBig">J</div>
-<p style="font-size:13px">🖼️ My Profile Picture - you can also change it here</p>
+<p style="font-size:13px">🖼️ My Profile Picture</p>
 <input type="file" id="profileInput" accept="image/*" onchange="changeProfilePic(this)" style="width:100%">
 <button class="send" style="background:#333;padding:10px;border-radius:10px;margin-top:6px" onclick="removeProfilePic()">Remove Photo</button>
 </div>
 <div class="codebox">Your Verification Code:<br><b id="showCode" style="font-size:22px;color:#25d366"></b><br><small>Screenshot this! You need it to restore your account.</small></div>
 <p>Name: <span id="setName"></span><br>Country: <span id="setCountry"></span><br>Phone (International): <b id="setPhone" style="color:#25d366"></b><br>Room: <span id="setRoom"></span></p>
-<label><input type="checkbox" id="ringtoneOn" checked onchange="saveRingtonePref()"> 🔔 Ringtone ON for calls</label><br>
-<label>Ringtone: <select id="ringtoneSelect" onchange="saveRingtonePref()" style="padding:8px;border-radius:8px;margin:6px 0"><option value="classic">Classic - Ring Ring</option><option value="beep">Beep Beep</option><option value="melody">Melody</option></select></label><br><br>
+<div style="background:#202c33;padding:12px;border-radius:12px">
+<b>🔔 Ringtone</b><br>
+<label><input type="checkbox" id="ringtoneOn" checked onchange="saveRingtonePref()"> Ringtone ON</label><br>
+<label>Ringtone: <select id="ringtoneSelect" onchange="saveRingtonePref()" style="padding:8px;border-radius:8px;margin:6px 0"><option value="tuutuu">TUU-TUU - Classic Phone</option><option value="beep">Beep Beep</option><option value="melody">Melody</option><option value="custom">🎵 My Gallery Ringtone</option></select></label><br>
+<p style="font-size:13px;color:#aaa">🎵 Pick from Gallery / Music:</p>
+<input type="file" id="ringtoneInput" accept="audio/*" onchange="uploadRingtone(this)" style="width:100%">
+<p id="ringtoneName" style="font-size:13px;color:#25d366"></p>
+<audio id="ringAudio" loop></audio>
+<button class="send" style="background:#00a884;padding:10px;border-radius:10px" onclick="testRingtone()">▶️ Test Ringtone - Hear TUU-TUU</button>
+<button class="send" style="background:#333;padding:10px;border-radius:10px;margin-top:6px" onclick="stopRingtone()">⏹️ Stop Test</button>
+<button class="send" style="background:#a00;padding:10px;border-radius:10px;margin-top:6px" onclick="removeCustomRingtone()">Remove Gallery Ringtone</button>
+</div><br>
 <input id="newName" placeholder="Change name..." style="width:100%;padding:12px;border-radius:10px;border:0">
 <button class="send" style="padding:12px;border-radius:10px" onclick="changeName()">Save New Name</button><br><br>
 <button class="send" style="background:#0088cc;padding:12px;border-radius:10px" onclick="switchAccount()">🔄 Switch / Add Another Account</button><br><br>
@@ -208,7 +218,7 @@ input.cin,select.cin{width:100%;padding:12px;border-radius:10px;border:0;margin:
 <button class="call-btn" style="background:#0088cc" onclick="switchCamera()" id="flipBtn" title="Switch Camera">🔄</button>
 <button class="call-btn" style="background:#e53935" onclick="endCall()">📞</button>
 </div>
-<p style="font-size:12px;color:#aaa">🔔 Ringtone playing • 🔄 Tap to switch Front / Back camera</p>
+<p style="font-size:12px;color:#aaa">🔔 TUU-TUU Ringing... • 🔄 Tap to switch Front / Back</p>
 </div>
 
 <div id="delMenu" class="del-menu">
@@ -224,7 +234,7 @@ try{ myAccount=JSON.parse(localStorage.getItem("jim_account")||"null"); }catch(e
 var currentChat=null, pendingDelete=-1;
 var callStream=null, callTimerInt=null, callSecs=0, isMuted=false, isCamOff=false;
 var currentFacing="user", currentIsVideo=false, currentCallName="";
-var ringCtx=null, ringTimer=null, ringOsc=null;
+var ringCtx=null, ringTimer=null;
 var pendingLoginPic="";
 function getAllAccounts(){ try{ return JSON.parse(localStorage.getItem("jim_accounts")||"[]"); }catch(e){ return []; } }
 function saveAllAccounts(a){ localStorage.setItem("jim_accounts", JSON.stringify(a)); }
@@ -297,10 +307,10 @@ function createAccount(){
   if(!pin){document.getElementById("msg").innerText="Enter PIN";return;}
   var full=formatIntl(codeC, ph);
   var code=makeCode();
-  myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now(), profilePic:pendingLoginPic||"", ringtone:"classic", ringtoneOn:true};
+  myAccount={name:n, phone:full, rawPhone:ph, countryCode:codeC, country:countryName, pin:pin, room:room, code:code, created:Date.now(), profilePic:pendingLoginPic||"", ringtone:"tuutuu", ringtoneOn:true, customRingtone:"", customRingtoneName:""};
   localStorage.setItem("jim_account", JSON.stringify(myAccount));
   syncAccountToList(myAccount);
-  alert("Account Created / Added!\n\nCountry: "+countryName+"\nInternational Number: "+full+"\nVerification Code: "+code+"\nProfile Pic: "+(pendingLoginPic?"✅ Saved":"No pic")+"\n\nSCREENSHOT THIS!");
+  alert("Account Created!\n\nVerification Code: "+code+"\n\nSCREENSHOT THIS!");
   showApp();
 }
 function restoreAccount(){
@@ -310,7 +320,7 @@ function restoreAccount(){
   var list=getAllAccounts();
   var found=list.find(function(x){return x.code===c;});
   if(found){ myAccount=found; myAccount.name=n; if(pendingLoginPic) myAccount.profilePic=pendingLoginPic; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
-  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now(), profilePic:pendingLoginPic||"", ringtone:"classic", ringtoneOn:true}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
+  else { myAccount={name:n, phone:"", countryCode:"+256", country:"Uganda +256", pin:"", room:"jim123", code:c, created:Date.now(), profilePic:pendingLoginPic||"", ringtone:"tuutuu", ringtoneOn:true, customRingtone:"", customRingtoneName:""}; localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount); }
   alert("Account Restored!\nWelcome back "+n); showApp();
 }
 function deleteAccountByCode(){
@@ -340,8 +350,9 @@ function updateProfileUI(){
   var big=document.getElementById("profileBig");
   if(pic){ big.innerHTML="<img src='"+pic+"' style='width:100%;height:100%;border-radius:50%;object-fit:cover'>"; }
   else { big.innerText=myAccount.name.charAt(0).toUpperCase(); }
-  if(document.getElementById("ringtoneSelect")) document.getElementById("ringtoneSelect").value=myAccount.ringtone||"classic";
+  if(document.getElementById("ringtoneSelect")) document.getElementById("ringtoneSelect").value=myAccount.ringtone||"tuutuu";
   if(document.getElementById("ringtoneOn")) document.getElementById("ringtoneOn").checked=myAccount.ringtoneOn!==false;
+  if(document.getElementById("ringtoneName")) document.getElementById("ringtoneName").innerText=myAccount.customRingtoneName ? "🎵 Gallery: "+myAccount.customRingtoneName : "";
 }
 function changeProfilePic(input){
   var f=input.files[0]; if(!f) return;
@@ -363,31 +374,76 @@ function saveRingtonePref(){
   myAccount.ringtoneOn=document.getElementById("ringtoneOn").checked;
   localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
 }
-function playRingtone(){
-  if(myAccount && myAccount.ringtoneOn===false) return;
+function uploadRingtone(input){
+  var f=input.files[0]; if(!f) return;
+  if(f.size>4000000){ alert("File too big - pick a shorter song under 4MB"); return; }
+  var r=new FileReader();
+  r.onload=function(){
+    myAccount.customRingtone=r.result; myAccount.customRingtoneName=f.name; myAccount.ringtone="custom";
+    localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
+    updateProfileUI();
+    alert("🎵 Ringtone saved: "+f.name+"\n\nNow tap ▶️ Test Ringtone to hear it!");
+  };
+  r.readAsDataURL(f); input.value="";
+}
+function removeCustomRingtone(){
+  myAccount.customRingtone=""; myAccount.customRingtoneName=""; myAccount.ringtone="tuutuu";
+  localStorage.setItem("jim_account", JSON.stringify(myAccount)); syncAccountToList(myAccount);
+  updateProfileUI(); alert("Gallery ringtone removed - back to TUU-TUU");
+}
+// TUU-TUU RINGTONE - LOUD, LONG TONES
+function playTuutuu(){
   stopRingtone();
   try{
     ringCtx=new (window.AudioContext||window.webkitAudioContext)();
-    var type=myAccount ? (myAccount.ringtone||"classic") : "classic";
-    var freq = type==="beep" ? 880 : type==="melody" ? 660 : 440;
-    var playOne=function(){
+    if(ringCtx.state==="suspended") ringCtx.resume();
+    var type=myAccount ? (myAccount.ringtone||"tuutuu") : "tuutuu";
+    var freq = type==="beep" ? 1200 : type==="melody" ? 660 : 440;
+    var dur = type==="tuutuu" ? 1.0 : type==="beep" ? 0.2 : 0.5;
+    var doTu=function(){
       if(!ringCtx) return;
-      var o=ringCtx.createOscillator(); var g=ringCtx.createGain();
-      o.type="sine"; o.frequency.value=freq;
-      g.gain.setValueAtTime(0.0001, ringCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.3, ringCtx.currentTime+0.05);
-      g.gain.exponentialRampToValueAtTime(0.0001, ringCtx.currentTime+0.8);
-      o.connect(g); g.connect(ringCtx.destination); o.start(); o.stop(ringCtx.currentTime+0.9);
+      var t=ringCtx.currentTime;
+      // TUU - first long tone
+      var o1=ringCtx.createOscillator(); var g1=ringCtx.createGain();
+      o1.type="sine"; o1.frequency.value=freq;
+      g1.gain.setValueAtTime(0.0001,t); g1.gain.exponentialRampToValueAtTime(0.6,t+0.05); g1.gain.setValueAtTime(0.6,t+dur); g1.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.05);
+      o1.connect(g1); g1.connect(ringCtx.destination); o1.start(t); o1.stop(t+dur+0.1);
+      // TUU - second long tone after pause
+      var o2=ringCtx.createOscillator(); var g2=ringCtx.createGain();
+      var t2=t+dur+0.4;
+      o2.type="sine"; o2.frequency.value=freq;
+      g2.gain.setValueAtTime(0.0001,t2); g2.gain.exponentialRampToValueAtTime(0.6,t2+0.05); g2.gain.setValueAtTime(0.6,t2+dur); g2.gain.exponentialRampToValueAtTime(0.0001,t2+dur+0.05);
+      o2.connect(g2); g2.connect(ringCtx.destination); o2.start(t2); o2.stop(t2+dur+0.1);
       if(type==="melody"){
-        setTimeout(function(){ if(!ringCtx) return; var o2=ringCtx.createOscillator(); var g2=ringCtx.createGain(); o2.type="sine"; o2.frequency.value=880; g2.gain.setValueAtTime(0.0001, ringCtx.currentTime); g2.gain.exponentialRampToValueAtTime(0.3, ringCtx.currentTime+0.05); g2.gain.exponentialRampToValueAtTime(0.0001, ringCtx.currentTime+0.7); o2.connect(g2); g2.connect(ringCtx.destination); o2.start(); o2.stop(ringCtx.currentTime+0.8); },400);
+        var o3=ringCtx.createOscillator(); var g3=ringCtx.createGain(); var t3=t2+dur+0.3;
+        o3.type="sine"; o3.frequency.value=880;
+        g3.gain.setValueAtTime(0.0001,t3); g3.gain.exponentialRampToValueAtTime(0.5,t3+0.05); g3.gain.exponentialRampToValueAtTime(0.0001,t3+0.6);
+        o3.connect(g3); g3.connect(ringCtx.destination); o3.start(t3); o3.stop(t3+0.7);
       }
     };
-    playOne(); ringTimer=setInterval(playOne, 1500);
-  }catch(e){}
+    doTu(); ringTimer=setInterval(doTu, 3000);
+  }catch(e){ alert("Turn up volume and tap Test again"); }
+}
+function playRingtone(){
+  if(myAccount && myAccount.ringtoneOn===false) return;
+  // If custom gallery ringtone selected, play that file
+  if(myAccount && myAccount.ringtone==="custom" && myAccount.customRingtone){
+    stopRingtone();
+    var a=document.getElementById("ringAudio");
+    a.src=myAccount.customRingtone; a.volume=1.0; a.loop=true;
+    a.play().catch(function(){ playTuutuu(); });
+    return;
+  }
+  playTuutuu();
+}
+function testRingtone(){
+  playRingtone();
+  setTimeout(function(){ }, 100);
 }
 function stopRingtone(){
   if(ringTimer) clearInterval(ringTimer); ringTimer=null;
   if(ringCtx){ try{ ringCtx.close(); }catch(e){} ringCtx=null; }
+  var a=document.getElementById("ringAudio"); if(a){ a.pause(); a.currentTime=0; }
 }
 function showApp(){
   document.getElementById("login").style.display="none";
@@ -588,7 +644,7 @@ function openCallScreen(name, isVideo){
   document.getElementById("callName").innerText=name;
   var pic=myAccount && myAccount.profilePic ? "<img src='"+myAccount.profilePic+"'>" : name.charAt(0).toUpperCase();
   document.getElementById("callAvatar").innerHTML=pic;
-  document.getElementById("callStatus").innerText=isVideo ? "Video calling... 🔔" : "Voice calling... 🔔";
+  document.getElementById("callStatus").innerText=isVideo ? "Video calling... 🔔 TUU-TUU" : "Voice calling... 🔔 TUU-TUU";
   document.getElementById("callVideo").style.display=isVideo ? "block" : "none";
   document.getElementById("camBtn").style.display=isVideo ? "inline-block" : "none";
   document.getElementById("flipBtn").style.display=isVideo ? "inline-block" : "none";
