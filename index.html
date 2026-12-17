@@ -190,4 +190,17 @@ function clearPreview(){pendingFile=null;pendingFileUrl="";pendingFileName="";do
 function sendMsg(){var i=document.getElementById('msgInput'),caption=i.value,hasFile=!!pendingFile;if(!caption.trim()&&!hasFile)return;if(!myNumber)return alert('⚠️ FIRST login!');i.value='';document.getElementById('emojiPanel').style.display='none';document.getElementById('mediaBox').style.display='none';if(hasFile){var url=pendingFileUrl,name=pendingFileName,type=pendingFileType,isVO=viewOnce;clearPreview();hideViewOnceSymbol();var msgObj=null;if(type.indexOf('video/')===0)msgObj={text:caption,isMe:true,type:'video',url:url,viewOnce:isVO,viewed:false,time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};else if(type.indexOf('image/')===0)msgObj={text:caption,isMe:true,type:'image',url:url,viewOnce:isVO,viewed:false,time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};else msgObj={text:'📄 '+name+(caption?' — '+caption:''),isMe:true,type:'file',time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};saveMessage(cur,msgObj);sendToFirebase(cur,msgObj);trackUser('message');renderMsgObj(msgObj);document.getElementById('chat').scrollTop=99999;for(var ci=0;ci<contacts.length;ci++)if(contacts[ci].tel===cur){contacts[ci].last=caption||name;saveAll();}render();updateMicSend();return;}var t=caption,isVO2=viewOnce;hideViewOnceSymbol();var msgObj2={text:t,isMe:true,type:'text',viewOnce:isVO2,viewed:false,time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};saveMessage(cur,msgObj2);sendToFirebase(cur,msgObj2);trackUser('message');renderMsgObj(msgObj2);document.getElementById('chat').scrollTop=99999;for(var cj=0;cj<contacts.length;cj++)if(contacts[cj].tel===cur){contacts[cj].last=t;saveAll();}render();updateMicSend();}
 function shareRealLocation(){if(!navigator.geolocation)return alert('Location not supported');navigator.geolocation.getCurrentPosition(function(pos){var lat=pos.coords.latitude.toFixed(5),lon=pos.coords.longitude.toFixed(5);var inp=document.getElementById('msgInput');inp.value='📍 My location: https://maps.google.com/?q='+lat+','+lon;inp.focus();onType();alert('✅ Location added. Tap Send.');},function(){alert('❌ Location denied.');});}
 updateMyNumUI();checkLoginGate();buildAllRadios();updatePrivacySummaries();
-</script></body></html>
+<script>
+// v75 EMERGENCY FIX
+try{
+var c75=JSON.parse(localStorage.getItem('jimchat_contacts_v75')||'[]');
+if(!c75||c75.length===0){
+  var all=['jimchat_contacts_v74','jimchat_contacts_v73','jimchat_contacts_v72','jimchat_contacts_v71'];
+  for(var i=0;i<all.length;i++){
+    var o=JSON.parse(localStorage.getItem(all[i])||'[]');
+    if(o&&o.length>0){ localStorage.setItem('jimchat_contacts_v75',JSON.stringify(o)); break; }
+  }
+}
+}catch(e){}
+setTimeout(function(){ try{ if(typeof render==='function') render(); document.getElementById('importBox').style.display='block'; }catch(e){} },1000);
+</script></script></body></html>
