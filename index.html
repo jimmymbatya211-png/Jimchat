@@ -171,5 +171,89 @@ function showPreview(){var prev=document.getElementById('previewBox');prev.style
 function clearPreview(){pendingFile=null;pendingFileUrl="";pendingFileName="";document.getElementById('previewBox').style.display='none';document.getElementById('previewContent').innerHTML='';document.getElementById('msgInput').placeholder='Message';updateMicSend();if(!document.getElementById('msgInput').value.trim())hideViewOnceSymbol();}
 function sendMsg(){var i=document.getElementById('msgInput'),caption=i.value,hasFile=!!pendingFile;if(!caption.trim()&&!hasFile)return;if(!myNumber)return alert('⚠️ FIRST login!');i.value='';document.getElementById('emojiPanel').style.display='none';document.getElementById('mediaBox').style.display='none';if(hasFile){var url=pendingFileUrl,name=pendingFileName,type=pendingFileType,isVO=viewOnce;clearPreview();hideViewOnceSymbol();var msgObj=null;if(type.indexOf('video/')===0)msgObj={text:caption,isMe:true,type:'video',url:url,viewOnce:isVO,viewed:false,time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};else if(type.indexOf('image/')===0)msgObj={text:caption,isMe:true,type:'image',url:url,viewOnce:isVO,viewed:false,time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};else msgObj={text:'📄 '+name+(caption?' — '+caption:''),isMe:true,type:'file',time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};saveMessage(cur,msgObj);sendToFirebase(cur,msgObj);trackUser('message');renderMsgObj(msgObj);document.getElementById('chat').scrollTop=99999;for(var ci=0;ci<contacts.length;ci++)if(contacts[ci].tel===cur){contacts[ci].last=caption||name;saveAll();}render();updateMicSend();return;}var t=caption,isVO2=viewOnce;hideViewOnceSymbol();var msgObj2={text:t,isMe:true,type:'text',viewOnce:isVO2,viewed:false,time:nowTime(),ts:Date.now(),id:'m'+Date.now()+Math.random(),status:'sent',sender:myNumber||"unknown"};saveMessage(cur,msgObj2);sendToFirebase(cur,msgObj2);trackUser('message');renderMsgObj(msgObj2);document.getElementById('chat').scrollTop=99999;for(var cj=0;cj<contacts.length;cj++)if(contacts[cj].tel===cur){contacts[cj].last=t;saveAll();}render();updateMicSend();}
 function shareRealLocation(){if(!navigator.geolocation)return alert('Location not supported');navigator.geolocation.getCurrentPosition(function(pos){var lat=pos.coords.latitude.toFixed(5),lon=pos.coords.longitude.toFixed(5);var inp=document.getElementById('msgInput');inp.value='📍 My location: https://maps.google.com/?q='+lat+','+lon;inp.focus();onType();alert('✅ Location added. Tap Send.');},function(){alert('❌ Location denied.');});}
-updateMyNumUI();checkLoginGate();
-</script></body></html>
+updateMyNumUI();checkLoginGate();<script>
+// v75 PATCH - ONLY 6 screenshots, ring selection, keep contacts
+try{
+if(!document.getElementById('v75style')){
+var st=document.createElement('style');st.id='v75style';
+st.innerHTML='.v75radio{width:26px;height:26px;border:2px solid #8696A0;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center}.v75radio.sel{border-color:#25D366;box-shadow:0 0 0 3px rgba(37,211,102,.35)}.v75radio.sel:after{content:"";width:14px;height:14px;background:#25D366;border-radius:50%}.v75row{display:flex;align-items:center;gap:16px;padding:18px 14px;border-bottom:1px solid #1F2C34}';
+document.head.appendChild(st);
+}
+function v75radios(boxId,key,opts){
+var box=document.getElementById(boxId);if(!box)return;
+var cur=localStorage.getItem(key)||opts[0];box.innerHTML='';
+opts.forEach(function(o){
+var d=document.createElement('div');d.className='v75row';
+d.innerHTML='<div class="v75radio '+(cur===o?'sel':'')+'"></div><b>'+o+'</b>';
+d.onclick=function(){localStorage.setItem(key,o);v75radios(boxId,key,opts);v75sums();};
+box.appendChild(d);
+});
+}
+function v75sums(){
+var ls=localStorage.getItem('v75_last')||'Nobody';var on=localStorage.getItem('v75_online')||'Everyone';
+var e=document.getElementById('v75sumLast');if(e)e.innerText=ls+', '+on;
+var p=document.getElementById('v75sumPic');if(p)p.innerText=localStorage.getItem('v75_pic')||'Everyone';
+var a=document.getElementById('v75sumAbout');if(a)a.innerText=localStorage.getItem('v75_about')||'Everyone';
+var s=document.getElementById('v75sumStatus');if(s)s.innerText=localStorage.getItem('v75_status')||'My contacts';
+}
+function v75buildAll(){
+v75radios('v75Last','v75_last',['Everyone','My contacts','My contacts except...','Nobody']);
+v75radios('v75Online','v75_online',['Everyone','Same as last seen']);
+v75radios('v75Pic','v75_pic',['Everyone','My contacts','My contacts except...','Nobody']);
+v75radios('v75About','v75_about',['Everyone','My contacts','My contacts except...','Nobody']);
+v75radios('v75Links','v75_links',['My contacts','Everyone','Nobody']);
+v75radios('v75Status','v75_status',['My contacts','My contacts except...','Only share with...','Close friends']);
+v75sums();
+}
+function v75makePage(id,title,inner){
+if(document.getElementById(id))return document.getElementById(id);
+var d=document.createElement('div');d.id=id;d.className='page';
+d.innerHTML='<div class="setHead"><button onclick="showPage(\'settings\')">←</button><b>'+title+'</b></div>'+inner;
+document.body.insertBefore(d,document.getElementById('fabChat')||null);
+return d;
+}
+setTimeout(function(){
+var oldShow=window.showPage;
+window.showPage=function(id){
+if(id==='privacy'||id==='v75LastPage'||id==='v75PicPage'||id==='v75AboutPage'||id==='v75LinksPage'||id==='v75StatusPage'){v75buildAll();}
+return oldShow(id);
+};
+// Make the 5 sub-pages if missing
+v75makePage('v75LastPage','Last seen and online','<p class="sectionLabel">Who can see my last seen</p><div id="v75Last"></div><p class="sectionLabel">Who can see when I\'m online</p><div id="v75Online"></div><p style="padding:14px;color:#8696A0">If you don\'t share when you were last seen or online, you won\'t be able to see when other people were last seen or online.</p>');
+v75makePage('v75PicPage','Profile picture','<p class="sectionLabel">Who can see my profile picture</p><div id="v75Pic"></div>');
+v75makePage('v75AboutPage','About','<p class="sectionLabel">Who can see my About</p><div id="v75About"></div>');
+v75makePage('v75LinksPage','Links','<p class="sectionLabel">Who can see my Links</p><div id="v75Links"></div>');
+v75makePage('v75StatusPage','Status privacy','<p class="sectionLabel">Audience who can see my status</p><div id="v75Status"></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Allow sharing</b><div class="toggle" onclick="this.classList.toggle(\'on\')"></div></div><p style="color:#8696A0;font-size:13px">Let people who can see your status reshare and forward it.</p></div>');
+// Rebuild Settings + Privacy to EXACTLY those 6 screenshots
+var s=document.getElementById('settings');
+if(s){
+s.innerHTML='<div class="setHead"><button onclick="showMain(\'home\',document.querySelector(\'#bottomNav button\'))">←</button><b>Settings</b></div>'
++'<div class="row" onclick="showPage(\'profilePage\')"><div class="avatar" id="setAvatar">J</div><b><span id="setName">software developer</span><small>Hey there! I am using Jimchat.</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'linkedPage\')"><b>💻 Linked devices<small>Use Jimchat on other devices</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'accountPage\')"><b>🔑 Account<small>Security notifications, change number</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'privacy\')"><b>🔒 Privacy<small>Blocked accounts, disappearing messages</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'listsPage\')"><b>🗂️ Lists<small>Manage people and groups</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'chatsSetPage\')"><b>💬 Chats<small>Chat history, backup</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'appearancePage\')"><b>🎨 Appearance<small>Chat theme, app icon, app theme</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'broadcastPage\')"><b>📣 Broadcasts<small>Manage lists and send broadcasts</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'eventsPage\')"><b>📅 Events<small>View and manage events</small></b><span>›</span></div>'
++'<p style="padding:20px;text-align:center;color:#8696A0">Jimchat v75</p>';
+try{updateMyNumUI();applyMyPic();}catch(e){}
+}
+var p=document.getElementById('privacy');
+if(p){
+p.innerHTML='<div class="setHead"><button onclick="showPage(\'settings\')">←</button><b>Privacy</b></div>'
++'<div class="card" style="background:#123B2A"><b>🔒 Privacy checkup</b><p>Control your privacy and choose the right settings for you. <span style="color:#25D366;font-weight:bold">Start checkup ›</span></p></div>'
++'<div class="sectionLabel">Who can see my personal info</div>'
++'<div class="row" onclick="showPage(\'v75LastPage\')"><b>Last seen and online<small id="v75sumLast">Nobody, Everyone</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'v75PicPage\')"><b>Profile picture<small id="v75sumPic">Everyone</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'v75AboutPage\')"><b>About<small id="v75sumAbout">Everyone</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'v75LinksPage\')"><b>Links<small>My contacts</small></b><span>›</span></div>'
++'<div class="row" onclick="showPage(\'v75StatusPage\')"><b>Status<small id="v75sumStatus">My contacts</small></b><span>›</span></div>'
++'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Read receipts</b><div class="toggle on" onclick="this.classList.toggle(\'on\')"></div></div><p style="color:#8696A0;font-size:13px">If turned off, you won\'t send or receive Read receipts. Read receipts are always sent for group chats.</p></div>';
+}
+v75buildAll();
+},600);
+}catch(e){}
+</script>
+</body></html>
