@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jimchat v73</title>
-<link rel="manifest" href="manifest.json?v=73">
+<title>Jimchat v75</title>
+<link rel="manifest" href="manifest.json?v=75">
 <meta name="theme-color" content="#0B141A">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
@@ -48,21 +48,22 @@ header button{background:none;border:none;color:#25D366;font-size:28px}
 .bigBtn.blue{background:#2196F3}
 .bigBtn.dark{background:#1A3A2A}
 .smallGreenBtn{background:#25D366;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:bold;font-size:14px;margin:14px auto 0;display:block}
-#chatView{flex:1;display:none;flex-direction:column;height:100vh;position:relative;padding-bottom:130px}
+#chatView{flex:1;display:none;flex-direction:column;height:100vh;position:relative;padding-bottom:170px}
 #chatHeader{background:#202C33;padding:10px;display:flex;gap:10px;align-items:center;flex-shrink:0}
 #chatHeader button{background:none;border:none;color:#fff;font-size:22px}
 #chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:75%;padding:10px 14px;border-radius:12px;color:#111}
+.msg{max-width:80%;padding:12px 16px;border-radius:14px;color:#111;font-size:17px;line-height:1.4}
+.msg img{max-width:100%;border-radius:10px;display:block;margin-bottom:6px}
 .me{background:#DCF8C6;align-self:flex-end}
 .other{background:#fff;align-self:flex-start}
-#typingBox{position:fixed;bottom:0;left:0;right:0;background:#202C33;z-index:1000;padding:8px 8px 12px}
+#typingBox{position:fixed;bottom:0;left:0;right:0;background:#202C33;z-index:1000;padding:10px 10px 14px}
 #tagsBar{display:flex;gap:8px;padding:6px 10px;background:#202C33;overflow-x:auto}
 #tagsBar button{background:#2A3942;border:none;color:#fff;padding:8px 14px;border-radius:20px;font-size:16px;white-space:nowrap}
-#inputBar{display:flex;padding:8px 8px 4px;background:#202C33;gap:6px;align-items:center}
-#inputBar .iconBtn{background:none;border:none;font-size:24px;color:#8696A0;padding:6px}
-#msgInput{flex:1;padding:14px 16px;border:2px solid #25D366;border-radius:25px;background:#2A3942;color:#fff;outline:none;font-size:17px;min-width:0}
-#sendBtn{background:#25D366;color:#fff;border:none;width:52px;height:52px;border-radius:50%;font-size:22px;flex-shrink:0}
-#msgTag{padding:4px 10px;background:#202C33;text-align:center;color:#8696A0;font-size:12px}
+#inputBar{display:flex;padding:10px 8px 6px;background:#202C33;gap:8px;align-items:center}
+#inputBar .iconBtn{background:none;border:none;font-size:26px;color:#8696A0;padding:4px}
+#msgInput{flex:1;height:60px;padding:16px 18px;border:3px solid #25D366;border-radius:30px;background:#2A3942;color:#fff;outline:none;font-size:19px;min-width:0}
+#sendBtn{background:#25D366;color:#fff;border:none;width:60px;height:60px;border-radius:50%;font-size:26px;flex-shrink:0}
+#msgTag{padding:6px 10px;background:#202C33;text-align:center;color:#8696A0;font-size:12px}
 #typingIndicator{display:none;padding:6px 16px;color:#25D366;font-size:13px;font-style:italic}
 #fab{position:fixed;right:16px;bottom:80px;background:#FF2D55;width:68px;height:74px;border-radius:16px;border:none;color:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #bottomNav{position:fixed;bottom:0;left:0;right:0;background:#075E54;display:flex;z-index:98}
@@ -77,9 +78,9 @@ header button{background:none;border:none;color:#25D366;font-size:28px}
 .listIcons{display:flex;justify-content:center;gap:4px;padding:20px 0 10px}
 .listIcons div{width:70px;height:60px;background:#E8F5E9;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-left:-18px}
 #emojiBox{display:none;background:#202C33;padding:12px;gap:8px;flex-wrap:wrap}
-#emojiBox span{font-size:28px;padding:6px}
+#emojiBox span{font-size:30px;padding:8px}
 #mediaBox{display:none;background:#202C33;padding:12px;gap:8px}
-#mediaBox button{flex:1;padding:12px;border:none;border-radius:12px;background:#2A3942;color:#fff;font-weight:bold}
+#mediaBox button{flex:1;padding:14px;border:none;border-radius:12px;background:#2A3942;color:#fff;font-weight:bold;font-size:15px}
 .emptyBox{text-align:center;padding:30px 20px;color:#8696A0}
 .emptyBox div{font-size:50px;margin-bottom:10px}
 </style>
@@ -100,16 +101,19 @@ header button{background:none;border:none;color:#25D366;font-size:28px}
 <div id="chatView">
 <div id="chatHeader"><button onclick="back()">←</button><div class="avatar" id="chatAvatar">J</div><div style="flex:1"><b id="curChat">Chat</b><br><small id="typingStatus" style="color:#25D366">● Online</small></div><button>📞</button><button>📹</button><button onclick="clearChat()">🗑️</button></div>
 <div id="chat"></div>
-<div id="typingIndicator">beibe is typing... ●●●</div>
+<div id="typingIndicator">typing... ●●●</div>
 </div>
 
 <div id="typingBox" style="display:none">
 <div id="emojiBox"><span onclick="addEmoji('😀')">😀</span><span onclick="addEmoji('😂')">😂</span><span onclick="addEmoji('❤️')">❤️</span><span onclick="addEmoji('👍')">👍</span><span onclick="addEmoji('🙏')">🙏</span><span onclick="addEmoji('😮')">😮</span><span onclick="addEmoji('😢')">😢</span><span onclick="addEmoji('🔥')">🔥</span><span onclick="addEmoji('🎉')">🎉</span><span onclick="addEmoji('😍')">😍</span><span onclick="addEmoji('👏')">👏</span><span onclick="addEmoji('💯')">💯</span></div>
-<div id="mediaBox"><button onclick="alert('Gallery - Pick photo')">🖼️ Gallery</button><button onclick="alert('Camera - Take photo')">📷 Camera</button><button onclick="alert('Document')">📄 Document</button><button onclick="alert('Location')">📍 Location</button></div>
+<div id="mediaBox"><button onclick="openGallery()">🖼️ Gallery</button><button onclick="openCamera()">📷 Camera</button><button onclick="openDoc()">📄 Document</button><button onclick="alert('📍 Location - Kampala')">📍 Location</button></div>
 <div id="tagsBar"><button onclick="quickTag('❤️')">❤️ Love</button><button onclick="quickTag('👍')">👍 OK</button><button onclick="quickTag('😂')">😂 Funny</button><button onclick="quickTag('🙏')">🙏 Thanks</button><button onclick="quickTag('🔥')">🔥 Fire</button><button onclick="quickTag('🎉')">🎉 Congrats</button><button onclick="quickTag('😮')">😮 Wow</button><button onclick="quickTag('😢')">😢 Sorry</button></div>
-<div id="inputBar"><button class="iconBtn" onclick="toggleEmoji()">😀</button><input id="msgInput" placeholder="✍️ Type a message to beibe..." oninput="showTyping()" onkeypress="if(event.key==='Enter')sendMsg()"><button class="iconBtn" onclick="toggleMedia()">📎</button><button class="iconBtn" onclick="alert('Camera opened 📷')">📷</button><button class="iconBtn" onclick="voiceMsg()">🎤</button><button id="sendBtn" onclick="sendMsg()">➤</button></div>
-<div id="msgTag">💬 Message • End-to-end encrypted • Jimchat v73</div>
+<div id="inputBar"><button class="iconBtn" onclick="toggleEmoji()">😀</button><input id="msgInput" placeholder="Message..." oninput="showTyping()" onkeypress="if(event.key==='Enter')sendMsg()"><button class="iconBtn" onclick="toggleMedia()">📎</button><button class="iconBtn" onclick="openCamera()">📷</button><button class="iconBtn" onclick="voiceMsg()">🎤</button><button id="sendBtn" onclick="sendMsg()">➤</button></div>
+<div id="msgTag">💬 Message • End-to-end encrypted • Jimchat v75</div>
 </div>
+<input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="onFilePicked(this,'🖼️ Photo')">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="onFilePicked(this,'📷 Camera Photo')">
+<input type="file" id="docInput" accept="*/*" style="display:none" onchange="onFilePicked(this,'📄 Document')">
 
 <div id="settings" class="page">
 <div class="setHead"><button onclick="showPage('home')">←</button><b>Settings</b></div>
@@ -153,7 +157,7 @@ header button{background:none;border:none;color:#25D366;font-size:28px}
 <div id="parental" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Parental controls</b></div><div class="card" style="text-align:center"><div style="font-size:50px">👨‍👩‍👧</div><h3>Set up parental controls for software developer</h3><p style="color:#8696A0;margin:10px 0">Scan QR code with parent's phone.</p><button class="bigBtn" onclick="alert('Scan QR')">Continue</button><div style="margin-top:14px;background:#fff;color:#111;padding:20px;border-radius:12px">QR CODE 📷 Scan me</div></div></div>
 <div id="accessibility" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Accessibility</b></div><div class="row"><b>Increase contrast</b><div class="toggle off" onclick="this.classList.toggle('off')"></div></div><div class="row"><b>Animation</b><span>›</span></div></div>
 <div id="language" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>App language</b></div><div class="lang on" onclick="setLang(this,'English')">English <span>✓</span></div><div class="lang" onclick="setLang(this,'Kiswahili')">Kiswahili <span></span></div><div class="lang" onclick="setLang(this,'Afrikaans')">Afrikaans <span></span></div><div class="lang" onclick="setLang(this,'Shqip')">Shqip <span></span></div><div class="lang" onclick="setLang(this,'Amharic')">Amharic <span></span></div><div class="lang" onclick="setLang(this,'Arabic')">Arabic <span></span></div><div class="lang" onclick="setLang(this,'Azerbaijani')">Azerbaijani <span></span></div><div class="lang" onclick="setLang(this,'Bangla')">Bangla <span></span></div><div class="lang" onclick="setLang(this,'Bulgarian')">Bulgarian <span></span></div><div class="lang" onclick="setLang(this,'Catalan')">Catalan <span></span></div></div>
-<div id="help" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Help and feedback</b></div><div class="row"><b>Help Centre</b><span>›</span></div><div class="row"><b>Send feedback</b><span>›</span></div><div class="row"><b>Terms and Privacy Policy</b><span>›</span></div><div class="row"><b>Channel reports</b><span>›</span></div><div class="row"><b>App info<small>Jimchat v73</small></b><span>›</span></div></div>
+<div id="help" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Help and feedback</b></div><div class="row"><b>Help Centre</b><span>›</span></div><div class="row"><b>Send feedback</b><span>›</span></div><div class="row"><b>Terms and Privacy Policy</b><span>›</span></div><div class="row"><b>Channel reports</b><span>›</span></div><div class="row"><b>App info<small>Jimchat v75</small></b><span>›</span></div></div>
 <div id="invite" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Invite a friend</b></div><div class="card" style="text-align:center"><div style="font-size:60px">👥</div><h3>Invite friends to Jimchat</h3><button class="bigBtn blue" onclick="shareInvite()">Share link</button><button class="bigBtn" onclick="showPage('home')">From contacts</button></div></div>
 <div id="accountsCenter" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Accounts Centre</b></div><div class="card" style="text-align:center"><div style="font-size:50px">◎</div><h3>Accounts Centre</h3><p style="color:#8696A0;margin:10px 0">Manage connected experiences across Meta.</p><button class="bigBtn blue" onclick="alert('Continue with Facebook')">Continue with Facebook</button><button class="bigBtn" onclick="alert('Continue with Instagram')">Continue with Instagram</button></div><div class="card"><b>Unlock connected experiences</b><br><small style="color:#8696A0">Connect Facebook + Instagram to Jimchat</small></div></div>
 <div id="linked" class="page"><div class="setHead"><button onclick="showPage('settings')">←</button><b>Linked devices</b></div><div class="card" style="text-align:center"><div style="font-size:60px">💻</div><h3>Use Jimchat on other devices</h3><p style="color:#8696A0;margin:10px 0">Windows, Mac and Web. End-to-end encrypted.</p><button class="bigBtn" onclick="alert('Link a device')">Link a device</button></div></div>
@@ -164,9 +168,9 @@ header button{background:none;border:none;color:#25D366;font-size:28px}
 <script>
 let myNumber=localStorage.getItem('jimchat_my_number')||"";
 let myName=localStorage.getItem('jimchat_my_name')||"software developer";
-let contacts=JSON.parse(localStorage.getItem('jimchat_contacts_v73')||"[]");
+let contacts=JSON.parse(localStorage.getItem('jimchat_contacts_v75')||"[]");
 let cur=""; let curName="";
-localStorage.setItem('jimchat_contacts_v73',JSON.stringify(contacts));
+localStorage.setItem('jimchat_contacts_v75',JSON.stringify(contacts));
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));let el=document.getElementById(id);if(el)el.classList.add('active');document.getElementById('chatView').style.display='none';document.getElementById('typingBox').style.display='none';document.getElementById('mainHeader').style.display='flex';document.getElementById('tabs').style.display='flex';document.getElementById('bottomNav').style.display='flex';document.getElementById('menuBox').style.display='none';document.getElementById('fab').style.display=id==='home'?'flex':'none';window.scrollTo(0,0);}
 function toggleMenu(){let m=document.getElementById('menuBox');m.style.display=m.style.display==='block'?'none':'block';}
 function saveProfile(){myName=document.getElementById('profileName').value;localStorage.setItem('jimchat_my_name',myName);document.getElementById('setName').innerText=myName;alert('Profile saved: '+myName);}
@@ -179,24 +183,28 @@ function shareInvite(){alert('Share this link:\nhttps://jimmymbatya211-png.githu
 function fabAction(){let b=document.getElementById('importBox');b.style.display=b.style.display==='block'?'none':'block';window.scrollTo(0,0);}
 function showAdd(){document.getElementById('addBox').style.display='block';}
 function saveNew(){let n=document.getElementById('newName').value.trim();let t=document.getElementById('newTel').value.trim();if(!n||!t){alert('Name + Phone!');return;}addC(n,t);document.getElementById('addBox').style.display='none';render();openChat(t,n);}
-function addC(name,tel){if(!contacts.find(c=>c.tel===tel)){contacts.push({name:name,tel:tel,last:"Tap to chat",count:0});localStorage.setItem('jimchat_contacts_v73',JSON.stringify(contacts));return true;}return false;}
+function addC(name,tel){if(!contacts.find(c=>c.tel===tel)){contacts.push({name:name,tel:tel,last:"Tap to chat",count:0});localStorage.setItem('jimchat_contacts_v75',JSON.stringify(contacts));return true;}return false;}
 async function importContacts(){document.getElementById('importBox').style.display='block';document.getElementById('importStatus').innerText='Opening contacts...';if('contacts' in navigator && 'ContactsManager' in window){try{const p=await navigator.contacts.select(['name','tel'],{multiple:true});let a=0;p.forEach(c=>{let nm=c.name&&c.name[0]?c.name[0]:"Unknown";if(c.tel)c.tel.forEach(t=>{if(addC(nm,t))a++;});});render();document.getElementById('importStatus').innerText='✅ Imported '+a;alert('✅ Imported '+a);return;}catch(e){}}alert('Export to .vcf then use IMPORT .VCF');}
 function importVCF(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=function(e){let txt=e.target.result;let cards=txt.split(/BEGIN:VCARD/i);let a=0;cards.forEach(card=>{let m=card.match(/FN[^:]*:(.*)/i);let nm=m?m[1].trim():"";let tels=[...card.matchAll(/TEL[^:]*:([+0-9\- ]+)/gi)];tels.forEach(x=>{let tel=x[1].trim().replace(/ /g,"");if(tel&&nm){if(addC(nm,tel))a++;}});});render();alert('✅ Imported '+a);};r.readAsText(f);inp.value='';}
 function render(){let l=document.getElementById('list');l.innerHTML='';if(contacts.length===0){l.innerHTML=`<div class="emptyBox"><div>💬</div><h3>No chats yet</h3><p>Tap pink 💬+ button below to add a contact<br>or import from phone</p><button class="smallGreenBtn" onclick="fabAction()">➕ ADD CONTACT</button></div>`;return;}contacts.forEach(c=>{let d=document.createElement('div');d.className='contact';d.innerHTML=`<div class="avatar">${c.name[0]}</div><b>${c.name}<br><small>${c.last} • ${c.count} msgs</small></b><span>›</span>`;d.onclick=()=>openChat(c.tel,c.name);l.appendChild(d);});}
 render();
 function clearChat(){if(confirm('Clear this chat messages?')){document.getElementById('chat').innerHTML='';}}
-function openChat(tel,name){cur=tel;curName=name;document.getElementById('curChat').innerText=name;document.getElementById('chatAvatar').innerText=name.includes('Meta')?'🤖':name[0];document.getElementById('chat').innerHTML='';document.getElementById('msgInput').placeholder='✍️ Type a message to '+name+'...';document.getElementById('emojiBox').style.display='none';document.getElementById('mediaBox').style.display='none';if(tel==='metaai'){addMsg("Hi! I'm Meta AI in Jimchat 🤖 Ask me anything!",false);}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('chatView').style.display='flex';document.getElementById('typingBox').style.display='block';document.getElementById('mainHeader').style.display='none';document.getElementById('tabs').style.display='none';document.getElementById('bottomNav').style.display='none';document.getElementById('fab').style.display='none';document.getElementById('menuBox').style.display='none';setTimeout(()=>{document.getElementById('msgInput').focus();},300);}
+function openChat(tel,name){cur=tel;curName=name;document.getElementById('curChat').innerText=name;document.getElementById('chatAvatar').innerText=name.includes('Meta')?'🤖':name[0];document.getElementById('chat').innerHTML='';document.getElementById('emojiBox').style.display='none';document.getElementById('mediaBox').style.display='none';if(tel==='metaai'){addMsg("Hi! I'm Meta AI in Jimchat 🤖 Ask me anything!",false);}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('chatView').style.display='flex';document.getElementById('typingBox').style.display='block';document.getElementById('mainHeader').style.display='none';document.getElementById('tabs').style.display='none';document.getElementById('bottomNav').style.display='none';document.getElementById('fab').style.display='none';document.getElementById('menuBox').style.display='none';setTimeout(()=>{document.getElementById('msgInput').focus();},300);}
 function back(){document.getElementById('chatView').style.display='none';document.getElementById('typingBox').style.display='none';showPage('home');}
-function showTyping(){document.getElementById('typingStatus').innerText='✍️ typing...';document.getElementById('typingIndicator').style.display='block';document.getElementById('typingIndicator').innerText='You are typing...';clearTimeout(window._tt);window._tt=setTimeout(()=>{document.getElementById('typingStatus').innerText='● Online';document.getElementById('typingIndicator').style.display='none';},2000);}
+function showTyping(){document.getElementById('typingStatus').innerText='✍️ typing...';clearTimeout(window._tt);window._tt=setTimeout(()=>{document.getElementById('typingStatus').innerText='● Online';},2000);}
 function toggleEmoji(){let e=document.getElementById('emojiBox');e.style.display=e.style.display==='flex'?'none':'flex';document.getElementById('mediaBox').style.display='none';}
 function toggleMedia(){let m=document.getElementById('mediaBox');m.style.display=m.style.display==='flex'?'none':'flex';document.getElementById('emojiBox').style.display='none';}
 function addEmoji(em){let inp=document.getElementById('msgInput');inp.value+=em;inp.focus();showTyping();}
 function quickTag(em){document.getElementById('msgInput').value=em+" ";sendMsg();}
-function voiceMsg(){alert('🎤 Hold to record voice message... (Mic works!)');addMsg('🎤 Voice message 0:12',true);}
-function sendMsg(){let i=document.getElementById('msgInput');if(!i.value.trim())return;let t=i.value;i.value='';document.getElementById('emojiBox').style.display='none';document.getElementById('mediaBox').style.display='none';document.getElementById('typingStatus').innerText='● Online';document.getElementById('typingIndicator').style.display='none';addMsg(t,true);if(cur==='metaai'){setTimeout(()=>{let r="Great question! 🤖 In Jimchat you can chat, import contacts, change settings, privacy and more!";if(t.toLowerCase().includes('hi'))r="Hello! 👋 How can I help you?";addMsg(r,false);},800);return;}let c=contacts.find(x=>x.tel===cur);if(c){c.last=t;localStorage.setItem('jimchat_contacts_v73',JSON.stringify(contacts));}setTimeout(()=>{document.getElementById('typingIndicator').style.display='block';document.getElementById('typingIndicator').innerText=curName+' is typing... ●●●';setTimeout(()=>{document.getElementById('typingIndicator').style.display='none';addMsg('❤️ Got it! Thanks beibe!',false);},1500);},1000);}
+function voiceMsg(){alert('🎤 Hold to record voice message...');addMsg('🎤 Voice message 0:12',true);}
+function openGallery(){document.getElementById('galleryInput').click();}
+function openCamera(){document.getElementById('cameraInput').click();}
+function openDoc(){document.getElementById('docInput').click();}
+function onFilePicked(inp,label){let f=inp.files[0];if(!f)return;document.getElementById('mediaBox').style.display='none';if(f.type.startsWith('image/')){let r=new FileReader();r.onload=function(e){let d=document.createElement('div');d.className='msg me';d.innerHTML=`<img src="${e.target.result}"><span>${label} • ${f.name}</span>`;document.getElementById('chat').appendChild(d);document.getElementById('chat').scrollTop=99999;};r.readAsDataURL(f);}else{addMsg(label+' • '+f.name,true);}inp.value='';alert('✅ Sent: '+f.name);}
+function sendMsg(){let i=document.getElementById('msgInput');if(!i.value.trim())return;let t=i.value;i.value='';document.getElementById('emojiBox').style.display='none';document.getElementById('mediaBox').style.display='none';document.getElementById('typingStatus').innerText='● Online';addMsg(t,true);if(cur==='metaai'){setTimeout(()=>{let r="Great question! 🤖 In Jimchat you can chat, import contacts, change settings, privacy and more!";if(t.toLowerCase().includes('hi'))r="Hello! 👋 How can I help you?";addMsg(r,false);},800);return;}let c=contacts.find(x=>x.tel===cur);if(c){c.last=t;localStorage.setItem('jimchat_contacts_v75',JSON.stringify(contacts));}}
 function addMsg(t,isMe){let d=document.createElement('div');d.className='msg '+(isMe?'me':'other');d.innerText=t;document.getElementById('chat').appendChild(d);document.getElementById('chat').scrollTop=99999;}
 function showStarred(){alert('Starred coming soon');}
-function readAll(){contacts.forEach(c=>c.count=0);localStorage.setItem('jimchat_contacts_v73',JSON.stringify(contacts));render();alert('All read ✅');}
+function readAll(){contacts.forEach(c=>c.count=0);localStorage.setItem('jimchat_contacts_v75',JSON.stringify(contacts));render();alert('All read ✅');}
 function newGroup(){alert('New group coming soon');}
 function newCommunity(){alert('New community coming soon');}
 function doBroadcast(){alert('Broadcast created! 35 remaining this month.');}
