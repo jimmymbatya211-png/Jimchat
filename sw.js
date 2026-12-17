@@ -1,1 +1,16 @@
-{"version":"v87"}
+// Jimchat v63 - No cache, always fresh - Real version
+self.addEventListener('install', function(e) {
+  self.skipWaiting();
+});
+self.addEventListener('activate', function(e) {
+  e.waitUntil(
+    caches.keys().then(function(keys) {
+      return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+    })
+  );
+  self.clients.claim();
+});
+self.addEventListener('fetch', function(e) {
+  // Always go to internet, never use old cache
+  e.respondWith(fetch(e.request));
+});
