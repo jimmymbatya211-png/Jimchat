@@ -328,4 +328,19 @@ setInterval(function(){
     }
   });
 },2000);
+</script><script>
+// Presence - stay Online for 5 mins after last seen
+try{
+  if(window.firebase && firebase.firestore){
+    var pdb = firebase.firestore();
+    setInterval(function(){
+      try{
+        var me = JSON.parse(localStorage.getItem('jim_user')||localStorage.getItem('user')||'null');
+        if(me && me.uid){
+          pdb.collection('users').doc(me.uid).update({online:true, lastSeen: Date.now()}).catch(function(){});
+        }
+      }catch(e){}
+    }, 30000);
+  }
+}catch(e){}
 </script></body></html>
