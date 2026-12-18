@@ -236,4 +236,66 @@ input,textarea{touch-action:manipulation !important}
     .msg img{touch-action:pinch-zoom !important;cursor:zoom-in !important}
 #imgViewer{position:fixed !important;inset:0 !important;background:#000 !important;display:none !important;z-index:9999 !important;align-items:center !important;justify-content:center !important}
 #imgViewer img{max-width:100% !important;max-height:100% !important;touch-action:pinch-zoom !important}
-</style></body></html>
+</style><script>
+// Avatar + Delete addon - safe, won't break chats
+try{
+var hiddenChats = JSON.parse(localStorage.getItem('jim_hiddenChats')||'[]');
+function jimFixList(){
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length>0) return;
+    // find chat rows by their avatar circle - skip
+  });
+  // Find all chat rows - they contain a name and a message
+  var rows = document.querySelectorAll('[class*="chat"], [class*="contact"], [class*="user"]');
+  rows.forEach(function(row){
+    if(row.dataset.jimDone) return;
+    var txt = row.innerText||'';
+    if(txt.length<2 || txt.length>200) return;
+    if(!row.querySelector('img') && row.querySelector('div')){
+      // mark row, add delete button
+      row.dataset.jimDone='1';
+      row.style.position='relative';
+      var btn=document.createElement('span');
+      btn.textContent='🗑️';
+      btn.style.cssText='position:absolute;right:6px;top:6px;cursor:pointer;z-index:99;font-size:16px;background:#fff;border-radius:50%;padding:2px;';
+      btn.onclick=function(e){ e.stopPropagation(); if(confirm('Delete this chat from your list?')){ row.style.display='none'; try{ var name=row.innerText.split('\n')[0]; hiddenChats.push(name); localStorage.setItem('jim_hiddenChats', JSON.stringify(hiddenChats)); }catch(err){} } };
+      row.appendChild(btn);
+    }
+  });
+  // Hide previously deleted
+  document.querySelectorAll('[class*="chat"]').forEach(function(r){
+    var n=(r.innerText||'').split('\n')[0];
+    if(hiddenChats.indexOf(n)>=0) r.style.display='none';
+  });
+}
+setInterval(jimFixList, 2000);
+
+// Try to show real photo from Firebase users collection
+try{
+  if(window.firebase && firebase.firestore){
+    var db2 = firebase.firestore();
+    setInterval(function(){
+      document.querySelectorAll('[class*="chat"]').forEach(function(row){
+        if(row.dataset.jimPhoto) return;
+        var nameEl = row.querySelector('div');
+        if(!nameEl) return;
+        var name = (row.innerText||'').split('\n')[0].trim();
+        if(!name) return;
+        row.dataset.jimPhoto='1';
+        db2.collection('users').where('name','==',name).limit(1).get().then(function(snap){
+          snap.forEach(function(doc){
+            var d=doc.data(); var photo=d.photo||d.photoURL||d.avatar||d.profilePic;
+            if(photo){
+              var av=row.querySelector('div');
+              if(av && !av.querySelector('img')){
+                av.innerHTML='<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+              }
+            }
+          });
+        }).catch(function(){});
+      });
+    }, 3000);
+  }
+}catch(e){}
+}catch(e){ console.log('jim addon', e); }
+</script></body></html>
