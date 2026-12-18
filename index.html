@@ -122,7 +122,7 @@ function createGroup(){var name=document.getElementById('groupName').value.trim(
 function unlockChat(){var pin=document.getElementById('lockPin').value;if(pin==='1234'||pin===localStorage.getItem('jimchat_pin')){document.getElementById('lockOverlay').style.display='none';if(pendingUnlock){var fn=pendingUnlock;pendingUnlock=null;fn();}}else alert('❌ Wrong PIN! Try 1234');}
 function cancelLock(){document.getElementById('lockOverlay').style.display='none';pendingUnlock=null;}
 function clearChat(){if(confirm('Clear this chat?')){chatHistory[cur]=[];saveAll();document.getElementById('chat').innerHTML='';render();}}
-function saveMessage(tel,m){if(!m.ts)m.ts=Date.now();if(!chatHistory[tel])chatHistory[tel]=[];chatHistory[tel].push(m);if(chatHistory[tel].length>1000)chatHistory[tel]=chatHistory[tel].slice(-1000);saveAll();}
+function saveMessage(tel,m){if(!m.ts)m.ts=Date.now();if(!chatHistory[tel])chatHistory[tel]=[];chatHistory[tel].push(m);if(!m.isMe)notifyMsg(tel,m.text||'New message');if(chatHistory[tel].length>1000)chatHistory[tel]=chatHistory[tel].slice(-1000);saveAll();}
 function loadHistory(tel){shownCount=100;renderHistory(tel);}
 function renderHistory(tel){var box=document.getElementById('chat');box.innerHTML='';var hist=chatHistory[tel]||[],total=hist.length,start=Math.max(0,total-shownCount),btn=document.getElementById('loadMoreBtn');btn.style.display=total>shownCount?'block':'none';for(var i=start;i<hist.length;i++)renderMsgObj(hist[i]);box.scrollTop=99999;}
 function loadMoreMessages(){shownCount=Math.min(1000,shownCount+100);renderHistory(cur);}
