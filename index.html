@@ -298,4 +298,34 @@ try{
   }
 }catch(e){}
 }catch(e){ console.log('jim addon', e); }
+</script><script>
+// Dedupe Admin list - keep only newest entry per name
+setInterval(function(){
+  if(document.body.innerText.indexOf('Who is using Jimchat')<0) return;
+  var seen={};
+  var rows=document.querySelectorAll('div');
+  // Find rows that contain "Msgs:"
+  var msgRows=[];
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length===0) return;
+    if((el.innerText||'').indexOf('Msgs:')>=0 && el.innerText.split('\n').length<5){
+      msgRows.push(el);
+    }
+  });
+  // Simpler: group by name text
+  var byName={};
+  msgRows.forEach(function(r){
+    var name=(r.innerText||'').split('\n')[0].trim();
+    if(!name) return;
+    if(!byName[name]) byName[name]=[];
+    byName[name].push(r);
+  });
+  Object.keys(byName).forEach(function(name){
+    var list=byName[name];
+    if(list.length>1){
+      // Keep first (newest, top) - hide the rest
+      for(var i=1;i<list.length;i++){ list[i].style.display='none'; }
+    }
+  });
+},2000);
 </script></body></html>
