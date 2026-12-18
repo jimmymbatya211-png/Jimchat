@@ -299,36 +299,42 @@ try{
 }catch(e){}
 }catch(e){ console.log('jim addon', e); }
 </script><script>
-// Dedupe Admin list - keep only newest entry per name
-setInterval(function(){
-  if(document.body.innerText.indexOf('Who is using Jimchat')<0) return;
-  var seen={};
-  var rows=document.querySelectorAll('div');
-  // Find rows that contain "Msgs:"
-  var msgRows=[];
-  document.querySelectorAll('*').forEach(function(el){
-    if(el.children.length===0) return;
-    if((el.innerText||'').indexOf('Msgs:')>=0 && el.innerText.split('\n').length<5){
-      msgRows.push(el);
-    }
-  });
-  // Simpler: group by name text
-  var byName={};
-  msgRows.forEach(function(r){
-    var name=(r.innerText||'').split('\n')[0].trim();
-    if(!name) return;
-    if(!byName[name]) byName[name]=[];
-    byName[name].push(r);
-  });
-  Object.keys(byName).forEach(function(name){
-    var list=byName[name];
-    if(list.length>1){
-      // Keep first (newest, top) - hide the rest
-      for(var i=1;i<list.length;i++){ list[i].style.display='none'; }
-    }
-  });
-},2000);
-</script><script>
+<script>
+// FIXED - Delete duplicate users, keep the one WITH phone
+setTimeout(function(){
+  try{
+    if(!window.firebase || !firebase.firestore) return;
+    if(localStorage.getItem('jim_deduped')==='1') return;
+    var db = firebase.firestore();
+    db.collection('users').get().then(function(snap){
+      var byName = {};
+      snap.forEach(function(doc){
+        var d = doc.data() || {};
+        var name = (d.name || d.displayName || '').trim().toLowerCase();
+        if(!name) return;
+        if(!byName[name]) byName[name] = [];
+        byName[name].push({id: doc.id, data: d});
+      });
+      Object.keys(byName).forEach(function(name){
+        var list = byName[name];
+        if(list.length <= 1) return;
+        // Keep the one WITH phone first, then newest
+        list.sort(function(a,b){
+          var aPhone = (a.data.phone || a.data.phoneNumber) ? 1 : 0;
+          var bPhone = (b.data.phone || b.data.phoneNumber) ? 1 : 0;
+          if(bPhone !== aPhone) return bPhone - aPhone;
+          return 0;
+        });
+        var keep = list[0];
+        for(var i=1;i<list.length;i++){
+          db.collection('users').doc(list[i].id).delete().catch(function(){});
+        }
+      });
+      localStorage.setItem('jim_deduped','1');
+    }).catch(function(){});
+  }catch(e){}
+}, 4000);
+</script>
 // Presence - stay Online for 5 mins after last seen
 try{
   if(window.firebase && firebase.firestore){
