@@ -190,4 +190,10 @@ setInterval(function(){fixStatusOrder();fixViewers();},1000);
 setInterval(fixStatusAuto,1000);
   setInterval(function(){try{var av=null;document.querySelectorAll("div").forEach(function(el){if(el.textContent==="Y"&&el.offsetWidth>40&&el.offsetWidth<70){av=el;}});if(av&&!av.parentElement.querySelector(".ontopring")){var l=document.createElement("div");l.className="ontopring";l.textContent="My status";l.style.cssText="font-size:14px;color:#8696a0;margin-bottom:6px";av.parentElement.insertBefore(l,av);}}catch(e){}},1000);
   setInterval(function(){try{var av=null;document.querySelectorAll("div").forEach(function(el){if(el.textContent==="Y"&&el.offsetWidth>40&&el.offsetWidth<70){av=el;}});if(av&&!av.parentElement.querySelector(".ontopring")){var l=document.createElement("div");l.className="ontopring";l.textContent="My status";l.style.cssText="font-size:14px;color:#8696a0;margin-bottom:6px";av.parentElement.insertBefore(l,av);}}catch(e){}},1000);
+  function syncPic(){try{
+var big=null;document.querySelectorAll("img").forEach(function(im){if(im.width>100){big=im.src;try{localStorage.setItem("jim_pic",big);}catch(e){}}});
+var saved="";try{saved=localStorage.getItem("jim_pic")||"";}catch(e){}
+if(saved){document.querySelectorAll("div").forEach(function(el){if(el.textContent==="Y"&&el.offsetWidth>40&&el.offsetWidth<70){el.innerHTML="";var im=document.createElement("img");im.src=saved;im.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%";el.appendChild(im);}});}
+}catch(e){}}
+setInterval(syncPic,1000);
 </script></body></html>
