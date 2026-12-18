@@ -209,7 +209,6 @@ if(saved&&!av.querySelector("img")){av.innerHTML="";var im=document.createElemen
 }catch(e){}}
 setInterval(statusFinal2,1000);
  function scrollChat(){var c=document.querySelector('#chatMessages,.messages,#messages,.chatArea');if(c){c.scrollTop=c.scrollHeight;}}
-setInterval(scrollChat,500); 
   </script><style>
 .msg{max-width:80% !important;width:fit-content !important;padding:5px 8px 16px 8px !important;border-radius:12px !important;font-size:15px !important;line-height:1.35 !important;word-break:break-word !important;overflow-wrap:break-word !important;position:relative !important;box-shadow:0 1px 1px rgba(0,0,0,0.2) !important}
 .msg.me{background:#005c4b !important;margin-left:auto !important}
@@ -226,4 +225,5 @@ setInterval(scrollChat,500);
     .msgText{color:#000 !important;font-weight:700 !important}
     .chatArea,.messages,#messages,#chatMessages{display:flex !important;flex-direction:column !important;overflow-y:auto !important;flex:1 !important;padding-bottom:10px !important}
 .msg{max-width:85% !important}
+  #chatMessages,.messages,#messages{overflow-y:auto !important;height:calc(100vh - 140px) !important;-webkit-overflow-scrolling:touch !important}  
 </style></body></html>
