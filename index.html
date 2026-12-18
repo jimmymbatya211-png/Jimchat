@@ -32,6 +32,15 @@
 var APP_BUILD="v74",OWNER_NUMBER="+256754385297",VO_DURATION=4000,STICKER_DURATION=6000;
 function autoUpdateCheck(){try{fetch('version.json?nocache='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){var l=(d.version||"").toString();var s=localStorage.getItem('jimchat_seen_build')||"";if(l&&l!==APP_BUILD&&s!==l){localStorage.setItem('jimchat_seen_build',l);location.href=location.pathname+'?v='+encodeURIComponent(l)+'&t='+Date.now();}else if(l){localStorage.setItem('jimchat_seen_build',l);}}).catch(function(){});}catch(e){}}autoUpdateCheck();setInterval(autoUpdateCheck,60000);
 var firebaseConfig={apiKey:"AIzaSyBKur9vptvqhvOA1IXVnxcjRbRRxUHAE5w",authDomain:"jimmyapp-9a029.firebaseapp.com",databaseURL:"https://jimmyapp-9a029-default-rtdb.firebaseio.com",projectId:"jimmyapp-9a029",storageBucket:"jimmyapp-9a029.firebasestorage.app",messagingSenderId:"452126237057",appId:"1:452126237057:web:395b21847487e33cd84880"};try{firebase.initializeApp(firebaseConfig);}catch(e){}var fbDB=null;try{fbDB=firebase.database();}catch(e){}
+  // Jimchat notifications
+if ("Notification" in window && Notification.permission === "default") {
+  Notification.requestPermission();
+}
+function notifyMsg(sender, text){
+  if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+    try { new Notification("Jimchat - " + sender, { body: text }); } catch(e){}
+  }
+}
 function doAuth(){try{if(!firebase.auth)return;firebase.auth().signInAnonymously().then(function(){startIncomingListener();}).catch(function(){});firebase.auth().onAuthStateChanged(function(u){if(u)startIncomingListener();});}catch(e){}}doAuth();
 async function checkPerms(){try{var mic="?",cam="?";if(navigator.permissions){try{mic=(await navigator.permissions.query({name:'microphone'})).state;}catch(e){}try{cam=(await navigator.permissions.query({name:'camera'})).state;}catch(e){}}document.getElementById('permStatus').innerText="Mic: "+mic+" | Camera: "+cam;alert("Mic: "+mic+"\nCamera: "+cam);}catch(e){alert("Use Chrome Site Settings");}}
 async function requestMicPerm(){try{var s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(function(t){t.stop();});alert("✅ Microphone ALLOWED!");}catch(e){alert("❌ Mic DENIED: "+e.message);}}
