@@ -422,7 +422,7 @@ setInterval(()=>{
  let c=document.getElementById('chat');
  let h=document.getElementById('chatHeader');
   let seen={};[...document.querySelectorAll('div')].filter(d=>d.offsetHeight>=50&&d.offsetHeight<=115&&d.offsetWidth>300&&d.innerText&&/Tap to chat|Voice|Photo|Video|\d{2}:\d{2}/.test(d.innerText)).forEach(d=>{let lines=d.innerText.split('\n').map(s=>s.trim()).filter(s=>s&&s.length>1&&!/Tap to chat|Voice|Photo|Video|^\d{2}:\d{2}$/.test(s));let name=lines[0];if(!name)return;if(!seen[name]){seen[name]=d;}else{let old=seen[name];if(old.innerText.includes('Tap to chat')&&!d.innerText.includes('Tap to chat')){old.style.display='none';seen[name]=d;}else{d.style.display='none';}}});
-let jt=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.trim()=='Jimchat');if(jt&&jt.offsetHeight>0){let hh=jt;while(hh.parentElement&&hh.offsetHeight<55)hh=hh.parentElement;hh.style.cssText+=';position:fixed;top:0;left:0;right:0;z-index:999;background:#0b141a;padding:10px 16px';document.body.style.paddingTop=(hh.offsetHeight+10)+'px';}
+let jt=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.includes('Jimchat')&&e.textContent.length<20);if(jt&&jt.offsetHeight>0){let hh=jt;while(hh.parentElement&&hh.offsetHeight<55)hh=hh.parentElement;hh.style.cssText+=';position:fixed;top:0;left:0;right:0;z-index:999;background:#0b141a;padding:10px 16px';document.body.style.paddingTop=(hh.offsetHeight+10)+'px';}
  if(!v||!c||!h)return;
  if(getComputedStyle(v).display=='none')return;
  v.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b141a;display:flex;flex-direction:column';
