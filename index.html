@@ -445,5 +445,88 @@ let ic={Gallery:['#2f9bff','<svg width="34" height="34" viewBox="0 0 24 24" fill
   document.querySelectorAll('audio').forEach(a=>{if(!a.dataset.custom){a.dataset.custom=1;a.controls=false;a.style.display='none';let d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:8px;background:#111;border-radius:22px;padding:5px 12px;width:230px;height:42px;box-sizing:border-box';d.innerHTML='<button style="border:none;background:#fff;color:#000 !important;border-radius:50%;width:28px;height:28px;min-width:28px;font-size:12px;padding:0">▶</button><input type="range" min="0" max="100" value="0" style="flex:1;height:4px;min-width:60px"><span style="color:#fff;font-size:12px;white-space:nowrap">0:00</span>';a.after(d);let btn=d.querySelector('button'),bar=d.querySelector('input'),lab=d.querySelector('span'),total=0;let fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');btn.onclick=()=>{if(a.paused){a.play();btn.textContent='⏸';}else{a.pause();btn.textContent='▶';}};a.onended=()=>btn.textContent='▶';a.addEventListener('timeupdate',()=>{if(isFinite(a.duration)&&a.duration>0){total=a.duration;}if(total){bar.value=a.currentTime/total*100;lab.textContent=fmt(a.currentTime)+' / '+fmt(total);}});bar.oninput=()=>{if(total)a.currentTime=bar.value/100*total;};a.preload='metadata';a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)){total=a.duration;lab.textContent='0:00 / '+fmt(total);}else{a.currentTime=1e7;setTimeout(()=>{if(isFinite(a.duration)){total=a.duration;lab.textContent='0:00 / '+fmt(total);}a.currentTime=0;},300);}});}});
   document.querySelectorAll('video').forEach(v=>{if(!v.dataset.vp){v.dataset.vp=1;v.controls=true;v.preload='metadata';v.style.background='#000';v.style.borderRadius='12px';v.addEventListener('loadedmetadata',()=>{if(!isFinite(v.duration)){v.currentTime=1e7;setTimeout(()=>{v.currentTime=0;v.pause();},300);}});}});
   },300);
+  <div id="addFriendBtn" onclick="showAddFriend()" style="position:fixed;right:16px;bottom:92px;z-index:9998;background:#25D366;color:#fff;padding:14px 18px;border-radius:28px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.4)">➕ Add Friend</div>
+
+<div id="addFriendBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;padding:18px">
+  <div style="background:#202C33;color:#fff;border-radius:16px;padding:18px;margin-top:55px">
+    <h3>➕ Add Friend</h3>
+    <input id="afName" placeholder="Friend name" style="width:100%;padding:13px;margin:10px 0;border-radius:10px;border:none;box-sizing:border-box">
+    <input id="afPhone" placeholder="Phone e.g. 0700000000" style="width:100%;padding:13px;margin:0 0 10px;border-radius:10px;border:none;box-sizing:border-box">
+    <div id="afStatus" style="min-height:22px;color:#AEBAC1"></div>
+    <button onclick="checkFriend()" style="width:100%;padding:14px;background:#25D366;color:#fff;border:none;border-radius:12px;font-weight:bold">CHECK FRIEND</button>
+    <button id="afChatBtn" onclick="chatFriend()" style="display:none;width:100%;padding:14px;background:#2196F3;color:#fff;border:none;border-radius:12px;font-weight:bold;margin-top:9px">💬 OPEN CHAT AND TYPE</button>
+    <button id="afInviteBtn" onclick="inviteFriend()" style="display:none;width:100%;padding:14px;background:#FF9800;color:#fff;border:none;border-radius:12px;font-weight:bold;margin-top:9px">📩 INVITE TO JIMCHAT</button>
+    <button onclick="document.getElementById('addFriendBox').style.display='none'" style="width:100%;padding:12px;background:#111;color:#fff;border:none;border-radius:12px;margin-top:9px">Close</button>
+  </div>
+</div>
+
+<script>
+let afFriend=null;
+function afNormalize(p){
+  p=(p||'').replace(/[^0-9+]/g,'');
+  if(p.startsWith('0')) p='+256'+p.slice(1);
+  if(p.startsWith('256')) p='+'+p;
+  return p;
+}
+function showAddFriend(){document.getElementById('addFriendBox').style.display='block';}
+async function checkFriend(){
+  let name=document.getElementById('afName').value.trim();
+  let phone=afNormalize(document.getElementById('afPhone').value);
+  let status=document.getElementById('afStatus');
+  if(!name||phone.length<12){status.innerText='Type name and correct phone number';return;}
+  afFriend={name:name,phone:phone,onJimchat:false};
+  status.innerText='Checking...';
+  document.getElementById('afChatBtn').style.display='none';
+  document.getElementById('afInviteBtn').style.display='none';
+  try{
+    if(window.firebase && firebase.database){
+      let key=phone.replace('+','');
+      let snap=await firebase.database().ref('jimchat_users/'+key).once('value');
+      afFriend.onJimchat=snap.exists();
+      if(!afFriend.onJimchat){
+        let snap2=await firebase.database().ref('jimchat_presence/'+key).once('value');
+        afFriend.onJimchat=snap2.exists();
+      }
+    }
+  }catch(e){}
+  if(typeof addC==='function'){addC(name,phone); if(typeof render==='function')render();}
+  if(afFriend.onJimchat){
+    status.innerHTML='<span style="color:#25D366">✅ On Jimchat</span>';
+    document.getElementById('afChatBtn').style.display='block';
+  }else{
+    status.innerHTML='<span style="color:#ccc">⚪ Not yet on Jimchat</span><br><small>You can open chat and leave a welcome message waiting for them.</small>';
+    document.getElementById('afChatBtn').style.display='block';
+    document.getElementById('afInviteBtn').style.display='block';
+    saveWaitingWelcome();
+  }
+}
+function saveWaitingWelcome(){
+  try{
+    if(window.firebase && firebase.database && afFriend){
+      let key=afFriend.phone.replace('+','');
+      firebase.database().ref('jimchat_waiting/'+key).push({
+        text:'Welcome to Jimchat 👋 I invited you, join and reply me here',
+        from:localStorage.getItem('jimchat_my_number')||'',
+        time:Date.now()
+      });
+    }
+  }catch(e){}
+}
+function chatFriend(){
+  document.getElementById('addFriendBox').style.display='none';
+  if(typeof openChat==='function'){openChat(afFriend.phone,afFriend.name);}
+  else{alert('Chat with '+afFriend.name+' '+afFriend.phone);}
+  setTimeout(function(){
+    let box=document.getElementById('typingBox');
+    if(box)box.style.display='block';
+    let input=document.getElementById('msgInput');
+    if(input){input.placeholder='Type a message to '+afFriend.name+'...';input.focus();}
+  },350);
+}
+function inviteFriend(){
+  let link='https://jimmymbatya211-png.github.io/Jimchat/';
+  let msg='Hi '+afFriend.name+', I added you on Jimchat and sent you a welcome message. Join here to reply: '+link;
+  window.open('https://wa.me/'+afFriend.phone.replace('+','')+'?text='+encodeURIComponent(msg),'_blank');
+}
 </script>
 </body></html>
