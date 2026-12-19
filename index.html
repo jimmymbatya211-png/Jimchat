@@ -441,4 +441,16 @@ color:#fff!important;background:none!important;border:none!important}
 #chat{padding-top:75px!important}
 `;
 document.head.appendChild(st2);
+  // Force fixed header
+let h=document.getElementById('chatHeader');
+if(h){
+ document.body.appendChild(h);
+ h.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#1f2c34;color:#fff;display:flex;align-items:center;gap:8px;padding:10px;font-weight:800;box-shadow:0 2px 6px #000';
+ let b=h.querySelector('button');
+ if(b){b.textContent='←';b.style.cssText='font-size:36px;font-weight:900;color:#fff;background:none;border:none;padding:0 6px'}
+ setInterval(()=>{
+   let v=document.getElementById('chatView');
+   h.style.display=(v&&getComputedStyle(v).display!='none')?'flex':'none';
+ },300);
+}
 </script></body></html>
