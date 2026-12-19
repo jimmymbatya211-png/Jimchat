@@ -601,4 +601,78 @@ function addInviteButtons(){
 }
 setInterval(addInviteButtons,1000);
 </script>
+  <div onclick="showJoined()" style="position:fixed;left:16px;bottom:92px;z-index:9998;background:#2196F3;color:#fff;padding:14px 18px;border-radius:28px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.4)">👥 Joined</div>
+<div id="joinedBox" style="display:none;position:fixed;inset:0;background:#0B141A;z-index:9999;color:#fff;padding:16px;overflow-y:auto">
+  <button onclick="document.getElementById('joinedBox').style.display='none'" style="background:#202C33;color:#fff;border:none;padding:11px 16px;border-radius:20px">← Back</button>
+  <h3 style="margin:16px 0">👥 Everyone on Jimchat</h3>
+  <input id="joinedSearch" oninput="renderJoined()" placeholder="Search name or number" style="width:100%;padding:13px;border-radius:12px;border:none;box-sizing:border-box;margin-bottom:12px">
+  <div id="joinedList">Loading...</div>
+</div>
+<script>
+let joinedUsers=[];
+function myJimNumber(){
+  let keys=['jimchat_my_number','jim_phone','myNumber','jimchat_number','phone'];
+  for(let k of keys){let v=localStorage.getItem(k);if(v&&v.length>=9)return afNormalize(v);}
+  return '';
+}
+function myJimName(){
+  let keys=['jimchat_my_name','jim_name','myName','name'];
+  for(let k of keys){let v=localStorage.getItem(k);if(v)return v;}
+  return 'Jimchat User';
+}
+function registerMe(){
+  try{
+    let phone=myJimNumber(); if(!phone||!window.firebase)return;
+    firebase.database().ref('jimchat_users/'+phone.replace('+','')).update({
+      name:myJimName(),phone:phone,lastSeen:Date.now(),onJimchat:true
+    });
+  }catch(e){}
+}
+setTimeout(registerMe,1500); setInterval(registerMe,30000);
+async function showJoined(){
+  document.getElementById('joinedBox').style.display='block';
+  document.getElementById('joinedList').innerText='Loading everyone...';
+  let map={};
+  function addUser(phone,name){
+    phone=afNormalize(phone||''); if(phone.length<12)return;
+    if(!map[phone])map[phone]={phone:phone,name:name||phone};
+    if(name&&name!==phone)map[phone].name=name;
+  }
+  try{
+    let u=await firebase.database().ref('jimchat_users').once('value');
+    u.forEach(c=>{let v=c.val()||{};addUser(v.phone||c.key,v.name);});
+  }catch(e){}
+  try{
+    let p=await firebase.database().ref('jimchat_presence').once('value');
+    p.forEach(c=>{let v=c.val()||{};addUser(v.phone||v.number||c.key,v.name);});
+  }catch(e){}
+  try{
+    let chats=await firebase.database().ref('jimchat_chats').once('value');
+    chats.forEach(c=>{
+      let nums=(c.key||'').match(/(\+?256\d{9}|0\d{9})/g)||[];
+      nums.forEach(n=>addUser(n,''));
+    });
+  }catch(e){}
+  joinedUsers=Object.values(map).sort((a,b)=>a.name.localeCompare(b.name));
+  renderJoined();
+}
+function renderJoined(){
+  let q=(document.getElementById('joinedSearch').value||'').toLowerCase();
+  let list=joinedUsers.filter(u=>u.name.toLowerCase().includes(q)||u.phone.includes(q));
+  let box=document.getElementById('joinedList');
+  box.innerHTML='<p style="color:#25D366;font-weight:bold">Total joined: '+joinedUsers.length+'</p>';
+  if(!list.length){box.innerHTML+='<p>No joined users found yet.</p>';return;}
+  list.forEach(u=>{
+    let d=document.createElement('div');
+    d.style.cssText='background:#202C33;padding:15px;border-radius:14px;margin:9px 0;display:flex;gap:12px;align-items:center';
+    d.innerHTML='<div style="width:48px;height:48px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold">'+u.name[0].toUpperCase()+'</div><div style="flex:1"><b>'+u.name+'</b><br><small style="color:#AEBAC1">'+u.phone+'</small><br><small style="color:#25D366">✅ On Jimchat</small></div><span>›</span>';
+    d.onclick=function(){
+      document.getElementById('joinedBox').style.display='none';
+      if(typeof addC==='function'){addC(u.name,u.phone);if(typeof render==='function')render();}
+      if(typeof openChat==='function')openChat(u.phone,u.name);
+    };
+    box.appendChild(d);
+  });
+}
+</script>
 </body></html>
