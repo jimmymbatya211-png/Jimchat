@@ -378,4 +378,17 @@ setInterval(()=>{
   };
   document.getElementById('uReport').onclick=()=>alert('Reported '+num);
 },800);
+  // Chat by number button
+let nb=document.createElement('button');
+nb.textContent='☎️ Number';
+nb.style.cssText='position:fixed;right:20px;bottom:95px;z-index:9999;background:#075e54;color:#fff;border:0;border-radius:25px;padding:12px 16px;font-size:15px;box-shadow:0 2px 8px #0006';
+document.body.appendChild(nb);
+nb.onclick=()=>{
+  let num=prompt('Enter number e.g. 0751234567 or +256751234567');
+  if(!num)return;
+  num=num.replace(/[\s-]/g,'');
+  if(num.startsWith('0'))num='+256'+num.slice(1);
+  if(!num.startsWith('+'))num='+'+num;
+  openChat(num,num);
+};
 </script></body></html>
