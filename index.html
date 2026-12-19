@@ -415,4 +415,17 @@ document.addEventListener('click',e=>{
   document.getElementById('ppVid').onclick=()=>alert('Video calling '+name+'...');
   document.getElementById('ppInfo').onclick=()=>alert(name);
 },true);
+  // Sticky bold header
+let st=document.createElement('style');
+st.textContent=`
+#chatHead,.chatHead,.head,header{
+ position:sticky!important;top:0!important;z-index:9999!important;
+ background:#111b21!important;color:#fff!important;
+ font-weight:800!important;font-size:19px!important;
+ padding:12px!important;box-shadow:0 2px 5px #0008}
+#chatHead button,.chatHead button,.head button,header button{
+ font-size:30px!important;font-weight:900!important;color:#fff!important;
+ background:none!important;border:none!important;padding:0 10px!important}
+`;
+document.head.appendChild(st);
 </script></body></html>
