@@ -416,43 +416,6 @@ document.addEventListener('click',e=>{
   document.getElementById('ppVid').onclick=()=>alert('Video calling '+name+'...');
   document.getElementById('ppInfo').onclick=()=>alert(name);
 },true);
-  // Sticky bold header
-let st=document.createElement('style');
-st.textContent=`
-#chatHead,.chatHead,.head,header{
- position:sticky!important;top:0!important;z-index:9999!important;
- background:#111b21!important;color:#fff!important;
- font-weight:800!important;font-size:19px!important;
- padding:12px!important;box-shadow:0 2px 5px #0008}
-#chatHead button,.chatHead button,.head button,header button{
- font-size:30px!important;font-weight:900!important;color:#fff!important;
- background:none!important;border:none!important;padding:0 10px!important}
-`;
-document.head.appendChild(st);
- // Fixed chat header real
-let st2=document.createElement('style');
-st2.textContent=`
-#chatHeader{position:fixed!important;top:0;left:0;right:0;z-index:9999!important;
-background:#111b21!important;color:#fff!important;font-weight:800!important;
-display:flex!important;align-items:center;gap:8px;padding:10px!important;
-box-shadow:0 2px 6px #000a}
-#chatHeader button{font-size:32px!important;font-weight:900!important;
-color:#fff!important;background:none!important;border:none!important}
-#chat{padding-top:75px!important}
-`;
-document.head.appendChild(st2);
-  // Force fixed header
-let h=document.getElementById('chatHeader');
-if(h){
- document.body.appendChild(h);
- h.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#1f2c34;color:#fff;display:flex;align-items:center;gap:8px;padding:10px;font-weight:800;box-shadow:0 2px 6px #000';
- let b=h.querySelector('button');
- if(b){b.textContent='←';b.style.cssText='font-size:36px;font-weight:900;color:#fff;background:none;border:none;padding:0 6px'}
- setInterval(()=>{
-   let v=document.getElementById('chatView');
-   h.style.display=(v&&getComputedStyle(v).display!='none')?'flex':'none';
- },300);
-}
 </script><script>
 setInterval(()=>{
  let v=document.getElementById('chatView');
@@ -464,7 +427,7 @@ setInterval(()=>{
  h.style.cssText='flex:none;background:#1f2c34;color:#fff;display:flex;align-items:center;gap:8px;padding:10px;font-weight:800';
  let b=h.querySelector('button');
  if(b){b.textContent='←';b.style.cssText='font-size:36px;font-weight:900;color:#fff;background:none;border:none'}
- c.style.cssText='flex:1;overflow-y:auto;padding:10px';
+ c.style.cssText='flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px';
  let inp=document.getElementById('msgInput');
  if(inp&&inp.parentElement)inp.parentElement.style.flex='none';
 },300);
