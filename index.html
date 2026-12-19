@@ -570,4 +570,35 @@ async function checkFriend(){
   }
 }
 </script>
+  <script>
+function jimInvite(phone,name){
+  phone=(phone||'').replace(/[^0-9+]/g,'');
+  if(phone.startsWith('0'))phone='+256'+phone.slice(1);
+  if(phone.startsWith('256'))phone='+'+phone;
+  let link='https://jimmymbatya211-png.github.io/Jimchat/';
+  let msg='Hi '+(name||'')+', I added you on Jimchat and sent you a welcome message. Join here to reply: '+link;
+  if(phone.length>=12){
+    window.open('https://wa.me/'+phone.replace('+','')+'?text='+encodeURIComponent(msg),'_blank');
+  }else{
+    window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  }
+}
+function addInviteButtons(){
+  document.querySelectorAll('div,li').forEach(function(el){
+    let t=el.innerText||'';
+    if((t.includes('Not yet on Jimchat')||t.includes('Not on Jimchat yet')) && !el.querySelector('.jimInviteBtn') && t.length<220){
+      let phoneMatch=t.match(/(\+?256\d{9}|0\d{9})/);
+      let phone=phoneMatch?phoneMatch[1]:'';
+      let name=t.split('\n')[0].trim();
+      let btn=document.createElement('button');
+      btn.className='jimInviteBtn';
+      btn.innerText='📩 Invite';
+      btn.style.cssText='background:#FF9800;color:#fff;border:none;padding:8px 14px;border-radius:18px;font-weight:bold;margin:6px 0 6px 8px';
+      btn.onclick=function(e){e.stopPropagation();jimInvite(phone,name);};
+      el.appendChild(btn);
+    }
+  });
+}
+setInterval(addInviteButtons,1000);
+</script>
 </body></html>
