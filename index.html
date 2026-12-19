@@ -431,7 +431,7 @@ setInterval(()=>{
   document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
   [...c.children].forEach(x=>x.style.flexShrink='0');
  let inp=document.getElementById('msgInput');
- if(inp&&inp.parentElement)inp.parentElement.style.flex='none';
+if(inp){let bar=inp;while(bar.parentElement&&bar.parentElement!=document.body&&bar.parentElement!=v)bar=bar.parentElement;if(bar.parentElement!=v)v.appendChild(bar);bar.style.cssText='flex:none;display:flex;align-items:center;gap:6px;padding:8px;background:#1f2c34';inp.style.flex='1';}
 },300);
 </script>
 </body></html>
