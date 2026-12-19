@@ -529,4 +529,45 @@ function inviteFriend(){
   window.open('https://wa.me/'+afFriend.phone.replace('+','')+'?text='+encodeURIComponent(msg),'_blank');
 }
 </script>
+  <script>
+async function afExists(path){
+  try{let s=await firebase.database().ref(path).once('value');return s.exists();}catch(e){return false;}
+}
+async function checkFriend(){
+  let name=document.getElementById('afName').value.trim();
+  let phone=afNormalize(document.getElementById('afPhone').value);
+  let status=document.getElementById('afStatus');
+  if(!name||phone.length<12){status.innerText='Type name and correct phone';return;}
+  afFriend={name:name,phone:phone,onJimchat:false};
+  status.innerText='Checking properly...';
+  let noPlus=phone.replace('+','');
+  let local='0'+noPlus.slice(3);
+  let formats=[phone,noPlus,local];
+  let found=false;
+  for(let f of formats){
+    if(await afExists('jimchat_users/'+f))found=true;
+    if(await afExists('jimchat_presence/'+f))found=true;
+    if(await afExists('users/'+f))found=true;
+    if(await afExists('presence/'+f))found=true;
+  }
+  try{
+    let chats=await firebase.database().ref('jimchat_chats').once('value');
+    chats.forEach(function(c){
+      let k=c.key||'';
+      if(k.includes(noPlus)||k.includes(local)||k.includes(phone))found=true;
+    });
+  }catch(e){}
+  afFriend.onJimchat=found;
+  if(typeof addC==='function'){addC(name,phone);if(typeof render==='function')render();}
+  document.getElementById('afChatBtn').style.display='block';
+  if(found){
+    status.innerHTML='<span style="color:#25D366">✅ On Jimchat</span>';
+    document.getElementById('afInviteBtn').style.display='none';
+  }else{
+    status.innerHTML='<span style="color:#ccc">⚪ Not yet on Jimchat</span>';
+    document.getElementById('afInviteBtn').style.display='block';
+    saveWaitingWelcome();
+  }
+}
+</script>
 </body></html>
