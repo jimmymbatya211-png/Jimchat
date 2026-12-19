@@ -348,4 +348,34 @@ try{
     }, 30000);
   }
 }catch(e){}
+// Unsaved number banner
+setInterval(()=>{
+  let v=document.getElementById('chatView');
+  if(!v||v.style.display=='none'||getComputedStyle(v).display=='none')return;
+  let h=document.getElementById('chatHeader'); if(!h)return;
+  let txt=h.innerText||'';
+  let m=txt.match(/\+?\d[\d\s]{8,14}\d/); if(!m)return;
+  let num=m[0].replace(/\s/g,'');
+  let saved=JSON.parse(localStorage.getItem('jim_saved')||'[]');
+  let blocked=JSON.parse(localStorage.getItem('jim_blocked')||'[]');
+  if(saved.includes(num)||blocked.includes(num)){
+    let b=document.getElementById('unsavedBar'); if(b)b.remove(); return;
+  }
+  if(document.getElementById('unsavedBar'))return;
+  let bar=document.createElement('div'); bar.id='unsavedBar';
+  bar.style.cssText='background:#fff3cd;color:#333;padding:10px;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between';
+  bar.innerHTML='<span>⚠️ Unsaved number</span><span><button id="uSave">Save</button> <button id="uBlock">Block</button> <button id="uReport">Report</button></span>';
+  h.after(bar);
+  document.getElementById('uSave').onclick=()=>{
+    let name=prompt('Save name for '+num); if(!name)return;
+    saved.push(num); localStorage.setItem('jim_saved',JSON.stringify(saved));
+    localStorage.setItem('jim_name_'+num,name); bar.remove(); alert('Saved as '+name);
+  };
+  document.getElementById('uBlock').onclick=()=>{
+    if(!confirm('Block '+num+'?'))return;
+    blocked.push(num); localStorage.setItem('jim_blocked',JSON.stringify(blocked));
+    bar.remove(); alert('Blocked');
+  };
+  document.getElementById('uReport').onclick=()=>alert('Reported '+num);
+},800);
 </script></body></html>
