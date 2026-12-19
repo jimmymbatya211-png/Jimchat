@@ -391,4 +391,28 @@ nb.onclick=()=>{
   if(!num.startsWith('+'))num='+'+num;
   openChat(num,num);
 };
+  // Profile pic expand
+document.addEventListener('click',e=>{
+  let av=e.target.closest('.av,#chatAvatar');
+  if(!av)return;
+  e.stopPropagation(); e.preventDefault();
+  let row=av.closest('.row')||av.parentElement;
+  let name=(row.innerText||'').split('\n')[0]||'Contact';
+  let img=av.querySelector('img');
+  let old=document.getElementById('picPop'); if(old)old.remove();
+  let p=document.createElement('div'); p.id='picPop';
+  p.style.cssText='position:fixed;inset:0;background:#0009;z-index:10000;display:flex;align-items:center;justify-content:center';
+  p.innerHTML=`<div style="background:#fff;width:280px;border-radius:12px;overflow:hidden;text-align:center">
+    <div style="background:#075e54;color:#fff;padding:10px;font-weight:bold;text-align:left">${name}</div>
+    ${img?`<img src="${img.src}" style="width:100%;height:280px;object-fit:cover">`:`<div style="height:280px;display:flex;align-items:center;justify-content:center;font-size:110px;background:#25d366;color:#fff">${name[0]||'?'}</div>`}
+    <div style="display:flex;justify-content:space-around;padding:14px;font-size:24px">
+      <span id="ppMsg">💬</span><span id="ppCall">📞</span><span id="ppVid">📹</span><span id="ppInfo">ℹ️</span>
+    </div></div>`;
+  document.body.appendChild(p);
+  p.onclick=ev=>{if(ev.target==p)p.remove()};
+  document.getElementById('ppMsg').onclick=()=>{p.remove(); if(row&&row!=av.parentElement)row.click();};
+  document.getElementById('ppCall').onclick=()=>alert('Calling '+name+'...');
+  document.getElementById('ppVid').onclick=()=>alert('Video calling '+name+'...');
+  document.getElementById('ppInfo').onclick=()=>alert(name);
+},true);
 </script></body></html>
