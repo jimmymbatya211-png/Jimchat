@@ -453,4 +453,20 @@ if(h){
    h.style.display=(v&&getComputedStyle(v).display!='none')?'flex':'none';
  },300);
 }
-</script></body></html>
+</script><script>
+setInterval(()=>{
+ let v=document.getElementById('chatView');
+ let c=document.getElementById('chat');
+ let h=document.getElementById('chatHeader');
+ if(!v||!c||!h)return;
+ if(getComputedStyle(v).display=='none')return;
+ v.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b141a;display:flex;flex-direction:column';
+ h.style.cssText='flex:none;background:#1f2c34;color:#fff;display:flex;align-items:center;gap:8px;padding:10px;font-weight:800';
+ let b=h.querySelector('button');
+ if(b){b.textContent='←';b.style.cssText='font-size:36px;font-weight:900;color:#fff;background:none;border:none'}
+ c.style.cssText='flex:1;overflow-y:auto;padding:10px';
+ let inp=document.getElementById('msgInput');
+ if(inp&&inp.parentElement)inp.parentElement.style.flex='none';
+},300);
+</script>
+</body></html>
