@@ -640,7 +640,7 @@ async function showJoined(){
   document.getElementById('joinedList').innerText='Loading everyone...';
   let map={};
   function addUser(phone,name){
-    phone=afNormalize(phone||''); if(phone.length<12)return;
+    phone=afNormalize(phone||''); if(phone.length<9)return;
     if(!map[phone])map[phone]={phone:phone,name:name||phone};
     if(name&&name!==phone)map[phone].name=name;
   }
@@ -677,9 +677,5 @@ function renderJoined(){
       if(typeof addC==='function'){addC(u.name,u.phone);if(typeof render==='function')render();}
       if(typeof openChat==='function')openChat(u.phone,u.name);
     };
-    box.appendChild(d);
-  });
-}
- var st=document.createElement('style');st.innerHTML='header,#mainHeader{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:9999!important;background:#111b21!important}body{padding-top:56px!important}';document.head.appendChild(st); 
 </script>
 </body></html>
