@@ -1146,5 +1146,7 @@ setInterval(()=>{let isVid=(localStream&&localStream.getVideoTracks().length)||$
 let sb=document.querySelectorAll("#audioPanel button")[0],sb2=document.querySelectorAll("#vidBar button")[1];sb.id="spkBtn";sb2.id="spkBtn2";sb.onclick=toggleSpeaker;sb2.onclick=toggleSpeaker;
  let actx,gainNode;function toggleSpeaker(){loud=!loud;try{if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();let src=actx.createMediaElementSource($("remoteVid"));gainNode=actx.createGain();src.connect(gainNode);gainNode.connect(actx.destination)}actx.resume();gainNode.gain.value=loud?3:0.35}catch(e){}document.querySelectorAll("#spkBtn,#spkBtn2").forEach(b=>{b.textContent=loud?"🔊":"🔈";b.style.background=loud?"#fff":"#2a3942"})}
 document.querySelectorAll("#spkBtn,#spkBtn2").forEach(b=>b.onclick=toggleSpeaker);
+ loud=false;let lastStream,srcNode;function toggleSpeaker(){loud=!loud;let rv=$("remoteVid");try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume();if(rv.srcObject&&rv.srcObject!==lastStream){if(srcNode)srcNode.disconnect();if(!gainNode){gainNode=actx.createGain();gainNode.connect(actx.destination)}srcNode=actx.createMediaStreamSource(rv.srcObject);srcNode.connect(gainNode);lastStream=rv.srcObject;rv.muted=true}if(gainNode)gainNode.gain.value=loud?4:0.4}catch(e){alert(e.message)}document.querySelectorAll("#spkBtn,#spkBtn2").forEach(b=>{b.textContent=loud?"🔊":"🔈";b.style.background=loud?"#fff":"#2a3942"})}
+document.querySelectorAll("#spkBtn,#spkBtn2").forEach(b=>b.onclick=toggleSpeaker);
 </script>
 </body></html>
