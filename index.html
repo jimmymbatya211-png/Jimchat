@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jimchat2</title>
+<title>Jimchat</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#ece5dd;height:100dvh;display:flex;flex-direction:column;font-weight:900;color:#8a6500}
 header{background:linear-gradient(135deg,#ffffff,#b9f2ff,#5fd4ff,#e0f7ff);padding:14px;display:flex;align-items:center;gap:8px;flex:none;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #8fd8ef}
@@ -95,7 +95,7 @@ label{margin:14px 16px 0;display:block;color:#8696a0;font-weight:700}
 
 <header>
 <button id="back" style="display:none">←</button>
-<b id="title">Jimchat2</b>
+<b id="title">Jimchat</b>
 <button id="cameraBtn">📷</button>
 <button id="dotsBtn">⋮</button>
 </header>
@@ -165,20 +165,20 @@ appId:"1:452126237057:web:395b21847487e33cd84880"
 });
 const db=firebase.firestore(),$=id=>document.getElementById(id);
 let me=localStorage.getItem("jimchatName")||"Jimmy";
-let appName=localStorage.getItem("jimchatAppName")||"Jimchat2";
+let appName=localStorage.getItem("jimchatAppName")||"Jimchat";
 let accounts=JSON.parse(localStorage.getItem("jimAccounts")||"[]");
 if(!accounts.includes(me))accounts.push(me);
 localStorage.setItem("jimAccounts",JSON.stringify(accounts));
 localStorage.setItem("jimchatName",me);
 let isAdmin=me.toLowerCase().startsWith("jimmy");
 $("title").textContent=appName;document.title=appName;
-db.collection("jimchat2_users").doc(me.toLowerCase()).set({name:me,seen:Date.now()},{merge:true});
- db.collection("jimchat2_users").doc(me.toLowerCase()).get().then(d=>{if(d.exists&&d.data().pic)window.myPic=d.data().pic});
+db.collection("jimchat_users").doc(me.toLowerCase()).set({name:me,seen:Date.now()},{merge:true});
+ db.collection("jimchat_users").doc(me.toLowerCase()).get().then(d=>{if(d.exists&&d.data().pic)window.myPic=d.data().pic});
 let other=null,stop=null,first=true,backTo=null,statuses=[],cropImg=null,recorder=null,recChunks=[];
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function chatId(a,b){return [a.toLowerCase(),b.toLowerCase()].sort().join("__")}
 function saveChatList(name,last,time){
- db.collection("jimchat2_chats").doc(chatId(me,name)).set({
+ db.collection("jimchat_chats").doc(chatId(me,name)).set({
   users:[me.toLowerCase(),name.toLowerCase()],
   names:{[me.toLowerCase()]:me,[name.toLowerCase()]:name},
   last:String(last).startsWith("data:image")?"📷 Photo":last,time:time||Date.now()
