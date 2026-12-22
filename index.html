@@ -216,20 +216,22 @@ function renderMenu(){
  $("menu").innerHTML=html;
 }
 function whoJoined(){
- if(!isAdmin)return;
- hideMenu();backTo=null;$("title").textContent="Who joined Jimchat2";$("page").className="";
- $("people").style.display="none";$("page").style.display="block";
- $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
- $("page").innerHTML='<div class="person">Loading...</div>';
- db.collection("jimchat2_users").get().then(s=>{
-  $("page").innerHTML='<div class="person">'+s.size+' people joined</div>';
-  s.forEach(d=>{let u=d.data();if(!u.name)return;
-   let div=document.createElement("div");div.className="person";
-   div.innerHTML='<div class="avatar">'+esc(u.name[0].toUpperCase())+'</div><div>'+esc(u.name)+
-   '<div class="small">Last seen: '+(u.seen?new Date(u.seen).toLocaleString():"Unknown")+'</div></div>';
-   div.onclick=()=>openChat(u.name);$("page").appendChild(div);
-  });
- });
+if(!isAdmin)return;
+hideMenu();backTo=null;$("title").textContent="Who joined Jimchat";$("page").className="";
+$("people").style.display="none";$("page").style.display="block";
+$("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
+$("page").innerHTML='<div class="person">Loading...</div>';
+db.collection("jimchat2_users").get().then(s=>{
+let users=[];s.forEach(d=>{let u=d.data();if(u.name)users.push(u)});
+let on=users.filter(u=>u.seen&&Date.now()-u.seen<120000).length;
+$("page").innerHTML='<div style="display:flex;justify-content:space-around;padding:16px;font-weight:700;border-bottom:1px solid #eee"><span>'+users.length+' joined</span><span>🟢 '+on+' online</span><span>⚪ '+(users.length-on)+' offline</span></div>';
+users.sort((a,b)=>(b.seen||0)-(a.seen||0)).forEach(u=>{
+let div=document.createElement("div");div.className="person";
+let online=u.seen&&Date.now()-u.seen<120000;
+div.innerHTML='<div class="avatar">'+esc(u.name[0].toUpperCase())+'</div><div>'+esc(u.name)+(online?' 🟢':' ⚪')+'<div class="small">'+esc(u.phone||u.contact||u.tel||"No contact")+'</div><div class="small">'+(online?"Online":"Last seen: "+(u.seen?new Date(u.seen).toLocaleString():"Unknown"))+'</div></div>';
+div.onclick=()=>openChat(u.name);$("page").appendChild(div);
+});
+});
 }
 function menuPage(name){
  hideMenu();
