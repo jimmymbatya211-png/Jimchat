@@ -124,13 +124,13 @@ label{margin:14px 16px 0;display:block;color:#8696a0;font-weight:700}
 <div id="mediaPreview" style="display:none;background:#1f2c34;color:#fff;padding:10px;text-align:center"></div>
 <div id="emojiBox" style="display:none;background:#1f2c34;padding:10px;font-size:28px"></div>
 <div id="bar" style="background:transparent;gap:8px">
-<div style="flex:1;display:flex;align-items:center;background:#1f2c34;border-radius:28px;padding:4px 10px">
+<div style="flex:1;min-width:0;display:flex;align-items:center;background:#1f2c34;border-radius:28px;padding:4px 10px;box-sizing:border-box">
 <button onclick="toggleEmoji()" style="border:0;background:none;font-size:26px;color:#aebac1">😊</button>
-<textarea id="inp" rows="1" placeholder="Message" style="background:none;color:#fff;flex:1"></textarea>
+<textarea id="inp" rows="1" placeholder="Message" style="background:none;border:none;outline:none;color:#fff;flex:1;min-width:0;width:100%;max-height:120px;resize:none;font-size:16px;padding:10px 4px"></textarea>
 <button onclick="document.getElementById('chatFile').click()" style="border:0;background:none;font-size:24px;color:#aebac1">📎</button>
 <button onclick="openCam()" style="border:0;background:none;font-size:24px;color:#aebac1">📷</button>
 </div>
-<button id="send" style="background:#25d366">🎤</button>
+<button id="send" style="background:#25d366;flex-shrink:0;width:48px;height:48px;border-radius:50%;border:0;font-size:20px;color:#fff">➤</button>
 </div>
 </div>
 <input id="chatFile" type="file" accept="image/*,video/*,audio/*" style="display:none">
