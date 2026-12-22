@@ -178,7 +178,7 @@ let other=null,stop=null,first=true,backTo=null,statuses=[],cropImg=null,recorde
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function chatId(a,b){return [a.toLowerCase(),b.toLowerCase()].sort().join("__")}
 function saveChatList(name,last,time){
- db.collection("jimchat_chats").doc(chatId(me,name)).set({
+ db.collection("jimchat2_chats").doc(chatId(me,name)).set({
   users:[me.toLowerCase(),name.toLowerCase()],
   names:{[me.toLowerCase()]:me,[name.toLowerCase()]:name},
   last:String(last).startsWith("data:image")?"📷 Photo":last,time:time||Date.now()
