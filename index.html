@@ -223,7 +223,7 @@ $("page").innerHTML='<div class="person">Loading...</div>';
 db.collection("jimchat2_users").get().then(s=>{
 let users=[];s.forEach(d=>{let u=d.data();if(u.name)users.push(u)});
 let on=users.filter(u=>u.seen&&Date.now()-u.seen<120000).length;
-$("page").innerHTML='<div style="text-align:center;padding:14px 16px 0;font-weight:700">Admin: Mbatya Jimmy James</div><div style="display:flex;justify-content:space-around;padding:12px 16px 16px;font-weight:700;border-bottom:1px solid #eee"><span>'+users.length+' joined</span><span>🟢 '+on+' online</span><span>⚪ '+(users.length-on)+' offline</span></div>';
+$("page").innerHTML='<div style="text-align:center;padding:14px 16px 0;font-weight:800;color:#000">Admin: Mbatya Jimmy James</div><div style="display:flex;justify-content:space-around;padding:12px 16px 16px;font-weight:700;border-bottom:1px solid #eee"><span>'+users.length+' joined</span><span>🟢 '+on+' online</span><span>⚪ '+(users.length-on)+' offline</span></div>';
 users.sort((a,b)=>(b.seen||0)-(a.seen||0)).forEach(u=>{
 let div=document.createElement("div");div.className="person";
 let online=u.seen&&Date.now()-u.seen<120000;
