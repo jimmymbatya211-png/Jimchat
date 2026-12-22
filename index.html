@@ -609,18 +609,16 @@ async function aiAnswer(q,ref){
  else if(/^(hi|hello|hey)/.test(low))answer="Hello "+me+"! Ask me anything.";
  if(!answer&&key){
   try{
-   let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(key),{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({contents:[{parts:[{text:"You are a super intelligent friendly AI assistant in "+appName+". Answer clearly and correctly. User is "+me+". Today is "+new Date().toDateString()+". Question: "+q}]}]})});
+         let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key,{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(15000),body:JSON.stringify({contents:[{parts:[{text:"You are Meta AI in "+appName+". Answer short and friendly, max 3 sentences unless asked more. User: "+t}]}],generationConfig:{maxOutputTokens:250,temperature:0.7}})});
    let j=await r.json();
    answer=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"";
    if(!answer&&j.error)answer="AI key error: "+j.error.message;
-  }catch(e){}
+  }catch(e){answer="Network slow, try again."}
  }
  if(!answer)answer="Add Gemini AI key in Admin Settings.";
  await typing.update({text:answer,time:Date.now()});
  saveChatList("Meta AI",answer,Date.now());
-}
+
 function send(){
  let t=$("inp").value.trim();if(!t||!other)return;
  let ref=db.collection("jimchat2_chats").doc(chatId(me,other)).collection("messages");
