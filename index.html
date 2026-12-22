@@ -1140,5 +1140,6 @@ $("callBox").innerHTML=`<video id="remoteVid" autoplay playsinline style="positi
 function toggleMute(){if(localStream){let t=localStream.getAudioTracks()[0];t.enabled=!t.enabled;$("muteBtn").textContent=t.enabled?"🎙️":"🔇";$("muteBtn").style.background=t.enabled?"#2a3942":"#fff"}}
 function toggleVideo(){if(localStream&&localStream.getVideoTracks().length)localStream.getVideoTracks().forEach(t=>t.enabled=!t.enabled);else alert("Audio call, no camera")}
 setInterval(()=>{let a=$("acceptBtn"),r=$("rejectBtn");if(a&&r)r.style.display=a.style.display;let v=$("remoteVid");if(v&&$("callAvatar"))$("callAvatar").style.display=(v.srcObject&&v.videoWidth)?"none":"flex"},500);
+ setInterval(()=>{let isVid=(localStream&&localStream.getVideoTracks().length)||$("callStatus").textContent.includes("Video"),rv=$("remoteVid"),lv=$("localVid"),hasRemote=rv&&rv.srcObject&&rv.videoWidth;$("audioPanel").style.display=isVid?"none":"grid";$("vidBar").style.display=isVid?"flex":"none";$("vidSide").style.display=isVid?"flex":"none";$("callAvatar").style.display=isVid?"none":"flex";if(lv)lv.style.cssText=hasRemote?"position:absolute;left:14px;top:105px;width:100px;height:140px;object-fit:cover;border-radius:14px;z-index:2":"position:absolute;inset:0;width:100%;height:100%;object-fit:cover"},500);
 </script>
 </body></html>
