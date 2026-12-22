@@ -172,8 +172,8 @@ localStorage.setItem("jimAccounts",JSON.stringify(accounts));
 localStorage.setItem("jimchatName",me);
 let isAdmin=me.toLowerCase().startsWith("jimmy");
 $("title").textContent=appName;document.title=appName;
-db.collection("jimchat_users").doc(me.toLowerCase()).set({name:me,seen:Date.now()},{merge:true});
- db.collection("jimchat_users").doc(me.toLowerCase()).get().then(d=>{if(d.exists&&d.data().pic)window.myPic=d.data().pic});
+db.collection("jimchat2_users").doc(me.toLowerCase()).set({name:me,seen:Date.now()},{merge:true});
+ db.collection("jimchat2_users").doc(me.toLowerCase()).get().then(d=>{if(d.exists&&d.data().pic)window.myPic=d.data().pic});
 let other=null,stop=null,first=true,backTo=null,statuses=[],cropImg=null,recorder=null,recChunks=[];
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function chatId(a,b){return [a.toLowerCase(),b.toLowerCase()].sort().join("__")}
@@ -1002,7 +1002,7 @@ function invitePage(){
  '<button class="bigBtn" onclick="syncContacts()">Settings</button>'));
 }
 function shareInvite(){
- let link="https://jimmymbatya211-png.github.io/jimchat2/";
+ let link="https://jimmymbatya211-png.github.io/jimchat/";
  if(navigator.share)navigator.share({title:appName,text:"Join me on "+appName,url:link});
  else prompt("Copy link",link);
 }
