@@ -210,7 +210,6 @@ function moodObj(){
 function renderMenu(){
  let items=["Advertise","New group","Business broadcasts","Communities","Lists","Linked devices","Starred","Read all","Events"];
  let html=items.map(x=>'<div onclick="menuPage(\''+x+'\')">'+x+'</div>').join("");
- if(isAdmin)html+='<div onclick="whoJoined()">Who joined Jimchat2</div>';
  html+='<div onclick="hideMenu();showSettings()">Settings •</div>';
  if(accounts.length>1)html+='<div onclick="switchAccount()">Switch account</div>';
  $("menu").innerHTML=html;
