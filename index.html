@@ -6,6 +6,20 @@
 <meta name="theme-color" content="#0b141a">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="mobile-web-app-capable" content="yes">
+ <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+await OneSignal.init({
+appId:"9d5ff2f5-fd6c-4a03-9b8a-e7a3c7ff2c6d",
+serviceWorkerPath:"Jimchat/OneSignalSDKWorker.js",
+serviceWorkerParam:{scope:"/Jimchat/"},
+notifyButton:{enable:true}
+});
+let n=localStorage.getItem("jimchatName");
+if(n)await OneSignal.login(n.toLowerCase());
+});
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#ece5dd;height:100dvh;display:flex;flex-direction:column;font-weight:900;color:#8a6500}
@@ -1274,5 +1288,40 @@ db.collection("jimchat2_chats").doc(chatId(me,"Meta AI"))
     d.ref.update({delivered:true,read:true});
   });
  });
+</script>
+ <script>
+function normPhone(p){return String(p||'').replace(/\D/g,'').slice(-9)}
+setInterval(()=>{try{if(me&&cfg&&cfg.phone)db.collection('jimchat2_users').doc(me.toLowerCase()).set({phoneKey:normPhone(cfg.phone)},{merge:true})}catch(e){}},4000);
+async function showSavedContacts(){
+let list=JSON.parse(localStorage.getItem('jimchatContacts')||'[]');
+let box=document.getElementById('savedContacts');box.innerHTML='';
+let snap=await db.collection('jimchat2_users').get();
+let byPhone={};
+snap.forEach(d=>{let u=d.data();let ph=normPhone(u.phoneKey||u.phone||u.tel);if(ph)byPhone[ph]=d.id});
+list.forEach(c=>{
+let acc=byPhone[normPhone(c.tel)];
+let div=document.createElement('div');div.className='chatItem';
+div.innerHTML=`<div class="avatar">${esc(ini(c.name))}</div><div class="chatInfo"><div class="chatName">${esc(c.name)}</div><div class="chatLast">${acc?'@'+esc(acc):'Not yet on Jimchat'}</div></div>`;
+if(acc)div.onclick=()=>openChat(acc);
+box.appendChild(div);
+});
+}
+</script>
+ <script>
+// share AI key to all users
+db.collection('jimchat2_settings').doc('ai').onSnapshot(d=>{
+let k=d.data()&&d.data().geminiKey;
+if(k)localStorage.setItem('geminiKey',k);
+else{
+let mine=localStorage.getItem('geminiKey');
+if(mine)db.collection('jimchat2_settings').doc('ai').set({geminiKey:mine});
+}
+});
+const oldSaveAdmin=saveAdmin;
+saveAdmin=function(){
+let k=document.getElementById('aiKey').value.trim();
+if(k)db.collection('jimchat2_settings').doc('ai').set({geminiKey:k});
+oldSaveAdmin();
+};
 </script>
 </body></html>
