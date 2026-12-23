@@ -1195,4 +1195,46 @@ window.addEventListener('appinstalled',()=>{
   document.getElementById('installBar').style.display='none';
 });
 </script>
+ <script>
+db.collection("jimchat2_chats").where("users","array-contains",me.toLowerCase()).onSnapshot(s=>{
+ s.forEach(c=>{
+  c.ref.collection("messages").orderBy("time","desc").limit(20).onSnapshot(ms=>{
+   ms.forEach(d=>{let m=d.data();if(m.name!=me&&!m.delivered)d.ref.update({delivered:true})});
+  });
+ });
+});
+let sub=document.createElement("div");
+sub.style="font-size:13px;color:#075e54;font-weight:900";
+$("title").after(sub);
+let actTimer=null,lastAct=0;
+function setAction(a){
+ if(!other)return;
+ if(a&&Date.now()-lastAct<1500)return;
+ lastAct=Date.now();
+ db.collection("jimchat2_users").doc(me.toLowerCase()).set(
+  {action:a||"",actionTo:a?other.toLowerCase():"",actionAt:Date.now()},{merge:true});
+ clearTimeout(actTimer);
+ if(a)actTimer=setTimeout(()=>setAction(""),3000);
+}
+let stopActionWatch=null;
+const oldOpenChat=openChat;
+openChat=function(name){
+ oldOpenChat(name);sub.textContent="";
+ if(stopActionWatch)stopActionWatch();
+ stopActionWatch=db.collection("jimchat2_users").doc(name.toLowerCase()).onSnapshot(d=>{
+  let u=d.data()||{};
+  if(other!=name)return;
+  if(u.actionTo==me.toLowerCase()&&Date.now()-(u.actionAt||0)<3500)
+   sub.textContent=u.action=="recording"?"🎤 recording audio...":"typing...";
+  else sub.textContent=(u.seen&&Date.now()-u.seen<45000)?"online":"";
+ });
+};
+$("inp").addEventListener("input",e=>setAction(e.target.value.trim()?"typing":""));
+if(typeof startMic=="function"){
+ const oldStartMic=startMic,oldStopMic=stopMic;
+ startMic=async function(){setAction("recording");return oldStartMic()};
+ stopMic=function(){setAction("");return oldStopMic()};
+}
+window.addEventListener("beforeunload",()=>setAction(""));
+</script>
 </body></html>
