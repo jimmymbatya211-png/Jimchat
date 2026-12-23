@@ -619,7 +619,7 @@ async function aiAnswer(q,ref){
  else if(/^(hi|hello|hey)/.test(low))answer="Hello "+me+"! Ask me anything.";
  if(!answer&&key){
   try{
-         let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key,{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(15000),body:JSON.stringify({contents:[{parts:[{text:"You are Meta AI in "+appName+". Answer short and friendly, max 3 sentences unless asked more. User: "+q}]}],generationConfig:{maxOutputTokens:250,temperature:0.7}})});
+         let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key,{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(15000),body:JSON.stringify({contents:[{parts:[{text:"Chat naturally like a friendly person. Never introduce yourself. Never say you are AI or Meta AI unless user directly asks who you are. Do not repeat the user's name. Answer short and friendly, max 3 sentences unless asked more. User: "+q}]}],generationConfig:{maxOutputTokens:250,temperature:0.7}})});
    let j=await r.json();
    answer=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"";
    if(!answer&&j.error)answer="AI key error: "+j.error.message;
