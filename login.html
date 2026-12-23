@@ -22,7 +22,7 @@ img{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#222}
 </select>
 <input id="phone" placeholder="Phone number">
 <input id="pass" type="password" placeholder="Password">
-<button id="go">Create account</button>
+  <input id="pass" type="text" autocomplete="off" style="-webkit-text-security:disc" placeholder="Password">
 <script>
 let img=new Image(),savedPic=localStorage.getItem("jimProfilePic")||"";
 if(savedPic)pic.src=savedPic;
