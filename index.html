@@ -1356,4 +1356,22 @@ return;
 oldSync();
 };
 </script>
+ <script>
+(async()=>{
+try{
+if('serviceWorker' in navigator){
+let r=await navigator.serviceWorker.getRegistrations();
+r.forEach(x=>x.update());
+}
+let t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();
+let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;
+let old=localStorage.getItem('jimVersion');
+localStorage.setItem('jimVersion',h);
+if(old&&old!=h&&!sessionStorage.getItem('jimReloaded')){
+sessionStorage.setItem('jimReloaded','1');
+location.replace(location.pathname+'?v='+h);
+}
+}catch(e){}
+})();
+</script>
 </body></html>
