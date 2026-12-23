@@ -1,5 +1,8 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jimchat Login</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>body{background:#0b141a;color:white;font-family:sans-serif;padding:25px}
 input,select{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;box-sizing:border-box}
 button{width:100%;padding:15px;background:#25d366;border:0;border-radius:25px;font-size:17px;margin:8px 0}
@@ -24,7 +27,8 @@ button{width:100%;padding:15px;background:#25d366;border:0;border-radius:25px;fo
 <input id="pass" type="text" autocomplete="off" style="-webkit-text-security:disc" placeholder="Password">
 <button id="go">Create account</button>
 <script>
-const $=id=>document.getElementById(id);
+firebase.initializeApp({apiKey:"AIzaSyBKur9vptvqhvOA1IXVnxcjRbRRxUHAE5w",authDomain:"jimmyapp-9a029.firebaseapp.com",databaseURL:"https://jimmyapp-9a029-default-rtdb.firebaseio.com",projectId:"jimmyapp-9a029",storageBucket:"jimmyapp-9a029.firebasestorage.app",messagingSenderId:"452126237057",appId:"1:452126237057:web:6d88e96c64d9212cd84880"});
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
 let img=new Image(),savedPic=localStorage.getItem("jimProfilePic")||"";
 if(savedPic)$("pic").src=savedPic;
 let acc=null;try{acc=JSON.parse(localStorage.getItem("jimAccount")||"null")}catch(e){}
@@ -39,20 +43,28 @@ $("pic").onpointerup=()=>drag=false;
 $("file").onchange=function(){let f=this.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{img.src=r.result;$("pic").src=r.result;px=0;py=0;$("zoom").value=1;show();};r.readAsDataURL(f);};
 $("crop").onclick=()=>{
 if(!img.src)return alert("Choose picture first");
-let c=document.createElement("canvas");c.width=c.height=400;
+let c=document.createElement("canvas");c.width=c.height=320;
 let x=c.getContext("2d"),s=Math.min(img.width,img.height)/$("zoom").value;
-x.drawImage(img,(img.width-s)/2-px*s/120,(img.height-s)/2-py*s/120,s,s,0,0,400,400);
-savedPic=c.toDataURL("image/jpeg",0.85);
-localStorage.setItem("jimProfilePic",savedPic);
+x.drawImage(img,(img.width-s)/2-px*s/120,(img.height-s)/2-py*s/120,s,s,0,0,320,320);
+savedPic=c.toDataURL("image/jpeg",0.7);
+localStorage.setItem("jimProfilePic",savedPic);localStorage.setItem("jimPic",savedPic);
 $("pic").src=savedPic;px=0;py=0;$("zoom").value=1;show();
 };
-$("go").onclick=()=>{
-let n=$("nm").value.trim(),p=$("code").value.split(" ")[0]+$("phone").value.trim();
+$("go").onclick=async()=>{
+let n=$("nm").value.trim(),p=$("code").value.split(" ")[0]+$("phone").value.trim().replace(/^0/,"");
 if(!n||!$("phone").value.trim()||!$("pass").value)return alert("Fill name, phone and password");
+if($("pass").value.length<6)return alert("Password must be 6 characters or more");
+$("go").textContent="Saving to Firebase...";$("go").disabled=true;
+try{
+let email=p.replace("+","")+"@jimchat.app";
+try{await auth.createUserWithEmailAndPassword(email,$("pass").value)}
+catch(e){if(e.code=="auth/email-already-in-use")await auth.signInWithEmailAndPassword(email,$("pass").value);else throw e}
+await db.collection("jimchat2_users").doc(n.toLowerCase()).set({name:n,phone:p,pic:savedPic||"",seen:Date.now()},{merge:true});
 if(acc&&n.toLowerCase()!=(acc.name||"").toLowerCase()){localStorage.removeItem("jimContacts");localStorage.removeItem("jimAccounts");}
 localStorage.setItem("jimAccount",JSON.stringify({name:n,phone:p,pass:$("pass").value,pic:savedPic}));
-localStorage.setItem("jimchatName",n);
-localStorage.setItem("jimLoggedIn","1");
+localStorage.setItem("jimchatName",n);localStorage.setItem("jimLoggedIn","1");
+if(savedPic)localStorage.setItem("jimPic",savedPic);
 location.href="index.html";
+}catch(e){alert("Firebase error: "+e.message);$("go").textContent="Create account";$("go").disabled=false}
 };
 </script></body></html>
