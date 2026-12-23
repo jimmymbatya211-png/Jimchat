@@ -28,16 +28,15 @@ let img=new Image(),savedPic=localStorage.getItem("jimProfilePic")||"";
 if(savedPic)pic.src=savedPic;
   let acc=JSON.parse(localStorage.getItem("jimAccount")||"null");if(acc){name.value=acc.name;phone.value=acc.phone;pass.value=acc.pass;go.textContent="Save changes";}
 file.onclick=()=>file.value="";file.onchange=()=>{if(!file.files[0])return;let u=URL.createObjectURL(file.files[0]);img.onload=()=>{pic.src=u;pic.style.transform="scale(1)";zoom.value=1};img.src=u};
-zoom.oninput=()=>pic.style.transform="scale("+zoom.value+")";
+let px=0,py=0,drag=false,sx=0,sy=0;function show(){pic.style.transform="translate("+px+"px,"+py+"px) scale("+zoom.value+")"}zoom.oninput=show;pic.onpointerdown=e=>{drag=true;sx=e.clientX-px;sy=e.clientY-py;pic.setPointerCapture(e.pointerId)};pic.onpointermove=e=>{if(!drag)return;px=e.clientX-sx;py=e.clientY-sy;show()};pic.onpointerup=()=>drag=false;
 crop.onclick=()=>{
 if(!img.src)return alert("Choose picture first");
 let c=document.createElement("canvas");c.width=c.height=400;
 let x=c.getContext("2d"),s=Math.min(img.width,img.height)/zoom.value;
-x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,400,400);
+x.drawImage(img,(img.width-s)/2-px*s/120,(img.height-s)/2-py*s/120,s,s,0,0,400,400);
 savedPic=c.toDataURL("image/jpeg",0.85);
 localStorage.setItem("jimProfilePic",savedPic);
-pic.src=savedPic;pic.style.transform="scale(1)";
-alert("Picture saved");
+pic.src=savedPic;px=0;py=0;zoom.value=1;show();
 };
 go.onclick=()=>{
 let n=name.value.trim(),p=code.value.split(" ")[0]+phone.value.trim();
