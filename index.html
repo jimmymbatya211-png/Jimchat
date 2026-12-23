@@ -1289,4 +1289,22 @@ db.collection("jimchat2_chats").doc(chatId(me,"Meta AI"))
   });
  });
 </script>
+ <script>
+function normPhone(p){return String(p||'').replace(/\D/g,'').slice(-9)}
+setInterval(()=>{try{if(me&&cfg&&cfg.phone)db.collection('jimchat2_users').doc(me.toLowerCase()).set({phoneKey:normPhone(cfg.phone)},{merge:true})}catch(e){}},4000);
+async function showSavedContacts(){
+let list=JSON.parse(localStorage.getItem('jimchatContacts')||'[]');
+let box=document.getElementById('savedContacts');box.innerHTML='';
+let snap=await db.collection('jimchat2_users').get();
+let byPhone={};
+snap.forEach(d=>{let u=d.data();let ph=normPhone(u.phoneKey||u.phone||u.tel);if(ph)byPhone[ph]=d.id});
+list.forEach(c=>{
+let acc=byPhone[normPhone(c.tel)];
+let div=document.createElement('div');div.className='chatItem';
+div.innerHTML=`<div class="avatar">${esc(ini(c.name))}</div><div class="chatInfo"><div class="chatName">${esc(c.name)}</div><div class="chatLast">${acc?'@'+esc(acc):'Not yet on Jimchat'}</div></div>`;
+if(acc)div.onclick=()=>openChat(acc);
+box.appendChild(div);
+});
+}
+</script>
 </body></html>
