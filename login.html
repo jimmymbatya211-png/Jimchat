@@ -32,8 +32,10 @@ if(acc){$("nm").value=acc.name||"";$("phone").value=acc.phone||"";$("pass").valu
 let px=0,py=0,sx=0,sy=0;
 function show(){$("pic").style.transform="translate("+px+"px,"+py+"px) scale("+$("zoom").value+")"}
 $("zoom").oninput=show;
-$("pic").ontouchstart=e=>{sx=e.touches[0].clientX-px;sy=e.touches[0].clientY-py};
-$("pic").ontouchmove=e=>{e.preventDefault();px=e.touches[0].clientX-sx;py=e.touches[0].clientY-sy;show()};
+let drag=false;
+$("pic").onpointerdown=e=>{drag=true;sx=e.clientX-px;sy=e.clientY-py;$("pic").setPointerCapture(e.pointerId)};
+$("pic").onpointermove=e=>{if(!drag)return;px=e.clientX-sx;py=e.clientY-sy;show()};
+$("pic").onpointerup=()=>drag=false;
 $("file").onchange=function(){let f=this.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{img.src=r.result;$("pic").src=r.result;px=0;py=0;$("zoom").value=1;show();};r.readAsDataURL(f);};
 $("crop").onclick=()=>{
 if(!img.src)return alert("Choose picture first");
