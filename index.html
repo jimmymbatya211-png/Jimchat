@@ -1162,4 +1162,18 @@ $("send").addEventListener("click",()=>{if(replyTo&&$("inp").value.trim()){$("in
 setInterval(()=>{if(window.msgMenu&&!msgMenu._f){let orig=msgMenu;window.msgMenu=function(id,m,name){orig(id,m,name);window._fwdMsg=m;let menu=$("delMenu");if(!menu)return;[...menu.querySelectorAll("button")].forEach(b=>{if(/[⋮…]/.test(b.textContent))b.remove();if(/[☆★]/.test(b.textContent))b.onclick=()=>{let fav=JSON.parse(localStorage.fav||"[]");fav.push({name:m.name,text:m.text,time:m.time});localStorage.fav=JSON.stringify(fav);b.textContent="★";setTimeout(()=>menu.remove(),300)}})};msgMenu._f=1}},500);
 setInterval(()=>{let h=[...document.querySelectorAll("*")].find(e=>e.children.length==0&&e.textContent.trim()=="Forward to...");if(!h||$("syncBtn"))return;let b=document.createElement("button");b.id="syncBtn";b.textContent="📇 Sync phone contacts";b.style.cssText="display:block;margin:14px;padding:12px 18px;border:0;border-radius:24px;background:#00a884;color:#fff;font-size:16px";b.onclick=async()=>{if(!navigator.contacts){_alert("Contact sync needs Chrome on Android");return}let cs=await navigator.contacts.select(["name","tel"],{multiple:true});cs.forEach(c=>{let n=c.name[0];let r=document.createElement("div");r.textContent="👤 "+n;r.style.cssText="padding:16px;font-size:17px;cursor:pointer";r.onclick=()=>{db.collection("jimchat2_chats").doc(chatId(me,n)).collection("messages").add({name:me,text:_fwdMsg.text,time:Date.now()});r.textContent="✅ "+n};b.after(r)})};h.after(b)},700);
 </script>
+ <script>
+function fixPencils(){
+let seen=false;
+document.querySelectorAll('button,span,div').forEach(e=>{
+let t=e.textContent.trim();
+let r=e.getBoundingClientRect();
+if(t=='✏️'&&r.top<innerHeight*0.35){
+if(seen)e.style.display='none';
+seen=true;
+}
+});
+}
+fixPencils();setInterval(fixPencils,500);
+</script>
 </body></html>
