@@ -6,6 +6,20 @@
 <meta name="theme-color" content="#0b141a">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="mobile-web-app-capable" content="yes">
+ <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+await OneSignal.init({
+appId:"9d5ff2f5-fd6c-4a03-9b8a-e7a3c7ff2c6d",
+serviceWorkerPath:"Jimchat/OneSignalSDKWorker.js",
+serviceWorkerParam:{scope:"/Jimchat/"},
+notifyButton:{enable:true}
+});
+let n=localStorage.getItem("jimchatName");
+if(n)await OneSignal.login(n.toLowerCase());
+});
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#ece5dd;height:100dvh;display:flex;flex-direction:column;font-weight:900;color:#8a6500}
