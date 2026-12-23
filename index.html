@@ -1159,7 +1159,7 @@ setInterval(()=>{if(window.msgMenu&&!msgMenu._r){let orig=msgMenu;window.msgMenu
 $("send").addEventListener("click",()=>{if(replyTo&&$("inp").value.trim()){$("inp").value="│ "+replyTo.name+"\n│ "+replyTo.text+"\n\n"+$("inp").value;replyTo=null;rb.style.display="none"}},true);
  <script>
 (function(){
-if(localStorage.getItem("jimLoggedIn"))return;
+if(localStorage.getItem("jimLoggedIn")&&localStorage.getItem("jimAccount"))return;
 let acc=JSON.parse(localStorage.getItem("jimAccount")||"null");
 let pic=localStorage.getItem("jimProfilePic")||"";
 let d=document.createElement("div");
