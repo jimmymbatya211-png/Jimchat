@@ -1190,4 +1190,17 @@ localStorage.jimchatName=n;localStorage.jimchatPhone=p;
 document.getElementById('login').style.display='none';
 }
 </script>
+ <script>
+function hideReactions(){
+document.querySelectorAll('button,span,div').forEach(e=>{
+let t=e.textContent.trim();
+let r=e.getBoundingClientRect();
+if(['❤️','😂','😮','🥹','👍','🙏'].includes(t)&&r.top<innerHeight*0.35){
+e.style.display='none';
+}
+});
+}
+hideReactions();
+setInterval(hideReactions,500);
+</script>
 </body></html>
