@@ -164,7 +164,7 @@ messagingSenderId:"452126237057",
 appId:"1:452126237057:web:395b21847487e33cd84880"
 });
 const db=firebase.firestore(),$=id=>document.getElementById(id);
-let me=localStorage.getItem("jimchatName")||"Jimmy";
+let me=localStorage.getItem("jimchatName")||"Guest"+Date.now();
 let appName=localStorage.getItem("jimchatAppName")||"Jimchat";
 let accounts=JSON.parse(localStorage.getItem("jimAccounts")||"[]");
 if(!accounts.includes(me))accounts.push(me);
