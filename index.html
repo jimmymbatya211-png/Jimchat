@@ -1237,4 +1237,31 @@ if(typeof startMic=="function"){
 }
 window.addEventListener("beforeunload",()=>setAction(""));
 </script>
+ <script>
+// phone number identity, names don't matter
+function normPhone(p){return String(p||"").replace(/\D/g,"").slice(-9)}
+if(!cfg.phone){
+ let p=prompt("Enter your phone number (for people to find you):");
+ if(p){cfg.phone=p.trim();saveCfg()}
+}
+if(cfg.phone)db.collection("jimchat2_users").doc(me.toLowerCase()).set(
+ {name:me,phone:cfg.phone,phoneKey:normPhone(cfg.phone),seen:Date.now()},{merge:true});
+
+const prevOpenChat=openChat;
+openChat=async function(name){
+ try{
+  let saved=JSON.parse(localStorage.getItem("jimContacts")||"[]");
+  let c=saved.find(x=>x.name==name&&x.tel);
+  if(c&&name!=me&&name!="Meta AI"){
+   let key=normPhone(c.tel);
+   let s=await db.collection("jimchat2_users").where("phoneKey","==",key).get();
+   let found=null;
+   s.forEach(d=>{if(d.data().name)found=d.data().name});
+   if(found)name=found;
+   else{alert(name+" is not on Jimchat yet with number "+c.tel);return}
+  }
+ }catch(e){}
+ prevOpenChat(name);
+};
+</script>
 </body></html>
