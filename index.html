@@ -1307,4 +1307,21 @@ box.appendChild(div);
 });
 }
 </script>
+ <script>
+// share AI key to all users
+db.collection('jimchat2_settings').doc('ai').onSnapshot(d=>{
+let k=d.data()&&d.data().geminiKey;
+if(k)localStorage.setItem('geminiKey',k);
+else{
+let mine=localStorage.getItem('geminiKey');
+if(mine)db.collection('jimchat2_settings').doc('ai').set({geminiKey:mine});
+}
+});
+const oldSaveAdmin=saveAdmin;
+saveAdmin=function(){
+let k=document.getElementById('aiKey').value.trim();
+if(k)db.collection('jimchat2_settings').doc('ai').set({geminiKey:k});
+oldSaveAdmin();
+};
+</script>
 </body></html>
