@@ -1393,4 +1393,23 @@ s.push({name:n,tel:t});localStorage.setItem('jimContacts',JSON.stringify(s));
 showSavedContacts();
 }
 </script>
+ <script>
+manualContact=function(){
+if(document.getElementById('manualForm'))return;
+let d=document.createElement('div');d.id='manualForm';
+d.style.cssText='padding:12px';
+d.innerHTML='<input id="mcName" placeholder="Contact name" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box">'+
+'<input id="mcTel" placeholder="Phone number" type="tel" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box">'+
+'<button class="bigBtn" onclick="saveManual()">Save contact</button>';
+document.getElementById('page').prepend(d);
+document.getElementById('mcName').focus();
+};
+function saveManual(){
+let n=document.getElementById('mcName').value.trim();if(!n)return;
+let t=document.getElementById('mcTel').value.trim();
+let s=JSON.parse(localStorage.getItem('jimContacts')||'[]');
+s.push({name:n,tel:t});localStorage.setItem('jimContacts',JSON.stringify(s));
+showSavedContacts();
+}
+</script>
 </body></html>
