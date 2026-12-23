@@ -26,7 +26,7 @@ img{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#222}
 <script>
 let img=new Image(),savedPic=localStorage.getItem("jimProfilePic")||"";
 if(savedPic)pic.src=savedPic;
-file.onchange=()=>{let r=new FileReader();r.onload=()=>{img.src=r.result;pic.src=r.result};r.readAsDataURL(file.files[0])};
+file.onclick=()=>file.value="";file.onchange=()=>{if(!file.files[0])return;let u=URL.createObjectURL(file.files[0]);img.onload=()=>{pic.src=u;pic.style.transform="scale(1)";zoom.value=1};img.src=u};
 zoom.oninput=()=>pic.style.transform="scale("+zoom.value+")";
 crop.onclick=()=>{
 if(!img.src)return alert("Choose picture first");
