@@ -26,6 +26,7 @@ img{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#222}
 <script>
 let img=new Image(),savedPic=localStorage.getItem("jimProfilePic")||"";
 if(savedPic)pic.src=savedPic;
+  let acc=JSON.parse(localStorage.getItem("jimAccount")||"null");if(acc){name.value=acc.name;phone.value=acc.phone;pass.value=acc.pass;go.textContent="Save changes";}
 file.onclick=()=>file.value="";file.onchange=()=>{if(!file.files[0])return;let u=URL.createObjectURL(file.files[0]);img.onload=()=>{pic.src=u;pic.style.transform="scale(1)";zoom.value=1};img.src=u};
 zoom.oninput=()=>pic.style.transform="scale("+zoom.value+")";
 crop.onclick=()=>{
@@ -41,7 +42,7 @@ alert("Picture saved");
 go.onclick=()=>{
 let n=name.value.trim(),p=code.value.split(" ")[0]+phone.value.trim();
 if(!n||!phone.value.trim()||!pass.value)return alert("Fill name, phone and password");
-let old=localStorage.getItem("jimchatName")||"";
+if(!acc&&n.toLowerCase()!=old.toLowerCase()){
 if(n.toLowerCase()!=old.toLowerCase()){
 localStorage.removeItem("jimContacts");
 localStorage.removeItem("jimAccounts");
