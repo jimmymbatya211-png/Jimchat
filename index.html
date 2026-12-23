@@ -1324,4 +1324,36 @@ if(k)db.collection('jimchat2_settings').doc('ai').set({geminiKey:k});
 oldSaveAdmin();
 };
 </script>
+ <script>
+function manualContact(){
+let n=prompt('Contact name');if(!n)return;
+let t=prompt('Phone number')||'';
+let s=JSON.parse(localStorage.getItem('jimContacts')||'[]');
+s.push({name:n,tel:t});localStorage.setItem('jimContacts',JSON.stringify(s));
+showSavedContacts();
+}
+const oldShowContacts=showSavedContacts;
+showSavedContacts=function(){
+oldShowContacts();
+let page=document.getElementById('page');
+let b=document.createElement('button');b.className='bigBtn';b.textContent='➕ Add contact manually';
+b.onclick=manualContact;page.appendChild(b);
+let h=document.createElement('div');h.className='section';h.textContent='People on Jimchat';page.appendChild(h);
+db.collection('jimchat2_users').get().then(s=>{
+s.forEach(d=>{let u=d.data();if(!u.name||u.name==me)return;
+let div=document.createElement('div');div.className='darkPerson';
+div.innerHTML='<div class="avatar">'+esc(u.name[0].toUpperCase())+'</div><div>'+esc(u.name)+'<div class="darkSmall">On Jimchat</div></div>';
+div.onclick=()=>openChat(u.name);page.appendChild(div);
+});
+});
+};
+const oldSync=syncContacts;
+syncContacts=async function(){
+if(!navigator.contacts||!navigator.contacts.select){
+alert('Phone contacts blocked here. Open Jimchat in Chrome app, not WhatsApp, then tap Sync ALL contacts.');
+return;
+}
+oldSync();
+};
+</script>
 </body></html>
