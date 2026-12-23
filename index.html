@@ -1325,10 +1325,19 @@ oldSaveAdmin();
 };
 </script>
  <script>
+function manualContact(){
+let n=prompt('Contact name');if(!n)return;
+let t=prompt('Phone number')||'';
+let s=JSON.parse(localStorage.getItem('jimContacts')||'[]');
+s.push({name:n,tel:t});localStorage.setItem('jimContacts',JSON.stringify(s));
+showSavedContacts();
+}
 const oldShowContacts=showSavedContacts;
 showSavedContacts=function(){
 oldShowContacts();
- let page=document.getElementById('savedContacts');
+let page=document.getElementById('page');
+let b=document.createElement('button');b.className='bigBtn';b.textContent='➕ Add contact manually';
+b.onclick=manualContact;page.appendChild(b);
 let h=document.createElement('div');h.className='section';h.textContent='People on Jimchat';page.appendChild(h);
 db.collection('jimchat2_users').get().then(s=>{
 s.forEach(d=>{let u=d.data();if(!u.name||u.name==me)return;
@@ -1347,22 +1356,4 @@ return;
 oldSync();
 };
 </script>
- <script>
-(async()=>{
-try{
-if('serviceWorker' in navigator){
-let r=await navigator.serviceWorker.getRegistrations();
-r.forEach(x=>x.update());
-}
-let t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();
-let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;
-let old=localStorage.getItem('jimVersion');
-localStorage.setItem('jimVersion',h);
-if(old&&old!=h&&!sessionStorage.getItem('jimReloaded')){
-sessionStorage.setItem('jimReloaded','1');
-location.replace(location.pathname+'?v='+h);
-}
-}catch(e){}
-})();
- </script>
 </body></html>
