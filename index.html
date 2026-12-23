@@ -1215,4 +1215,14 @@ location.reload();
 };
 })();
 </script>
+ <script>
+setInterval(()=>{
+document.querySelectorAll('div').forEach(e=>{
+let r=e.getBoundingClientRect(),s=getComputedStyle(e);
+if(s.position=='fixed'&&r.width>innerWidth*0.8&&r.height>innerHeight*0.8&&!e.textContent.trim()){
+e.style.pointerEvents='none';
+}
+});
+},500);
+</script>
 </body></html>
