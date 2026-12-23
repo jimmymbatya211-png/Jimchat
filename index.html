@@ -2,6 +2,11 @@
 <html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jimchat</title>
+ <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b141a">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#ece5dd;height:100dvh;display:flex;flex-direction:column;font-weight:900;color:#8a6500}
 header{background:linear-gradient(135deg,#ffffff,#b9f2ff,#5fd4ff,#e0f7ff);padding:14px;display:flex;align-items:center;gap:8px;flex:none;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #8fd8ef}
@@ -1167,4 +1172,27 @@ setInterval(()=>{if(window.msgMenu&&!msgMenu._f){let orig=msgMenu;window.msgMenu
 setInterval(()=>{let h=[...document.querySelectorAll("*")].find(e=>e.children.length==0&&e.textContent.trim()=="Forward to...");if(!h||$("syncBtn"))return;let b=document.createElement("button");b.id="syncBtn";b.textContent="📇 Sync phone contacts";b.style.cssText="display:block;margin:14px;padding:12px 18px;border:0;border-radius:24px;background:#00a884;color:#fff;font-size:16px";b.onclick=async()=>{if(!navigator.contacts){_alert("Contact sync needs Chrome on Android");return}let cs=await navigator.contacts.select(["name","tel"],{multiple:true});cs.forEach(c=>{let n=c.name[0];let r=document.createElement("div");r.textContent="👤 "+n;r.style.cssText="padding:16px;font-size:17px;cursor:pointer";r.onclick=()=>{db.collection("jimchat2_chats").doc(chatId(me,n)).collection("messages").add({name:me,text:_fwdMsg.text,time:Date.now()});r.textContent="✅ "+n};b.after(r)})};h.after(b)},700);
 </script>
  <script>if(!localStorage.getItem("jimAccount"))location.href="login.html";</script>
+ <div id="installBar" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#075e54;color:#fff;padding:14px;border-radius:14px;font-family:Arial">
+<b>Install JimChat</b><br><span style="font-size:14px">Add it to your home screen as an app.</span>
+<button id="installBtn" style="float:right;background:#25d366;border:0;padding:10px 16px;border-radius:10px;font-weight:900">Install</button>
+</div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('installBar').style.display='block';
+});
+document.getElementById('installBtn').onclick=async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('installBar').style.display='none';
+};
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBar').style.display='none';
+});
+</script>
 </body></html>
