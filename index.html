@@ -1264,4 +1264,15 @@ openChat=async function(name){
  prevOpenChat(name);
 };
 </script>
+ <script>
+// Meta AI reads your message when it replies
+db.collection("jimchat2_chats").doc(chatId(me,"Meta AI"))
+ .collection("messages").onSnapshot(s=>{
+  s.forEach(d=>{
+   let m=d.data();
+   if(m.name==me&&(!m.delivered||!m.read))
+    d.ref.update({delivered:true,read:true});
+  });
+ });
+</script>
 </body></html>
