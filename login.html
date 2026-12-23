@@ -28,7 +28,7 @@ const $=id=>document.getElementById(id);
 let img=new Image(),savedPic=localStorage.getItem("jimProfilePic")||"";
 if(savedPic)$("pic").src=savedPic;
 let acc=null;try{acc=JSON.parse(localStorage.getItem("jimAccount")||"null")}catch(e){}
-if(acc){$("nm").value=acc.name||"";$("phone").value=acc.phone||"";$("pass").value=acc.pass||"";$("go").textContent="Save changes";}
+if(acc){$("nm").value=acc.name||"";$("phone").value=(acc.phone||"").replace(/^\+(256|254|255|250|257|243|211|234|233|27|44|1)/,"");$("pass").value=acc.pass||"";$("go").textContent="Save changes";}
 let px=0,py=0,sx=0,sy=0;
 function show(){$("pic").style.transform="translate("+px+"px,"+py+"px) scale("+$("zoom").value+")"}
 $("zoom").oninput=show;
