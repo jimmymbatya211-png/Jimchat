@@ -6,23 +6,22 @@
 <style>body{background:#0b141a;color:white;font-family:sans-serif;padding:25px}
 input,select{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;box-sizing:border-box}
 button{width:100%;padding:15px;background:#25d366;border:0;border-radius:25px;font-size:17px;margin:8px 0}
-#pic{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#222;touch-action:none}</style></head>
+#wrap{width:160px;height:160px;border-radius:50%;overflow:hidden;margin:0 auto;background:#222;position:relative}
+#pic{width:160px;height:160px;object-fit:cover;position:absolute;left:0;top:0}
+label.sl{display:block;text-align:left;color:#aebac1;margin-top:10px}</style></head>
 <body>
 <h1 style="color:#25d366;text-align:center">Jimchat</h1>
 <h3 style="text-align:center">Create account</h3>
 <div style="text-align:center">
-<img id="pic"><br>
+<div id="wrap"><img id="pic"></div>
 <label for="file" style="display:block;background:#1f2c34;color:#25d366;padding:14px;border-radius:25px;margin:10px 0">📷 Add profile picture</label><input type="file" id="file" accept="image/*" style="display:none">
-<input type="range" id="zoom" min="1" max="3" step="0.1" value="1">
+<label class="sl">Zoom</label><input type="range" id="zoom" min="1" max="3" step="0.05" value="1">
+<label class="sl">Move left / right</label><input type="range" id="moveX" min="-80" max="80" step="1" value="0">
+<label class="sl">Move up / down</label><input type="range" id="moveY" min="-80" max="80" step="1" value="0">
 <button id="crop">Crop and Save picture</button>
 </div>
 <input id="nm" placeholder="Name">
-<select id="code">
-<option>+256 Uganda</option><option>+254 Kenya</option><option>+255 Tanzania</option>
-<option>+250 Rwanda</option><option>+257 Burundi</option><option>+243 DR Congo</option>
-<option>+211 South Sudan</option><option>+234 Nigeria</option><option>+233 Ghana</option>
-<option>+27 South Africa</option><option>+44 UK</option><option>+1 USA</option>
-</select>
+<select id="code"><option>+256 Uganda</option><option>+254 Kenya</option><option>+255 Tanzania</option><option>+250 Rwanda</option><option>+257 Burundi</option><option>+243 DR Congo</option><option>+211 South Sudan</option><option>+234 Nigeria</option><option>+233 Ghana</option><option>+27 South Africa</option><option>+44 UK</option><option>+1 USA</option></select>
 <input id="phone" placeholder="Phone number">
 <input id="pass" type="text" autocomplete="off" style="-webkit-text-security:disc" placeholder="Password">
 <button id="go">Create account</button>
@@ -30,29 +29,31 @@ button{width:100%;padding:15px;background:#25d366;border:0;border-radius:25px;fo
 firebase.initializeApp({apiKey:"AIzaSyBKur9vptvqhvOA1IXVnxcjRbRRxUHAE5w",authDomain:"jimmyapp-9a029.firebaseapp.com",databaseURL:"https://jimmyapp-9a029-default-rtdb.firebaseio.com",projectId:"jimmyapp-9a029",storageBucket:"jimmyapp-9a029.firebasestorage.app",messagingSenderId:"452126237057",appId:"1:452126237057:web:6d88e96c64d9212cd84880"});
 const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
 let img=new Image(),savedPic=localStorage.getItem("jimProfilePic")||"";
-if(savedPic)$("pic").src=savedPic;
+if(savedPic){$("pic").src=savedPic;img.src=savedPic}
 let acc=null;try{acc=JSON.parse(localStorage.getItem("jimAccount")||"null")}catch(e){}
 if(acc){$("nm").value=acc.name||"";$("phone").value=(acc.phone||"").replace(/^\+(256|254|255|250|257|243|211|234|233|27|44|1)/,"");$("pass").value=acc.pass||"";$("go").textContent="Save changes";}
-let px=0,py=0,sx=0,sy=0;
-function show(){$("pic").style.transform="translate("+px+"px,"+py+"px) scale("+$("zoom").value+")"}
-$("zoom").oninput=show;
-let drag=false;
-$("pic").onpointerdown=e=>{drag=true;sx=e.clientX-px;sy=e.clientY-py;$("pic").setPointerCapture(e.pointerId)};
-$("pic").onpointermove=e=>{if(!drag)return;px=e.clientX-sx;py=e.clientY-sy;show()};
-$("pic").onpointerup=()=>drag=false;
-$("file").onchange=function(){let f=this.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{img.src=r.result;$("pic").src=r.result;px=0;py=0;$("zoom").value=1;show();};r.readAsDataURL(f);};
+function show(){$("pic").style.transform="translate("+$("moveX").value+"px,"+$("moveY").value+"px) scale("+$("zoom").value+")"}
+$("zoom").oninput=show;$("moveX").oninput=show;$("moveY").oninput=show;
+$("file").onchange=function(){let f=this.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{img=new Image();img.onload=()=>{$("pic").src=r.result;$("zoom").value=1;$("moveX").value=0;$("moveY").value=0;show()};img.src=r.result};r.readAsDataURL(f);};
 $("crop").onclick=()=>{
-if(!img.src)return alert("Choose picture first");
+if(!img.src||!img.width)return alert("Choose picture first");
+let z=+$("zoom").value,px=+$("moveX").value,py=+$("moveY").value;
 let c=document.createElement("canvas");c.width=c.height=320;
-let x=c.getContext("2d"),s=Math.min(img.width,img.height)/$("zoom").value;
-x.drawImage(img,(img.width-s)/2-px*s/120,(img.height-s)/2-py*s/120,s,s,0,0,320,320);
+let x=c.getContext("2d");x.fillStyle="#222";x.fillRect(0,0,320,320);
+// match preview: image fitted to 160x160 cover, then translated/scaled
+let scale=Math.max(160/img.width,160/img.height)*z;
+let w=img.width*scale,h=img.height*scale;
+let left=(160-w)/2+px,top=(160-h)/2+py;
+x.drawImage(img,left*2,top*2,w*2,h*2);
 savedPic=c.toDataURL("image/jpeg",0.7);
 localStorage.setItem("jimProfilePic",savedPic);localStorage.setItem("jimPic",savedPic);
-$("pic").src=savedPic;px=0;py=0;$("zoom").value=1;show();
+$("pic").src=savedPic;img=new Image();img.src=savedPic;
+$("zoom").value=1;$("moveX").value=0;$("moveY").value=0;show();
+alert("Picture cropped and saved");
 };
 $("go").onclick=async()=>{
-let n=$("nm").value.trim(),p=$("code").value.split(" ")[0]+$("phone").value.trim().replace(/^0/,"");
-if(!n||!$("phone").value.trim()||!$("pass").value)return alert("Fill name, phone and password");
+let n=$("nm").value.trim(),ph=$("phone").value.trim().replace(/^\+(256|254|255|250|257|243|211|234|233|27|44|1)/,"").replace(/^0/,""),p=$("code").value.split(" ")[0]+ph;
+if(!n||!ph||!$("pass").value)return alert("Fill name, phone and password");
 if($("pass").value.length<6)return alert("Password must be 6 characters or more");
 $("go").textContent="Saving to Firebase...";$("go").disabled=true;
 try{
@@ -60,7 +61,6 @@ let email=p.replace("+","")+"@jimchat.app";
 try{await auth.createUserWithEmailAndPassword(email,$("pass").value)}
 catch(e){if(e.code=="auth/email-already-in-use")await auth.signInWithEmailAndPassword(email,$("pass").value);else throw e}
 await db.collection("jimchat2_users").doc(n.toLowerCase()).set({name:n,phone:p,pic:savedPic||"",seen:Date.now()},{merge:true});
-if(acc&&n.toLowerCase()!=(acc.name||"").toLowerCase()){localStorage.removeItem("jimContacts");localStorage.removeItem("jimAccounts");}
 localStorage.setItem("jimAccount",JSON.stringify({name:n,phone:p,pass:$("pass").value,pic:savedPic}));
 localStorage.setItem("jimchatName",n);localStorage.setItem("jimLoggedIn","1");
 if(savedPic)localStorage.setItem("jimPic",savedPic);
