@@ -1603,4 +1603,41 @@ setInterval(function(){
  msgMenu._editWrapped=1;
 },300);
   </script>
+ <script>
+/* LIVE WAVEFORM */
+let waveBox=document.createElement("div");
+waveBox.style.cssText="display:none;position:fixed;left:10px;right:70px;bottom:12px;height:52px;background:#1f2c34;border-radius:26px;z-index:9998;align-items:center;padding:0 14px;gap:10px;color:#fff";
+waveBox.innerHTML='<span style="color:#ff3b30;font-size:18px">●</span><span id="waveTime">0:00</span><canvas id="waveCv" width="220" height="36" style="flex:1"></canvas>';
+document.body.appendChild(waveBox);
+let waveInt=null,waveSec=0,waveBars=[];
+function stopWave(){waveBox.style.display="none";clearInterval(waveInt);waveInt=null}
+function startWave(stream){
+ waveBox.style.display="flex";waveSec=0;waveBars=[];
+ let ctx=new (window.AudioContext||window.webkitAudioContext)();
+ let an=ctx.createAnalyser();an.fftSize=256;
+ ctx.createMediaStreamSource(stream).connect(an);
+ let data=new Uint8Array(an.frequencyBinCount);
+ let cv=document.getElementById("waveCv"),g=cv.getContext("2d");
+ clearInterval(waveInt);
+ waveInt=setInterval(()=>{
+  waveSec+=0.1;
+  let s=Math.floor(waveSec);
+  document.getElementById("waveTime").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  an.getByteTimeDomainData(data);
+  let max=0;for(let i=0;i<data.length;i++)max=Math.max(max,Math.abs(data[i]-128));
+  waveBars.push(Math.max(3,Math.min(34,max*0.9)));
+  if(waveBars.length>42)waveBars.shift();
+  g.clearRect(0,0,cv.width,cv.height);g.fillStyle="#8696a0";
+  waveBars.forEach((h,i)=>{g.beginPath();g.roundRect(i*5.2,(36-h)/2,3,h,2);g.fill()});
+ },100);
+ stream.getAudioTracks().forEach(t=>t.addEventListener("ended",stopWave));
+}
+const oldGUM=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+navigator.mediaDevices.getUserMedia=async c=>{
+ let s=await oldGUM(c);
+ if(c&&c.audio&&!c.video)startWave(s);
+ return s;
+};
+if(typeof stopMic=="function"){const oldStopWave=stopMic;stopMic=function(){stopWave();return oldStopWave()}}
+</script>
 </body></html>
