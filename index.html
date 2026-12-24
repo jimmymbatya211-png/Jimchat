@@ -114,6 +114,7 @@ label{margin:14px 16px 0;display:block;color:#8696a0;font-weight:700}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head><body>
 
 <header>
@@ -192,6 +193,7 @@ let appName=localStorage.getItem("jimchatAppName")||"Jimchat";
 let accounts=JSON.parse(localStorage.getItem("jimAccounts")||"[]");
 if(!accounts.includes(me))accounts.push(me);
 localStorage.setItem("jimAccounts",JSON.stringify(accounts));
+ localStorage.setItem("jimchatName",me);
 localStorage.setItem("jimchatName",me);
 let isAdmin=me.toLowerCase().startsWith("jimmy");
 $("title").textContent=appName;document.title=appName;
