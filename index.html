@@ -1461,4 +1461,29 @@ document.addEventListener("input",function(e){
  }
 });
 </script>
+ <script>
+(async function autoUpdate(){
+ try{
+  let r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});
+  let text=await r.text();
+  let hash=0;
+  for(let i=0;i<text.length;i++){hash=((hash<<5)-hash+text.charCodeAt(i))|0}
+  hash=String(hash)+"-"+text.length;
+  let old=localStorage.getItem("jimVersion");
+  localStorage.setItem("jimVersion",hash);
+  if(old&&old!=hash&&!sessionStorage.getItem("jimUpdated")){
+   sessionStorage.setItem("jimUpdated","1");
+   if("caches" in window){
+    let keys=await caches.keys();
+    await Promise.all(keys.map(k=>caches.delete(k)));
+   }
+   if(navigator.serviceWorker){
+    let regs=await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(reg=>reg.unregister()));
+   }
+   location.replace(location.pathname+"?v="+Date.now());
+  }
+ }catch(e){}
+})();
+</script>
 </body></html>
