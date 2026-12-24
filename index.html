@@ -195,6 +195,16 @@ if(!accounts.includes(me))accounts.push(me);
 localStorage.setItem("jimAccounts",JSON.stringify(accounts));
  localStorage.setItem("jimchatName",me);
 localStorage.setItem("jimchatName",me);
+ const auth=firebase.auth();
+auth.onAuthStateChanged(async u=>{
+if(u)return;
+let pw=prompt("Password for "+me+" (6+ characters). First time creates it:");
+if(!pw)return;
+let email=me.toLowerCase().replace(/[^a-z0-9]/g,"")+"@jimchat.app";
+try{await auth.signInWithEmailAndPassword(email,pw)}
+catch(e){try{await auth.createUserWithEmailAndPassword(email,pw)}catch(x){alert(x.message);return}}
+location.reload();
+});
 let isAdmin=me.toLowerCase().startsWith("jimmy");
 $("title").textContent=appName;document.title=appName;
 db.collection("jimchat2_users").doc(me.toLowerCase()).set({name:me,seen:Date.now()},{merge:true});
