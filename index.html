@@ -1552,10 +1552,9 @@ document.addEventListener("click",function(e){
 },true);
 
 /* Add ONE pencil + green shade on long press */
-let openChatOriginal=openChat;
-openChat=function(name){
- openChatOriginal(name);
- let menuOriginal=window.msgMenu;
+setInterval(function(){
+ if(!window.msgMenu||msgMenu._editWrapped)return;
+ let menuOriginal=msgMenu;
  window.msgMenu=function(id,m,chatName){
   menuOriginal(id,m,chatName);
   shadeMessage(id);
@@ -1569,8 +1568,8 @@ openChat=function(name){
   btn.textContent="✏️";btn.className="mEdit";
   btn.style="background:none;border:0;color:#fff;font-size:24px;flex:1;padding:8px 0";
   btn.onclick=function(){startEdit(id,m,chatName)};
-  bar.insertBefore(btn,$("mDots"));
+  bar.insertBefore(btn,bar.lastChild);
  };
-};
-</script>
+ msgMenu._editWrapped=1;
+},300);
 </body></html>
