@@ -438,7 +438,7 @@ db.collection("jimchat2_chats").where("users","array-contains",me.toLowerCase())
 });
 db.collection("jimchat2_status").orderBy("time","desc").onSnapshot(s=>{
  statuses=[];
- s.forEach(d=>{let x=d.data();x.id=d.id;if(x.time>Date.now()-86400000)statuses.push(x)});
+ s.forEach(d=>{let x=d.data();if(x.time>Date.now()-86400000)statuses.push(x)});
 });
 function ringBg(count,viewed){
  if(!count)return "background:#2a3942";
@@ -505,7 +505,7 @@ function addStatusPage(){
 }
 function saveStatus(type,data){
  db.collection("jimchat2_status").add({
-name:me,pic:localStorage.getItem("jimPic")||"",type:type,data:data,time:Date.now(),viewers:[],likes:[]g
+  name:me,pic:localStorage.getItem("jimPic")||"",type:type,data:data,time:Date.now()
  }).then(()=>{alert("Status added");updatesPage()});
 }
 function textStatusPage(){
