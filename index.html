@@ -437,8 +437,7 @@ db.collection("jimchat2_chats").where("users","array-contains",me.toLowerCase())
   let otherKey=c.users.find(u=>u!=me.toLowerCase())||me.toLowerCase();
   let name=(c.names&&c.names[otherKey])||otherKey;
   let div=document.createElement("div");div.className="person";
-  div.innerHTML='<div class="avatar"
-   onclick="event.stopPropagation();picPopup(\''+name+'\')">'+esc(name[0].toUpperCase())+'</div><div>'+esc(name)+
+  div.innerHTML='<div class="avatar" onclick="event.stopPropagation();picPopup(\''+name+'\')">'+esc(name[0].toUpperCase())+'</div><div>'+esc(name)+
   '<div class="small">'+esc(c.last||"")+'</div></div>'+
   '<div class="chatTime">'+(c.time?new Date(c.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"")+'</div>';
   div.onclick=()=>openChat(name);$("people").appendChild(div);
