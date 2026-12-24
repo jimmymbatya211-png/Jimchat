@@ -1640,4 +1640,48 @@ navigator.mediaDevices.getUserMedia=async c=>{
 };
 if(typeof stopMic=="function"){const oldStopWave=stopMic;stopMic=function(){stopWave();return oldStopWave()}}
 </script>
+ <script>
+/* FIX MIC + VOICE BUBBLE */
+let myMic=null,myChunks=[],myStream=null;
+startMic=async function(){
+ try{
+  myStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  myChunks=[];myMic=new MediaRecorder(myStream);
+  myMic.ondataavailable=e=>myChunks.push(e.data);
+  myMic.onstop=()=>{
+   myStream.getTracks().forEach(t=>t.stop());
+   let blob=new Blob(myChunks,{type:myMic.mimeType});
+   let r=new FileReader();
+   r.onload=()=>{
+    if(!other)return;
+    db.collection("jimchat2_chats").doc(chatId(me,other)).collection("messages").add({name:me,text:r.result,time:Date.now()});
+    saveChatList(other,r.result);
+   };
+   r.readAsDataURL(blob);
+   myMic=null;$("send").textContent="🎤";
+  };
+  myMic.start();$("send").textContent="⏹";
+ }catch(e){alert("Allow microphone: "+e.message)}
+};
+stopMic=function(){if(myMic&&myMic.state=="recording")myMic.stop()};
+setInterval(()=>{let b=$("send"),i=$("inp");if(b&&i&&!myMic)b.textContent=i.value.trim()?"➤":"🎤"},500);
+
+function voiceBubble(a){
+ if(a.dataset.done)return;a.dataset.done=1;
+ let wrap=document.createElement("div");
+ wrap.style.cssText="display:flex;align-items:center;gap:8px;min-width:230px;padding:4px 2px";
+ let bars="";let seed=a.src.length;
+ for(let i=0;i<32;i++){seed=(seed*9301+49297)%233280;let h=6+seed%22;bars+='<span style="display:inline-block;width:3px;height:'+h+'px;background:#8696a0;border-radius:2px;margin-right:2px;vertical-align:middle"></span>'}
+ wrap.innerHTML='<button style="width:42px;height:42px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:18px">▶</button><div style="flex:1"><div>'+bars+'</div><div class="vtime" style="font-size:11px;color:#8696a0">0:00</div></div><button class="vspeed" style="border:0;border-radius:12px;padding:4px 7px;background:#2a3942;color:#fff">1x</button>';
+ a.style.display="none";a.parentNode.insertBefore(wrap,a);
+ let btn=wrap.querySelector("button"),sp=wrap.querySelector(".vspeed"),tm=wrap.querySelector(".vtime");
+ function fmt(s){if(!isFinite(s))s=0;return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
+ a.onloadedmetadata=()=>tm.textContent=fmt(a.duration);
+ a.ontimeupdate=()=>tm.textContent=fmt(a.currentTime)+" / "+fmt(a.duration);
+ a.onended=()=>btn.textContent="▶";
+ btn.onclick=()=>{if(a.paused){document.querySelectorAll("audio").forEach(x=>{if(x!=a)x.pause()});a.play();btn.textContent="⏸"}else{a.pause();btn.textContent="▶"}};
+ sp.onclick=()=>{a.playbackRate=a.playbackRate>=2?1:a.playbackRate+0.5;sp.textContent=a.playbackRate+"x"};
+}
+setInterval(()=>document.querySelectorAll("audio").forEach(voiceBubble),700);
+</script>
 </body></html>
