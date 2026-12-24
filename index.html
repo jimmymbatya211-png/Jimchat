@@ -1441,4 +1441,24 @@ showPhoneContacts=async function(){
  });
 };
 </script>
+ <script>
+function formatPhone(p){
+ p=String(p||"").trim().replace(/[\s-]/g,"");
+ if(p.startsWith("07")||p.startsWith("03"))return "+256"+p.slice(1);
+ if(p.startsWith("256"))return "+"+p;
+ if(p.startsWith("7")&&p.length==9)return "+256"+p;
+ return p;
+}
+let oldSaveMyPhone=saveMyPhone;
+saveMyPhone=async function(){
+ let box=$("myPhone");
+ box.value=formatPhone(box.value);
+ await oldSaveMyPhone();
+};
+document.addEventListener("input",function(e){
+ if(e.target.id=="myPhone"&&e.target.value.length>=10){
+  e.target.value=formatPhone(e.target.value);
+ }
+});
+</script>
 </body></html>
