@@ -1500,15 +1500,34 @@ function askMyPhone(){
  '<button class="bigBtn" onclick="saveMyPhone().then(()=>location.reload())">Save and continue</button>';
 }
 setTimeout(askMyPhone,800);
-</script>
+ </script>
  <script>
+/* ===== EDIT MESSAGE - NO POPUP ===== */
 let editingMsg=null;
+
+/* Green shade for selected message */
+let editStyle=document.createElement("style");
+editStyle.textContent=".msgSelected{background:#005c4b!important;box-shadow:0 0 0 2px #00a884!important;border-radius:10px!important}";
+document.head.appendChild(editStyle);
+
+function clearShade(){
+ document.querySelectorAll(".msgSelected").forEach(x=>x.classList.remove("msgSelected"));
+}
+function shadeMessage(id){
+ clearShade();
+ let el=document.querySelector('[data-id="'+id+'"]')||document.getElementById(id);
+ if(!el)el=[...document.querySelectorAll("[onclick]")].find(e=>(e.getAttribute("onclick")||"").includes(id));
+ if(el)el.classList.add("msgSelected");
+}
+
+/* Open inline editor, no popup */
 function startEdit(id,m,chatName){
  editingMsg={id:id,chat:chatName};
+ shadeMessage(id);
  let old=$("editBar");if(old)old.remove();
  let bar=document.createElement("div");bar.id="editBar";
  bar.style="background:#1f2c34;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px";
- bar.innerHTML='<span style="color:#00a884;font-size:22px">✏️</span><div style="flex:1"><div style="color:#00a884;font-weight:900">Edit message</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(m.text)+'</div></div><button id="editCancel" style="background:none;border:0;color:#fff;font-size:24px">✖</button>';
+ bar.innerHTML='<span style="color:#00a884;font-size:22px">✏️</span><div style="flex:1;min-width:0"><div style="color:#00a884;font-weight:900">Edit message</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(m.text)+'</div></div><button id="editCancel" style="background:none;border:0;color:#fff;font-size:24px">✖</button>';
  $("chatPage").insertBefore(bar,$("bar"));
  $("inp").value=m.text;$("inp").focus();
  $("send").textContent="✓";
@@ -1516,41 +1535,42 @@ function startEdit(id,m,chatName){
  $("editCancel").onclick=cancelEdit;
 }
 function cancelEdit(){
- editingMsg=null;
+ editingMsg=null;clearShade();
  let bar=$("editBar");if(bar)bar.remove();
  $("inp").value="";$("send").textContent="🎤";
 }
 async function saveEdit(){
- if(!editingMsg)return false;
- let t=$("inp").value.trim();if(!t)return true;
+ let t=$("inp").value.trim();if(!t||!editingMsg)return;
  await db.collection("jimchat2_chats").doc(chatId(me,editingMsg.chat))
   .collection("messages").doc(editingMsg.id)
   .update({text:t,edited:true});
  saveChatList(editingMsg.chat,t,Date.now());
  cancelEdit();
- return true;
 }
-document.addEventListener("click",async function(e){
+document.addEventListener("click",function(e){
  if(e.target.id=="send"&&editingMsg){
-  e.preventDefault();e.stopImmediatePropagation();
-  await saveEdit();
+  e.preventDefault();e.stopImmediatePropagation();saveEdit();
  }
 },true);
-let openChatBeforeEdit=openChat;
+
+/* Add ONE pencil + green shade on long press */
+let openChatOriginal=openChat;
 openChat=function(name){
- openChatBeforeEdit(name);
- let menuBeforeEdit=window.msgMenu;
+ openChatOriginal(name);
+ let menuOriginal=window.msgMenu;
  window.msgMenu=function(id,m,chatName){
-  menuBeforeEdit(id,m,chatName);
-  let tx=String(m.text),tp=tx.slice(5,10);
-  let canEdit=m.name==me&&tp!="image"&&tp!="audio"&&tp!="video"&&Date.now()-m.time<15*60*1000;
-  if(!canEdit||$("mEdit"))return;
+  menuOriginal(id,m,chatName);
+  shadeMessage(id);
   let bar=$("delMenu");if(!bar)return;
+  bar.querySelectorAll(".mEdit").forEach(x=>x.remove());
+  let tx=String(m.text),tp=tx.slice(5,10);
+  let isText=(tp!="image"&&tp!="audio"&&tp!="video");
+  let under15=(Date.now()-m.time<15*60*1000);
+  if(m.name!=me||!isText||!under15)return;
   let btn=document.createElement("button");
-  btn.textContent="✏️";
-  btn.id="mEdit";
+  btn.textContent="✏️";btn.className="mEdit";
   btn.style="background:none;border:0;color:#fff;font-size:24px;flex:1;padding:8px 0";
-  btn.onclick=()=>startEdit(id,m,chatName);
+  btn.onclick=function(){startEdit(id,m,chatName)};
   bar.insertBefore(btn,$("mDots"));
  };
 };
