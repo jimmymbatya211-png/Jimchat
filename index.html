@@ -1544,10 +1544,11 @@ openChat=function(name){
   menuBeforeEdit(id,m,chatName);
   let tx=String(m.text),tp=tx.slice(5,10);
   let canEdit=m.name==me&&tp!="image"&&tp!="audio"&&tp!="video"&&Date.now()-m.time<15*60*1000;
-  if(!canEdit)return;
+  if(!canEdit||$("mEdit"))return;
   let bar=$("delMenu");if(!bar)return;
   let btn=document.createElement("button");
   btn.textContent="✏️";
+  btn.id="mEdit";
   btn.style="background:none;border:0;color:#fff;font-size:24px;flex:1;padding:8px 0";
   btn.onclick=()=>startEdit(id,m,chatName);
   bar.insertBefore(btn,$("mDots"));
