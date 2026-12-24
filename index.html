@@ -1486,4 +1486,19 @@ document.addEventListener("input",function(e){
  }catch(e){}
 })();
 </script>
+ <script>
+function askMyPhone(){
+ if(localStorage.getItem("jimPhone"))return;
+ backTo=null;$("title").textContent="Your number";
+ $("people").style.display="none";$("page").style.display="block";$("page").className="dark";
+ $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="none";
+ $("bottom").style.display="none";
+ $("page").innerHTML=
+ '<div class="centerTitle">Enter your phone number</div>'+
+ '<div class="centerText">So friends can message you even if they saved you with a different name.</div>'+
+ '<input id="myPhone" class="nameBox" placeholder="07xxxxxxxx" inputmode="tel">'+
+ '<button class="bigBtn" onclick="saveMyPhone().then(()=>location.reload())">Save and continue</button>';
+}
+setTimeout(askMyPhone,800);
+</script>
 </body></html>
