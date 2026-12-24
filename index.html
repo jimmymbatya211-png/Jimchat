@@ -1324,4 +1324,66 @@ if(k)db.collection('jimchat2_settings').doc('ai').set({geminiKey:k});
 oldSaveAdmin();
 };
 </script>
+ <script>
+function newChat(){
+ backTo=null;$("title").textContent="Select contact";
+ $("people").style.display="none";$("page").style.display="block";$("page").className="dark";
+ $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
+ $("bottom").style.display="none";
+ showPhoneContacts();
+}
+async function showPhoneContacts(){
+ let saved=JSON.parse(localStorage.getItem("jimContacts")||"[]");
+ $("page").innerHTML=
+ '<button class="bigBtn" onclick="syncPhoneContacts()">📇 Add from phone contacts ('+saved.length+' saved)</button>'+
+ '<div class="centerText" id="contactMsg">Loading Jimchat users...</div>';
+ let joined={};
+ try{
+  let s=await db.collection("jimchat2_users").get();
+  s.forEach(d=>{let u=d.data();if(u.name)joined[u.name.toLowerCase()]=u});
+ }catch(e){}
+ let on=saved.filter(c=>joined[c.name.toLowerCase()]);
+ let notYet=saved.filter(c=>!joined[c.name.toLowerCase()]);
+ let h='<button class="bigBtn" onclick="syncPhoneContacts()">📇 Add from phone contacts ('+saved.length+' saved)</button>';
+ h+='<div class="section">On Jimchat • '+on.length+'</div>';
+ if(!on.length)h+='<div class="darkPerson"><div>None of your saved contacts are on Jimchat yet</div></div>';
+ $("page").innerHTML=h;
+ on.forEach(c=>{
+  let div=document.createElement("div");div.className="darkPerson";
+  div.innerHTML='<div class="avatar">'+esc(c.name[0].toUpperCase())+'</div><div>'+esc(c.name)+'<div class="darkSmall">'+esc(c.tel||"On Jimchat")+'</div></div>';
+  div.onclick=()=>openChat(c.name);$("page").appendChild(div);
+ });
+ let sec=document.createElement("div");sec.className="section";
+ sec.textContent="Not yet on Jimchat • "+notYet.length;$("page").appendChild(sec);
+ if(!notYet.length){
+  let div=document.createElement("div");div.className="darkPerson";
+  div.innerHTML='<div>Tap Add from phone contacts above</div>';$("page").appendChild(div);
+ }
+ notYet.forEach(c=>{
+  let div=document.createElement("div");div.className="darkPerson";
+  div.innerHTML='<div class="avatar">'+esc(c.name[0].toUpperCase())+'</div><div>'+esc(c.name)+(c.tel?'<div class="darkSmall">'+esc(c.tel)+'</div>':'')+'</div><div style="margin-left:auto;color:#00a884;font-weight:900">Invite</div>';
+  div.onclick=()=>{
+   let text="Join me on Jimchat: https://jimmymbatya211-png.github.io/Jimchat/";
+   if(navigator.share)navigator.share({title:"Jimchat",text:text});
+   else window.open("https://wa.me/?text="+encodeURIComponent(text));
+  };
+  $("page").appendChild(div);
+ });
+}
+async function syncPhoneContacts(){
+ let msg=$("contactMsg");
+ if(!("contacts" in navigator)){if(msg)msg.textContent="Open Jimchat in Chrome on Android to add phone contacts.";return}
+ try{
+  const picked=await navigator.contacts.select(["name","tel"],{multiple:true});
+  let saved=JSON.parse(localStorage.getItem("jimContacts")||"[]");
+  picked.forEach(c=>{
+   let name=(c.name&&c.name[0])||"Unknown",tel=(c.tel&&c.tel[0])||"";
+   if(!saved.find(x=>x.name==name&&x.tel==tel))saved.push({name:name,tel:tel});
+  });
+  saved.sort((a,b)=>a.name.localeCompare(b.name));
+  localStorage.setItem("jimContacts",JSON.stringify(saved));
+  showPhoneContacts();
+ }catch(e){}
+}
+</script>
 </body></html>
