@@ -219,7 +219,17 @@ let priv=Object.assign({
  blockUnknown:false,protectIp:false,disableLinkPreviews:false,strict:false
 },JSON.parse(localStorage.getItem("jimPrivacy")||"{}"));
 function savePriv(){localStorage.setItem("jimPrivacy",JSON.stringify(priv))}
-let cfg=Object.assign({
+function savePriv(){
+localStorage.setItem("jimPrivacy",JSON.stringify(priv));
+db.collection("jimchat2_users").doc(me.toLowerCase()).set({
+name:me,
+picPrivacy:priv.profile,
+aboutPrivacy:priv.about,
+lastSeenPrivacy:priv.lastSeen,
+onlinePrivacy:priv.online,
+seen:Date.now()
+},{merge:true});
+}
  language:"English",theme:"System default",chatTheme:"Default",appIcon:"Default",
  enterSend:false,mediaVisibility:true,fontSize:"Medium",keepArchived:true,
  conversationTones:true,reminder:true,highPriority:true,reactionNotif:true,
