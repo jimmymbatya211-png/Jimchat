@@ -1386,4 +1386,59 @@ async function syncPhoneContacts(){
  }catch(e){}
 }
 </script>
+ <script>
+function normPhone(p){return String(p||"").replace(/\D/g,"").slice(-9)}
+async function saveMyPhone(){
+ let p=$("myPhone").value.trim();if(!p)return;
+ localStorage.setItem("jimPhone",p);
+ await db.collection("jimchat2_users").doc(me.toLowerCase()).set({name:me,phone:p,phone9:normPhone(p),seen:Date.now()},{merge:true});
+ showPhoneContacts();
+}
+let oldShowPhoneContacts=showPhoneContacts;
+showPhoneContacts=async function(){
+ let saved=JSON.parse(localStorage.getItem("jimContacts")||"[]");
+ $("page").innerHTML=
+ '<label>Your phone number, so friends find you even if name is different</label>'+
+ '<input id="myPhone" class="nameBox" placeholder="07xxxxxxxx" value="'+esc(localStorage.getItem("jimPhone")||"")+'">'+
+ '<button class="bigBtn" onclick="saveMyPhone()">Save my number</button>'+
+ '<button class="bigBtn" onclick="syncPhoneContacts()">📇 Add from phone contacts ('+saved.length+' saved)</button>'+
+ '<div class="centerText">Loading Jimchat users...</div>';
+ let byPhone={},byName={};
+ try{
+  let s=await db.collection("jimchat2_users").get();
+  s.forEach(d=>{let u=d.data();if(!u.name)return;
+   byName[u.name.toLowerCase()]=u;
+   let p=normPhone(u.phone9||u.phone||u.contact||u.tel);
+   if(p)byPhone[p]=u;
+  });
+ }catch(e){}
+ let on=[],notYet=[];
+ saved.forEach(c=>{
+  let u=byPhone[normPhone(c.tel)]||byName[c.name.toLowerCase()];
+  if(u)on.push({contact:c,user:u});else notYet.push(c);
+ });
+ let h=$("page").innerHTML.split('<div class="centerText">')[0];
+ h+='<div class="section">On Jimchat • '+on.length+'</div>';
+ $("page").innerHTML=h;
+ if(!on.length)$("page").innerHTML+='<div class="darkPerson"><div>None matched yet. They must save their number in Jimchat too.</div></div>';
+ on.forEach(x=>{
+  let div=document.createElement("div");div.className="darkPerson";
+  div.innerHTML='<div class="avatar">'+esc(x.contact.name[0].toUpperCase())+'</div><div>'+esc(x.contact.name)+'<div class="darkSmall">Jimchat: '+esc(x.user.name)+' • '+esc(x.contact.tel||"")+'</div></div>';
+  div.onclick=()=>openChat(x.user.name);
+  $("page").appendChild(div);
+ });
+ let sec=document.createElement("div");sec.className="section";
+ sec.textContent="Not yet on Jimchat • "+notYet.length;$("page").appendChild(sec);
+ notYet.forEach(c=>{
+  let div=document.createElement("div");div.className="darkPerson";
+  div.innerHTML='<div class="avatar">'+esc(c.name[0].toUpperCase())+'</div><div>'+esc(c.name)+(c.tel?'<div class="darkSmall">'+esc(c.tel)+'</div>':'')+'</div><div style="margin-left:auto;color:#00a884;font-weight:900">Invite</div>';
+  div.onclick=()=>{
+   let text="Join me on Jimchat: https://jimmymbatya211-png.github.io/Jimchat/";
+   if(navigator.share)navigator.share({title:"Jimchat",text:text});
+   else window.open("https://wa.me/?text="+encodeURIComponent(text));
+  };
+  $("page").appendChild(div);
+ });
+};
+</script>
 </body></html>
