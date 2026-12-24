@@ -1642,8 +1642,8 @@ if(typeof stopMic=="function"){const oldStopWave=stopMic;stopMic=function(){stop
 </script>
  <script>
 /* FIX MIC + VOICE BUBBLE */
-let myMic=null,myChunks=[],myStream=null;
-startMic=async function(){
+let myMic=null,myChunks=[],myStream=null,lastStop=0;
+  startMic=async function(){if(myMic||Date.now()-lastStop<1200)return;
  try{
   myStream=await navigator.mediaDevices.getUserMedia({audio:true});
   myChunks=[];myMic=new MediaRecorder(myStream);
@@ -1661,9 +1661,8 @@ startMic=async function(){
    myMic=null;micRec=null;$("send").textContent="🎤";
   };
   myMic.start();micRec=myMic;$("send").textContent="➤";
- }catch(e){alert("Allow microphone: "+e.message)}
-};
-stopMic=function(){if(myMic&&myMic.state=="recording")myMic.stop()};
+ }catch(e){alert("Allow microphone: "+e.message)}                        
+stopMic=function(){lastStop=Date.now();if(myMic&&myMic.state=="recording")myMic.stop()};
 setInterval(()=>{let b=$("send"),i=$("inp");if(b&&i&&!myMic)b.textContent=i.value.trim()?"➤":"🎤"},500);
 
 function voiceBubble(a){
