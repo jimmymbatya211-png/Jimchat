@@ -8,7 +8,6 @@
 <meta name="mobile-web-app-capable" content="yes">
  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
- window.onerror=(m,s,l)=>alert(m+" line "+l);
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
 await OneSignal.init({
@@ -217,8 +216,9 @@ let priv=Object.assign({
  lastSeen:"Everyone",online:"Everyone",profile:"Everyone",about:"Everyone",links:"My contacts",
  status:"My contacts",statusShare:false,readReceipts:true,timer:"Off",groups:"Everyone",
  liveLocation:"None",silenceUnknown:false,jimContacts:true,appLock:false,cameraEffects:true,
- blockUnknown:false,protectIp:false,disableLinkPreviews:false,strict:false},JSON.parse(localStorage.getItem("jimPrivacy")||"{}"));
-function savePriv(){localStorage.setItem("jimPrivacy",JSON.stringify(priv));db.collection("jimchat2_users").doc(me.toLowerCase()).set({name:me,picPrivacy:priv.profile,seen:Date.now()},{merge:true})}
+ blockUnknown:false,protectIp:false,disableLinkPreviews:false,strict:false
+},JSON.parse(localStorage.getItem("jimPrivacy")||"{}"));
+function savePriv(){localStorage.setItem("jimPrivacy",JSON.stringify(priv))}
 let cfg=Object.assign({
  language:"English",theme:"System default",chatTheme:"Default",appIcon:"Default",
  enterSend:false,mediaVisibility:true,fontSize:"Medium",keepArchived:true,
