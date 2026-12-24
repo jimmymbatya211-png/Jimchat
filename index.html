@@ -197,7 +197,8 @@ localStorage.setItem("jimAccounts",JSON.stringify(accounts));
 localStorage.setItem("jimchatName",me);
  const auth=firebase.auth();
 auth.onAuthStateChanged(async u=>{
-if(u)return;
+if(u&&!u.isAnonymous)return;
+if(u)await auth.signOut();
 let pw=prompt("Password for "+me+" (6+ characters). First time creates it:");
 if(!pw)return;
 let email=me.toLowerCase().replace(/[^a-z0-9]/g,"")+"@jimchat.app";
