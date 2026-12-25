@@ -1603,4 +1603,32 @@ setInterval(function(){
  msgMenu._editWrapped=1;
 },300);
   </script>
+ <script>
+(function(){
+  let m=[...document.querySelectorAll('div')].find(e=>
+    e.innerText && e.innerText.includes('Advertise') &&
+    e.innerText.includes('New group') &&
+    e.innerText.includes('Business broadcasts')
+  );
+  if(!m) return;
+  m.style.display='none';
+
+  document.addEventListener('click',function(e){
+    let t=e.target;
+    let txt=(t.innerText||'').trim();
+
+    if(txt==='⋮' || txt==='...'){
+      e.stopPropagation();
+      e.preventDefault();
+      m.style.display = m.style.display==='block' ? 'none' : 'block';
+      return;
+    }
+    if(m.contains(t)){
+      setTimeout(()=>m.style.display='none',80);
+      return;
+    }
+    m.style.display='none';
+  },true);
+})();
+</script>
 </body></html>
