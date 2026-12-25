@@ -431,7 +431,7 @@ function showSavedContacts(){
  });
 }
 function showTab(el,name){
- hideMenu();$("dotsBtn").style.display=name=="Chats"?"block":"none";
+ hideMenu();$("dotsBtn").style.display=name=="Chats"?"block":"none";$("dotsBtn").onclick=e=>{e.stopPropagation();renderMenu();$("menu").style.display=$("menu").style.display=="block"?"none":"block";};
  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));el.classList.add("active");
  backTo=null;
  if(name=="Chats"){
@@ -707,7 +707,7 @@ function takePhoto(){let v=$("camView"),c=document.createElement("canvas");c.wid
 function toggleVideo(){if(vidRec&&vidRec.state=="recording"){vidRec.stop();return}vidChunks=[];vidRec=new MediaRecorder(camStream);vidRec.ondataavailable=e=>vidChunks.push(e.data);vidRec.onstop=()=>{stopTimer();$("vidBtn").textContent="🔴 Video";let f=new File([new Blob(vidChunks,{type:vidRec.mimeType})],"video.webm",{type:vidRec.mimeType});closeCam();previewFile(f)};vidRec.start();$("vidBtn").textContent="⏹ Stop";startTimer("camTimer")}
 function page(title,html,backFn){
  backTo=backFn||showSettings;$("title").textContent=title;$("page").className="dark";
- hideMenu();backTo=backFn||showSettings;$("title").textContent=title;$("page").className="dark";$("people").style.display="none";$("page").style.display="block";
+ hideMenu();$("dotsBtn").style.display="none";backTo=backFn||showSettings;$("title").textContent=title;$("page").className="dark";$("people").style.display="none";$("page").style.display="block";
  $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
  $("page").innerHTML=html;
 }
@@ -738,7 +738,7 @@ function setVal(store,key,val,refresh){
  window[refresh]();
 }
 function showSettings(){
- hideMenu();backTo=null;$("title").textContent="Settings";$("page").className="dark";backTo=null;$("title").textContent="Settings";$("page").className="dark";
+ hideMenu();$("dotsBtn").style.display="none";backTo=null;$("title").textContent="Settings";$("page").className="dark";backTo=null;$("title").textContent="Settings";$("page").className="dark";
  $("people").style.display="none";$("page").style.display="block";
  $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
  let pic=window.myPic||localStorage.getItem("jimPic"),m=moodObj();
