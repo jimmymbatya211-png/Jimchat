@@ -1645,4 +1645,56 @@ else if(mr.state=="paused"){mr.resume();e.target.textContent="⏸";e.target.styl
 };
 window.stopMic=function(){if(mr&&mr.state!="inactive")mr.stop();};
 </script>
+ <script>
+window.viewStatus=function(name){
+let list=statuses.filter(s=>s.name==name).sort((a,b)=>a.time-b.time);
+if(!list.length)return;
+let viewed=JSON.parse(localStorage.getItem("jimViewedStatus")||"{}");
+viewed[name]=list[list.length-1].time;localStorage.setItem("jimViewedStatus",JSON.stringify(viewed));
+let i=0;
+function show(){
+let s=list[i];
+if(name!=me){db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get().then(q=>q.forEach(d=>d.ref.update({viewers:firebase.firestore.FieldValue.arrayUnion(me)}).catch(()=>{})));}
+let body=s.type=="image"?'<img src="'+s.data+'" style="width:100%">':
+s.type=="voice"?'<div class="bigIcon">🎤</div><audio controls autoplay src="'+s.data+'" style="width:90%;margin:16px"></audio>':
+'<div class="centerTitle" style="padding:80px 24px">'+esc(s.data)+'</div>';
+let btns='<div style="display:flex;gap:8px;padding:12px;flex-wrap:wrap">'+
+(name==me?'<button class="bigBtn" style="flex:1" onclick="statusViewers()">👁 Viewers</button>':'')+
+'<button class="bigBtn" style="flex:1" onclick="statusSave()">⬇ Save</button>'+
+'<button class="bigBtn" style="flex:1" onclick="statusForward()">↪ Forward</button>'+
+(name==me?'<button class="bigBtn" style="flex:1;background:#b3261e" onclick="statusDelete()">🗑 Delete</button>':'')+
+'</div><div id="statusInfo" style="padding:0 16px 16px;color:#d1d7db"></div>';
+page(name+" • "+(i+1)+"/"+list.length,
+'<div style="display:flex;gap:4px;padding:10px">'+list.map((x,j)=>'<div style="flex:1;height:4px;border-radius:4px;background:'+(j<=i?"#25d366":"#2a3942")+'"></div>').join("")+'</div>'+
+body+btns+
+'<button class="bigBtn" onclick="nextStatus()">Next</button>',updatesPage);
+window._curStatus=s;
+}
+window.nextStatus=function(){i++;if(i>=list.length)updatesPage();else show();};
+show();
+};
+window.statusViewers=function(){
+let s=window._curStatus,el=document.getElementById("statusInfo");el.textContent="Loading viewers...";
+db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get().then(q=>{
+let v=[];q.forEach(d=>{v=d.data().viewers||[];});
+el.innerHTML="<b>👁 "+v.length+" viewers</b>"+(v.length?"<br>"+v.map(esc).join("<br>"):"<br>No viewers yet");
+});
+};
+window.statusSave=function(){
+let s=window._curStatus,a=document.createElement("a");
+if(s.type=="text"){a.href=URL.createObjectURL(new Blob([s.data],{type:"text/plain"}));a.download="status.txt";}
+else{a.href=s.data;a.download=s.type=="voice"?"status.webm":"status.jpg";}
+a.click();
+};
+window.statusForward=function(){
+let s=window._curStatus,n=prompt("Forward to who? Type name exactly");if(!n)return;
+db.collection("jimchat2_chats").doc(chatId(me,n)).collection("messages").add({name:me,text:s.data,time:Date.now()})
+.then(()=>{document.getElementById("statusInfo").textContent="Forwarded to "+n;});
+};
+window.statusDelete=function(){
+let s=window._curStatus;if(!confirm("Delete this status?"))return;
+db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get()
+.then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>updatesPage());
+};
+</script>
 </body></html>
