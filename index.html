@@ -1530,7 +1530,7 @@ function askMyPhone(){
 setTimeout(askMyPhone,800);
  </script>
  <script>setInterval(()=>{let d=document.getElementById("dotsBtn");if(d){d.style.position="relative";d.style.zIndex="99999";d.style.padding="12px";}},500);</script>
- <script>document.body.onclick=e=>{if(!e.target.closest("#dotsBtn,#menu"))hideMenu();};document.getElementById("dotsBtn").onclick=e=>{e.stopPropagation();let m=document.getElementById("menu");if(m.style.display=="block"){m.style.display="none";}else{renderMenu();m.style.display="block";}};</script>
+ <script>setInterval(()=>{document.body.onclick=e=>{if(!e.target.closest("#dotsBtn,#menu"))hideMenu();};let d=document.getElementById("dotsBtn");if(d&&d.style.display!="none"){d.onclick=e=>{e.stopPropagation();let m=document.getElementById("menu");if(m.style.display=="block"){m.style.display="none";}else{renderMenu();m.style.display="block";}};}},500);</script>
  <script>
 /* ===== EDIT MESSAGE - NO POPUP ===== */
 let editingMsg=null;
