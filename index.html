@@ -707,7 +707,7 @@ function takePhoto(){let v=$("camView"),c=document.createElement("canvas");c.wid
 function toggleVideo(){if(vidRec&&vidRec.state=="recording"){vidRec.stop();return}vidChunks=[];vidRec=new MediaRecorder(camStream);vidRec.ondataavailable=e=>vidChunks.push(e.data);vidRec.onstop=()=>{stopTimer();$("vidBtn").textContent="🔴 Video";let f=new File([new Blob(vidChunks,{type:vidRec.mimeType})],"video.webm",{type:vidRec.mimeType});closeCam();previewFile(f)};vidRec.start();$("vidBtn").textContent="⏹ Stop";startTimer("camTimer")}
 function page(title,html,backFn){
  backTo=backFn||showSettings;$("title").textContent=title;$("page").className="dark";
- $("people").style.display="none";$("page").style.display="block";
+ hideMenu();backTo=backFn||showSettings;$("title").textContent=title;$("page").className="dark";$("people").style.display="none";$("page").style.display="block";
  $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
  $("page").innerHTML=html;
 }
@@ -738,7 +738,7 @@ function setVal(store,key,val,refresh){
  window[refresh]();
 }
 function showSettings(){
- backTo=null;$("title").textContent="Settings";$("page").className="dark";
+ hideMenu();backTo=null;$("title").textContent="Settings";$("page").className="dark";backTo=null;$("title").textContent="Settings";$("page").className="dark";
  $("people").style.display="none";$("page").style.display="block";
  $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
  let pic=window.myPic||localStorage.getItem("jimPic"),m=moodObj();
@@ -1602,32 +1602,5 @@ setInterval(function(){
  };
  msgMenu._editWrapped=1;
 },300);
-  </script>
- <script>
-(function(){
-  let m=[...document.querySelectorAll('div')]
-.filter(e=>e.innerText&&e.innerText.includes('Advertise')&&e.innerText.includes('New group')&&e.innerText.includes('Business broadcasts'))
-.sort((a,b)=>a.innerText.length-b.innerText.length)[0];
-  if(!m) return;
-m.style.display='none';
-let p=m.parentElement;
-function setM(v){m.style.display=v;if(p&&p.innerText.trim()===m.innerText.trim())p.style.display=v;}
-document.addEventListener('click',function(e){
-let t=e.target;
-let txt=(t.innerText||'').trim();
-if((e.clientX>innerWidth-70&&e.clientY<90)||txt==='\u22EE'){
-e.stopPropagation();
-e.preventDefault();
-setM(m.style.display==='block'?'none':'block');
-return;
-}
-if(m.contains(t)){
-setTimeout(()=>setM('none'),80);
-return;
-}
-setM('none');
-},true);
-setInterval(()=>{let s=[...document.querySelectorAll('div,h1,h2,span')].some(e=>!m.contains(e)&&e.innerText&&['Settings','Account','Privacy','Chats settings'].includes(e.innerText.trim())&&e.offsetParent);if(s)setM('none');},300);
-})();
-</script>
+ </script>
 </body></html>
