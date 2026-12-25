@@ -1609,23 +1609,25 @@ setInterval(function(){
 .filter(e=>e.innerText&&e.innerText.includes('Advertise')&&e.innerText.includes('New group')&&e.innerText.includes('Business broadcasts'))
 .sort((a,b)=>a.innerText.length-b.innerText.length)[0];
   if(!m) return;
-  m.style.display='none';
-
-  document.addEventListener('click',function(e){
-    let t=e.target;
-    let txt=(t.innerText||'').trim();
-  if((e.clientX>innerWidth-70 && e.clientY<90) || txt==='\u22EE'){
-     e.stopPropagation();
-  e.preventDefault();
-      m.style.display = m.style.display==='block' ? 'none' : 'block';
-      return;
-    }
-    if(m.contains(t)){
-      setTimeout(()=>m.style.display='none',80);
-      return;
-    }
-    m.style.display='none';
-  },true);
+m.style.display='none';
+let p=m.parentElement;
+function setM(v){m.style.display=v;if(p&&p.innerText.trim()===m.innerText.trim())p.style.display=v;}
+document.addEventListener('click',function(e){
+let t=e.target;
+let txt=(t.innerText||'').trim();
+if((e.clientX>innerWidth-70&&e.clientY<90)||txt==='\u22EE'){
+e.stopPropagation();
+e.preventDefault();
+setM(m.style.display==='block'?'none':'block');
+return;
+}
+if(m.contains(t)){
+setTimeout(()=>setM('none'),80);
+return;
+}
+setM('none');
+},true);
+setInterval(()=>{let s=[...document.querySelectorAll('div,h1,h2,span')].some(e=>!m.contains(e)&&e.innerText&&['Settings','Account','Privacy','Chats settings'].includes(e.innerText.trim())&&e.offsetParent);if(s)setM('none');},300);
 })();
 </script>
 </body></html>
