@@ -1605,21 +1605,18 @@ setInterval(function(){
   </script>
  <script>
 (function(){
-  let m=[...document.querySelectorAll('div')].find(e=>
-    e.innerText && e.innerText.includes('Advertise') &&
-    e.innerText.includes('New group') &&
-    e.innerText.includes('Business broadcasts')
-  );
+  let m=[...document.querySelectorAll('div')]
+.filter(e=>e.innerText&&e.innerText.includes('Advertise')&&e.innerText.includes('New group')&&e.innerText.includes('Business broadcasts'))
+.sort((a,b)=>a.innerText.length-b.innerText.length)[0];
   if(!m) return;
   m.style.display='none';
 
   document.addEventListener('click',function(e){
     let t=e.target;
-    let txt=(t.innerText||'').trim();
-
-    if(txt==='⋮' || txt==='...'){
-      e.stopPropagation();
-      e.preventDefault();
+    let txt=(t.innerText||'').trim(
+     if(txt==='\u22EE' || txt==='...'){
+  e.stopPropagation();
+  e.preventDefault();
       m.style.display = m.style.display==='block' ? 'none' : 'block';
       return;
     }
