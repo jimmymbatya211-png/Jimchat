@@ -1770,6 +1770,22 @@ window.statusDelete2=function(){let s=window._curStatus;if(!confirm("Delete this
 db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get()
 .then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>{ov.remove();updatesPage();});};
 show();
+ window.statusForward=function(){
+let s=window._curStatus,e=document.getElementById("statusInfo");
+e.innerHTML='Forward to: <input id="fwName" placeholder="Type name" style="padding:8px;border-radius:8px;border:none"> <button id="fwGo" style="padding:8px 14px;border-radius:8px;border:none;background:#00a884;color:#fff">Send</button>';
+document.getElementById("fwGo").onclick=()=>{
+let n=document.getElementById("fwName").value.trim();if(!n)return;
+db.collection("jimchat2_chats").doc(chatId(me,n)).collection("messages").add({name:me,text:s.data,time:Date.now()}).then(()=>{e.textContent="Forwarded to "+n;});
+};
+};
+window.statusDelete=window.statusDelete2=function(){
+let s=window._curStatus,e=document.getElementById("statusInfo");
+e.innerHTML='Delete this status? <button id="delYes" style="padding:8px 14px;border-radius:8px;border:none;background:#d33;color:#fff">Delete</button> <button id="delNo" style="padding:8px 14px;border-radius:8px;border:none">Cancel</button>';
+document.getElementById("delNo").onclick=()=>e.textContent="";
+document.getElementById("delYes").onclick=()=>{
+db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get().then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>{ov.remove();updatesPage();});
+};
+};
 };
 window.statusReact=function(t){
 let s=window._curStatus;
