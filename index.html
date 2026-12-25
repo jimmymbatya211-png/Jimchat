@@ -1613,9 +1613,9 @@ setInterval(function(){
 
   document.addEventListener('click',function(e){
     let t=e.target;
-    let txt=(t.innerText||'').trim(
-     if(txt==='\u22EE' || txt==='...'){
-  e.stopPropagation();
+    let txt=(t.innerText||'').trim();
+  if((e.clientX>innerWidth-70 && e.clientY<90) || txt==='\u22EE'){
+     e.stopPropagation();
   e.preventDefault();
       m.style.display = m.style.display==='block' ? 'none' : 'block';
       return;
