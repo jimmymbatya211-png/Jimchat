@@ -1740,24 +1740,6 @@ ov.innerHTML=
 '<div id="stNext" style="position:absolute;right:0;top:0;bottom:0;width:30%"></div></div>'+
 '<div id="statusInfo" style="padding:0 16px;color:#d1d7db"></div>'+bottom;
 ov.querySelector("#stBack").onclick=close;
-ov.querySelector("#stNext").onclick=()=>{i++;if(i>=list.length)close();else show();};
-ov.querySelector("#stPrev").onclick=()=>{if(i>0){i--;show();}};
-let inp=ov.querySelector("#stReply");
-if(inp)inp.onkeydown=e=>{if(e.key=="Enter"&&inp.value.trim()){statusReact(inp.value.trim());inp.value="";}};
-timer=setTimeout(()=>{i++;if(i>=list.length)close();else show();},s.type=="voice"?15000:6000);
-}
-window.statusDelete2=function(){let s=window._curStatus;if(!confirm("Delete this status?"))return;
-db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get()
-.then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>{ov.remove();updatesPage();});};
-show();
-};
-window.statusReact=function(t){
-let s=window._curStatus;
-db.collection("jimchat2_chats").doc(chatId(me,s.name)).collection("messages").add({name:me,text:t,time:Date.now()});
-let el=document.getElementById("statusInfo");if(el)el.textContent="Sent "+t;
-let like=document.getElementById("stLike");if(like&&t=="❤️"){like.textContent="❤️";like.style.borderColor="red";}
-};
-</script>
  let mb=[...ov.querySelectorAll("button")].find(b=>b.textContent=="⋮");
 if(mb)mb.onclick=()=>{
 clearTimeout(timer);
@@ -1778,4 +1760,22 @@ else if(a=="Hide"){let h=JSON.parse(localStorage.getItem("hiddenStatus")||"[]");
 else if(a=="Report")info("Reported "+name);
 });
 };
+ov.querySelector("#stNext").onclick=()=>{i++;if(i>=list.length)close();else show();};
+ov.querySelector("#stPrev").onclick=()=>{if(i>0){i--;show();}};
+let inp=ov.querySelector("#stReply");
+if(inp)inp.onkeydown=e=>{if(e.key=="Enter"&&inp.value.trim()){statusReact(inp.value.trim());inp.value="";}};
+timer=setTimeout(()=>{i++;if(i>=list.length)close();else show();},s.type=="voice"?15000:6000);
+}
+window.statusDelete2=function(){let s=window._curStatus;if(!confirm("Delete this status?"))return;
+db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get()
+.then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>{ov.remove();updatesPage();});};
+show();
+};
+window.statusReact=function(t){
+let s=window._curStatus;
+db.collection("jimchat2_chats").doc(chatId(me,s.name)).collection("messages").add({name:me,text:t,time:Date.now()});
+let el=document.getElementById("statusInfo");if(el)el.textContent="Sent "+t;
+let like=document.getElementById("stLike");if(like&&t=="❤️"){like.textContent="❤️";like.style.borderColor="red";}
+};
+ </script>
 </body></html>
