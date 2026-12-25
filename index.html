@@ -1758,4 +1758,24 @@ let el=document.getElementById("statusInfo");if(el)el.textContent="Sent "+t;
 let like=document.getElementById("stLike");if(like&&t=="❤️"){like.textContent="❤️";like.style.borderColor="red";}
 };
 </script>
+ let mb=[...ov.querySelectorAll("button")].find(b=>b.textContent=="⋮");
+if(mb)mb.onclick=()=>{
+clearTimeout(timer);
+let old=ov.querySelector("#stMenu");if(old){old.remove();return;}
+let m=document.createElement("div");m.id="stMenu";
+m.style.cssText="position:absolute;top:54px;right:10px;background:#fff;color:#111;border-radius:10px;padding:8px 0;width:220px;z-index:5;box-shadow:0 4px 20px rgba(0,0,0,.5)";
+m.innerHTML=["Message","Voice call","Video call","View contact","Get notifications","Hide","Report"].map(x=>'<div data-a="'+x+'" style="padding:13px 20px;font-size:17px">'+x+'</div>').join("");
+ov.appendChild(m);
+let info=t=>{let e=document.getElementById("statusInfo");if(e)e.textContent=t;};
+m.querySelectorAll("div").forEach(d=>d.onclick=()=>{
+let a=d.dataset.a;m.remove();
+if(a=="Message"){ov.remove();if(typeof openChat=="function")openChat(name);}
+else if(a=="Voice call"){if(typeof startCall=="function")startCall(name,"voice");else info("Voice call "+name);}
+else if(a=="Video call"){if(typeof startCall=="function")startCall(name,"video");else info("Video call "+name);}
+else if(a=="View contact")info("Contact: "+name);
+else if(a=="Get notifications"){localStorage.setItem("notify_"+name,"1");info("🔔 Notifications on for "+name);}
+else if(a=="Hide"){let h=JSON.parse(localStorage.getItem("hiddenStatus")||"[]");h.push(name);localStorage.setItem("hiddenStatus",JSON.stringify(h));close();}
+else if(a=="Report")info("Reported "+name);
+});
+};
 </body></html>
