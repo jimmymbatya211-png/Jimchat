@@ -1697,4 +1697,65 @@ db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.t
 .then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>updatesPage());
 };
 </script>
+ <script>
+window.viewStatus=function(name){
+let list=statuses.filter(s=>s.name==name).sort((a,b)=>a.time-b.time);
+if(!list.length)return;
+let viewed=JSON.parse(localStorage.getItem("jimViewedStatus")||"{}");
+viewed[name]=list[list.length-1].time;localStorage.setItem("jimViewedStatus",JSON.stringify(viewed));
+let i=0,timer=null;
+let ov=document.createElement("div");
+ov.style.cssText="position:fixed;inset:0;background:#000;z-index:99998;display:flex;flex-direction:column;color:#fff";
+document.body.appendChild(ov);
+function close(){clearTimeout(timer);ov.remove();updatesPage();}
+function fmt(t){let d=new Date(t);return "Today, "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function show(){
+clearTimeout(timer);
+let s=list[i];window._curStatus=s;
+if(name!=me){db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get().then(q=>q.forEach(d=>d.ref.update({viewers:firebase.firestore.FieldValue.arrayUnion(me)}).catch(()=>{})));}
+let body=s.type=="image"?'<img src="'+s.data+'" style="width:100%;height:100%;object-fit:contain">':
+s.type=="voice"?'<div style="text-align:center"><div style="font-size:90px">🎤</div><audio controls autoplay src="'+s.data+'" style="width:90%"></audio></div>':
+'<div style="font-size:34px;text-align:center;padding:24px">'+esc(s.data)+'</div>';
+let bottom=name==me?
+'<div style="display:flex;justify-content:space-around;padding:14px 6px 22px;font-size:15px;text-align:center">'+
+'<button onclick="statusViewers()" style="background:none;border:none;color:#fff;font-size:22px">👁<br><span style="font-size:13px">Viewers</span></button>'+
+'<button onclick="statusSave()" style="background:none;border:none;color:#fff;font-size:22px">⬇<br><span style="font-size:13px">Save</span></button>'+
+'<button onclick="statusForward()" style="background:none;border:none;color:#fff;font-size:22px">↪<br><span style="font-size:13px">Forward</span></button>'+
+'<button onclick="statusDelete2()" style="background:none;border:none;color:#fff;font-size:22px">🗑<br><span style="font-size:13px">Delete</span></button></div>'
+:
+'<div style="display:flex;align-items:center;gap:10px;padding:12px 12px 22px">'+
+'<input id="stReply" placeholder="Reply" style="flex:1;background:transparent;border:1.5px solid #8696a0;border-radius:26px;color:#fff;padding:13px 18px;font-size:17px;outline:none">'+
+'<button onclick="statusReact(\'🙏\')" style="background:none;border:none;font-size:26px">🙏</button>'+
+'<button onclick="statusReact(\'😂\')" style="background:none;border:none;font-size:26px">😂</button>'+
+'<button id="stLike" onclick="statusReact(\'❤️\')" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #8696a0;background:transparent;color:#fff;font-size:24px;flex:none">♡</button></div>';
+ov.innerHTML=
+'<div style="display:flex;gap:4px;padding:10px 10px 4px">'+list.map((x,j)=>'<div style="flex:1;height:3px;border-radius:3px;background:'+(j<=i?"#fff":"#555")+'"></div>').join("")+'</div>'+
+'<div style="display:flex;align-items:center;gap:12px;padding:8px 12px">'+
+'<button id="stBack" style="background:none;border:none;color:#fff;font-size:26px">←</button>'+
+'<div style="width:42px;height:42px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;flex:none">'+esc(name[0].toUpperCase())+'</div>'+
+'<div style="flex:1"><div style="font-size:18px;font-weight:600">'+esc(name)+'</div><div style="color:#d1d7db;font-size:14px">'+fmt(s.time)+'</div></div>'+
+'<button style="background:none;border:none;color:#fff;font-size:26px">⋮</button></div>'+
+'<div id="stBody" style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative">'+body+
+'<div id="stPrev" style="position:absolute;left:0;top:0;bottom:0;width:30%"></div>'+
+'<div id="stNext" style="position:absolute;right:0;top:0;bottom:0;width:30%"></div></div>'+
+'<div id="statusInfo" style="padding:0 16px;color:#d1d7db"></div>'+bottom;
+ov.querySelector("#stBack").onclick=close;
+ov.querySelector("#stNext").onclick=()=>{i++;if(i>=list.length)close();else show();};
+ov.querySelector("#stPrev").onclick=()=>{if(i>0){i--;show();}};
+let inp=ov.querySelector("#stReply");
+if(inp)inp.onkeydown=e=>{if(e.key=="Enter"&&inp.value.trim()){statusReact(inp.value.trim());inp.value="";}};
+timer=setTimeout(()=>{i++;if(i>=list.length)close();else show();},s.type=="voice"?15000:6000);
+}
+window.statusDelete2=function(){let s=window._curStatus;if(!confirm("Delete this status?"))return;
+db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get()
+.then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>{ov.remove();updatesPage();});};
+show();
+};
+window.statusReact=function(t){
+let s=window._curStatus;
+db.collection("jimchat2_chats").doc(chatId(me,s.name)).collection("messages").add({name:me,text:t,time:Date.now()});
+let el=document.getElementById("statusInfo");if(el)el.textContent="Sent "+t;
+let like=document.getElementById("stLike");if(like&&t=="❤️"){like.textContent="❤️";like.style.borderColor="red";}
+};
+</script>
 </body></html>
