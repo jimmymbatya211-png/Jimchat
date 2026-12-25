@@ -1786,12 +1786,6 @@ document.getElementById("delYes").onclick=()=>{
 db.collection("jimchat2_status").where("name","==",s.name).where("time","==",s.time).get().then(q=>Promise.all(q.docs.map(d=>d.ref.delete()))).then(()=>{ov.remove();updatesPage();});
 };
 };
- window.statusSave=function(){
-let s=window._curStatus,e=document.getElementById("statusInfo");
-let saved=JSON.parse(localStorage.getItem("savedStatus")||"[]");
-saved.push(s);localStorage.setItem("savedStatus",JSON.stringify(saved));
-e.textContent="Saved in JimChat ✓";
-};
 };
 window.statusReact=function(t){
 let s=window._curStatus;
