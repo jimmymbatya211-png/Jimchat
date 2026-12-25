@@ -1606,4 +1606,42 @@ setInterval(function(){
  msgMenu._editWrapped=1;
 },300);
  </script>
+ <script>
+let mr=null,mrChunks=[],mrCancel=false,mrSec=0,mrTimer=null,mrBar=null;
+function mrFmt(s){return Math.floor(s/60)+":" + String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor((s%1)*10);}
+window.startMic=async function(){
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+mrChunks=[];mrCancel=false;mrSec=0;
+mr=new MediaRecorder(stream);micRec=mr;
+mr.ondataavailable=e=>{if(e.data.size)mrChunks.push(e.data);};
+mr.onstop=()=>{
+stream.getTracks().forEach(t=>t.stop());clearInterval(mrTimer);
+if(mrBar)mrBar.remove();mrBar=null;micRec=null;
+let s=document.getElementById("send");if(s)s.textContent="🎤";
+if(mrCancel||!mrChunks.length)return;
+let blob=new Blob(mrChunks,{type:mr.mimeType||"audio/webm"});
+let r=new FileReader();r.onload=()=>{pendingMedia=r.result;sendPending();};r.readAsDataURL(blob);
+};
+mrBar=document.createElement("div");
+mrBar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#0b141a;padding:10px 12px 18px;display:flex;align-items:center;gap:14px";
+mrBar.innerHTML='<button id="mrTrash" style="background:none;border:none;font-size:24px">🗑️</button><span style="color:red;font-size:14px">●</span><span id="mrTime" style="color:#fff;font-size:17px;min-width:52px">0:00.0</span><div id="mrWave" style="flex:1;display:flex;align-items:center;gap:3px;height:36px;overflow:hidden"></div><button id="mrPause" style="background:none;border:none;color:red;font-size:26px">⏸</button><button id="mrSend" style="width:52px;height:52px;border-radius:50%;border:none;background:#00a884;color:#fff;font-size:24px;flex:none">➤</button>';
+document.body.appendChild(mrBar);
+let wave=mrBar.querySelector("#mrWave");
+for(let i=0;i<28;i++){let b=document.createElement("div");b.style.cssText="width:3px;border-radius:2px;background:#8696a0;height:6px;flex:none";wave.appendChild(b);}
+mr.start();
+mrTimer=setInterval(()=>{
+if(mr&&mr.state=="recording"){mrSec+=0.1;mrBar.querySelector("#mrTime").textContent=mrFmt(mrSec);
+wave.querySelectorAll("div").forEach(b=>{b.style.height=(4+Math.random()*28)+"px";b.style.background="#d1d7db";});}
+},100);
+mrBar.querySelector("#mrTrash").onclick=()=>{mrCancel=true;mr.stop();};
+mrBar.querySelector("#mrSend").onclick=()=>mr.stop();
+mrBar.querySelector("#mrPause").onclick=e=>{
+if(mr.state=="recording"){mr.pause();e.target.textContent="▶";e.target.style.color="#00a884";}
+else if(mr.state=="paused"){mr.resume();e.target.textContent="⏸";e.target.style.color="red";}
+};
+}catch(e){alert("Mic permission denied. Allow microphone in browser settings.");}
+};
+window.stopMic=function(){if(mr&&mr.state!="inactive")mr.stop();};
+</script>
 </body></html>
