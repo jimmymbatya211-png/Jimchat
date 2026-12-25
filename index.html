@@ -1794,4 +1794,64 @@ let el=document.getElementById("statusInfo");if(el)el.textContent="Sent "+t;
 let like=document.getElementById("stLike");if(like&&t=="❤️"){like.textContent="❤️";like.style.borderColor="red";}
 };
  </script>
+ <script>
+// ORDER: My Status, Recent, Viewed down
+setInterval(()=>{
+let r=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.trim()=='Recent updates');
+let v=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.trim()=='Viewed updates');
+if(r&&v&&r.parentElement&&v.parentElement&&r.parentElement!=v.parentElement){
+let rp=r.parentElement,vp=v.parentElement;
+if(rp.compareDocumentPosition(vp)&4){}else rp.after(vp);
+}
+},800);
+
+// TOAST, no popup
+function toast2(t){let d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;z-index:99999;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+
+// CONTACT STATUS BAR: Reply + heart, MY STATUS: eye
+let bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:10px;display:none;gap:8px;align-items:center;z-index:99998;background:linear-gradient(transparent,rgba(0,0,0,.7))';
+bar.innerHTML=`<input id="stReply" placeholder="Reply..." style="flex:1;padding:12px 16px;border-radius:25px;border:1px solid #888;background:rgba(0,0,0,.4);color:#fff;outline:none">
+<span onclick="document.getElementById('stReply').value+='🙏'" style="font-size:22px">🙏</span>
+<span onclick="document.getElementById('stReply').value+='😂'" style="font-size:22px">😂</span>
+<button id="stHeart" style="width:46px;height:46px;border-radius:50%;border:1px solid #888;background:rgba(0,0,0,.4);color:#fff;font-size:22px">♡</button>
+<button id="stEye" style="display:none;background:none;border:none;color:#fff;font-size:16px">👁 0</button>`;
+document.body.appendChild(bar);
+
+// TOP ⋮ MENU
+let dots=document.createElement('button');
+dots.textContent='⋮';dots.style.cssText='position:fixed;top:34px;right:12px;z-index:99999;background:none;border:none;color:#fff;font-size:26px;display:none';
+document.body.appendChild(dots);
+let menu=document.createElement('div');
+menu.style.cssText='position:fixed;top:70px;right:10px;background:#fff;color:#111;border-radius:12px;padding:8px 0;z-index:99999;display:none;min-width:210px;box-shadow:0 4px 20px rgba(0,0,0,.4)';
+document.body.appendChild(menu);
+dots.onclick=()=>{
+let s=window._curStatus||{};
+let mine=s.mine||s.owner=='me'||s.name=='My Status'||s.user=='me';
+let items=mine?['Forward','Share','Delete']:['Message','Voice call','Video call','View contact','Get notifications','Hide','Report'];
+menu.innerHTML=items.map(i=>`<div style="padding:12px 18px;font-size:16px" onclick="this.parentElement.style.display='none';toast2('${i}')">${i}</div>`).join('');
+menu.style.display=menu.style.display=='block'?'none':'block';
+};
+document.getElementById('stHeart').onclick=function(){this.textContent=this.textContent=='♡'?'♥':'♡';this.style.color=this.textContent=='♥'?'#25d366':'#fff'};
+document.getElementById('stReply').onkeydown=function(e){if(e.key=='Enter'&&this.value.trim()){toast2('Reply sent');this.value=''}};
+
+// SHOW ONLY WHEN STATUS OPEN
+setInterval(()=>{
+let v=document.getElementById('statusViewer')||document.getElementById('statusView');
+let open=v&&getComputedStyle(v).display!='none';
+bar.style.display=open?'flex':'none';
+dots.style.display=open?'block':'none';
+if(!open)menu.style.display='none';
+if(open){
+let s=window._curStatus||{};
+let mine=s.mine||s.owner=='me'||s.name=='My Status'||s.user=='me';
+document.getElementById('stReply').style.display=mine?'none':'block';
+document.getElementById('stHeart').style.display=mine?'none':'block';
+let eye=document.getElementById('stEye');
+eye.style.display=mine?'block':'none';
+eye.textContent='👁 '+((s.views||[]).length||s.viewCount||0);
+if(!mine)document.getElementById('stReply').placeholder='Reply to '+(s.name||s.user||'contact')+'...';
+}
+},400);
+</script>
 </body></html>
