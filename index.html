@@ -1432,14 +1432,17 @@ showPhoneContacts=async function(){
  '<button class="bigBtn" onclick="syncPhoneContacts()">📇 Add from phone contacts ('+saved.length+' saved)</button>'+
  '<div class="centerText">Loading Jimchat users...</div>';
  let byPhone={},byName={};
- try{
-  let s=await db.collection("jimchat2_users").get();
-  s.forEach(d=>{let u=d.data();if(!u.name)return;
-   byName[u.name.toLowerCase()]=u;
-   let p=normPhone(u.phone9||u.phone||u.contact||u.tel);
-   if(p)byPhone[p]=u;
-  });
- }catch(e){}
+  try{
+let phones=[...new Set(saved.map(c=>normPhone(c.tel)).filter(Boolean))];
+for(let i=0;i<phones.length;i+=30){
+let s=await db.collection("jimchat2_users").where("phone9","in",phones.slice(i,i+30)).get();
+s.forEach(d=>{let u=d.data();if(!u.name)return;
+byName[u.name.toLowerCase()]=u;
+let p=normPhone(u.phone9||u.phone||u.contact||u.tel);
+if(p)byPhone[p]=u;
+});
+}
+}catch(e){}
  let on=[],notYet=[];
  saved.forEach(c=>{
   let u=byPhone[normPhone(c.tel)]||byName[c.name.toLowerCase()];
