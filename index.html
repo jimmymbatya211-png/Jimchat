@@ -139,8 +139,6 @@ label{margin:14px 16px 0;display:block;color:#8696a0;font-weight:700}
 <div id="menu"></div>
 <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none">
 <input id="galleryInput" type="file" accept="image/*" style="display:none">
- <input id="bgPhotoInput" type="file" accept="image/*,video/*" style="display:none" onchange="saveBg(this)">
-<input id="bgVideoInput" type="file" accept="video/*" style="display:none" onchange="saveBg(this,'video')">
 <input id="profileCamera" type="file" accept="image/*" capture="environment" style="display:none">
 <input id="statusFile" type="file" accept="image/*" multiple style="display:none">
 <div id="people"></div>
@@ -739,31 +737,18 @@ function setVal(store,key,val,refresh){
  if(store=="priv"){priv[key]=val;savePriv()}else{cfg[key]=val;saveCfg()}
  window[refresh]();
 }
- function saveBg(input,type){
- let f=input.files[0];if(!f)return;type=f.type.startsWith("video")?"video":"photo";
- if(type=="video"&&f.size>700000){alert("Video too big. Use short video under 700KB");return}
- if(type=="photo"){readPhoto(f,data=>{localStorage.setItem("jimBg",data);localStorage.setItem("jimBgType","photo");db.collection("jimchat2_users").doc(me.toLowerCase()).set({bg:data,bgType:"photo"},{merge:true});showSettings()},700);return}
- let r=new FileReader();
- r.onload=()=>{localStorage.setItem("jimBg",r.result);localStorage.setItem("jimBgType","video");db.collection("jimchat2_users").doc(me.toLowerCase()).set({bg:r.result,bgType:"video"},{merge:true});showSettings()};
- r.readAsDataURL(f);input.value="";
-}
-function removeBg(){localStorage.removeItem("jimBg");localStorage.removeItem("jimBgType");showSettings()}
 function showSettings(){
  hideMenu();$("dotsBtn").style.display="none";backTo=null;$("title").textContent="Settings";$("page").className="dark";backTo=null;$("title").textContent="Settings";$("page").className="dark";
  $("people").style.display="none";$("page").style.display="block";
  $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
  let pic=window.myPic||localStorage.getItem("jimPic"),m=moodObj();
- let bg=localStorage.getItem("jimBg"),bgType=localStorage.getItem("jimBgType");
-let bgHtml=bg?(bgType=="video"?'<video src="'+bg+'" autoplay muted loop playsinline style="width:100%;height:190px;object-fit:cover;height:190px;object-fit:cover;object-position:center 15%display:block"></video>':'<img src="'+bg+'" style="width:100%;height:190px;object-fit:cover;display:block">'):'<div style="height:90px;background:#075e54"></div>';
- let html='<div>'+bgHtml+'<div class="profileTop" style="position:relative;margin-top:-65px;z-index:2">';
+ let html='<div class="profileTop">'+
  '<div class="mood" onclick="editMood()">'+esc(m?m.text:"Current mood")+'</div>'+
- '<div class="picWrap"><div class="profilePic">'+(pic?'<img src="'+pic+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">':esc(me[0].toUpperCase()))+'</div>'+
+ '<div class="picWrap"><div class="profilePic">'+(pic?'<img src="'+pic+'">':esc(me[0].toUpperCase()))+'</div>'+
  '<button class="picBtn" style="left:-8px" onclick="document.getElementById(\'galleryInput\').click()">🖼</button>'+
  '<button class="picBtn" style="right:-8px" onclick="document.getElementById(\'profileCamera\').click()">📷</button></div>'+
  '<div class="profileName" onclick="editName()">'+esc(me)+' ⌄</div>'+
- '<div class="privSub">Tap name to edit • 🖼 Gallery • 📷 Camera</div>'+
-'<button class="bigBtn" onclick="document.getElementById(\'bgPhotoInput\').click()">🖼 Cover</button>'+
-'<button class="bigBtn greyBtn" onclick="removeBg()">Remove cover</button></div></div>';
+ '<div class="privSub">Tap name to edit • 🖼 Gallery • 📷 Camera</div></div>';
  html+=setRow("◇","Subscriptions","Explore premium benefits");
  html+=setRow("💻","Linked devices","Use "+esc(appName)+" on other devices");
  html+=setRow("🔑","Account","Security notifications, change number");
