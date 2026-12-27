@@ -743,7 +743,7 @@ function showSettings(){
  $("searchWrap").style.display="none";$("fabs").style.display="none";$("back").style.display="block";
  let pic=window.myPic||localStorage.getItem("jimPic"),m=moodObj();
  let html='<div class="profileTop">'+
- let html='<div class="profileTop">'+
+ '<div class="mood" onclick="editMood()">'+esc(m?m.text:"Current mood")+'</div>'+
  '<div class="picWrap"><div class="profilePic">'+(pic?'<img src="'+pic+'">':esc(me[0].toUpperCase()))+'</div>'+
  '<button class="picBtn" style="left:-8px" onclick="document.getElementById(\'galleryInput\').click()">🖼</button>'+
  '<button class="picBtn" style="right:-8px" onclick="document.getElementById(\'profileCamera\').click()">📷</button></div>'+
